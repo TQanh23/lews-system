@@ -400,3 +400,57 @@ def shadow_summary() -> pd.DataFrame:
 
 def shadow_card() -> dict:
     return _shadow_read(str(shadow_dir()), "model_card.json") if shadow_available() else {}
+
+
+# ----------------------------------------------------------------------------- m16_11 map detail (districts, 30 m)
+MIRROR11 = REPO / "artifacts" / "results" / "m16_11"
+ENV_DIR11 = "M16_11_DATA_DIR"
+P11 = "m16_11_"
+
+
+def map_detail_dir() -> Path:
+    d = os.environ.get(ENV_DIR11)
+    if not d:
+        return MIRROR11
+    p = Path(d)
+    return p if p.is_absolute() else REPO / p
+
+
+def map_detail_available() -> bool:
+    """The m16_11 manifest and every file it lists (pack files and the 30 m PNG in static/) exist (not cached)."""
+    m = map_detail_dir() / f"{P11}mirror_manifest.json"
+    if not m.exists():
+        return False
+    man = json.loads(m.read_text(encoding="utf-8"))
+    return (all((map_detail_dir() / f).exists() for f in man["files"])
+            and all((REPO / f).exists() for f in man["static"]))
+
+
+@cache
+def verify_map_detail(d: str) -> dict:
+    """SHA256 of the m16_11 pack files and the 30 m PNG against m16_11_mirror_manifest.json; ValueError on a mismatch."""
+    d = Path(d)
+    man = json.loads((d / f"{P11}mirror_manifest.json").read_text(encoding="utf-8"))
+    out = {}
+    for p, v in [(d / f, v) for f, v in man["files"].items()] + [(REPO / f, v) for f, v in man["static"].items()]:
+        got = sha256(p)
+        if got != v["sha256"]:
+            raise ValueError(f"SHA256 mismatch for {p}: {got} != {v['sha256']} (m16_11_mirror_manifest.json)")
+        out[str(p)] = got
+    return out
+
+
+@cache
+def _map_detail_json(d: str, name: str):
+    verify_map_detail(d)
+    return json.loads((Path(d) / f"{P11}{name}").read_text(encoding="utf-8"))
+
+
+def districts() -> list:
+    """The 9 former districts (GAUL 2015, simplified) with Vietnamese names, label point, bbox and lsa2_8 numbers."""
+    return _map_detail_json(str(map_detail_dir()), "districts.geojson")["features"] if map_detail_available() else []
+
+
+def map_30m_bounds() -> dict:
+    """Bounds, URL and minimum zoom of the 30 m lsa2_8 image (served from src/dashboard/static/)."""
+    return _map_detail_json(str(map_detail_dir()), "map_30m_bounds.json") if map_detail_available() else {}

@@ -1,0 +1,10 @@
+district,valid,area_rel_diff,label_inside,n_vertices_before,n_vertices_after
+Luc Yen,True,0.00015235002179540512,True,1108,290
+Mu Cang Chai,True,0.0002709219563935867,True,1128,354
+Nghia Lo Township,True,0.0015412151860707153,True,134,33
+Tram Tau,True,0.0002546479094689569,True,1006,277
+Tran Yen,True,4.428226581804177e-05,True,1165,320
+Van Chan,True,0.00022298035521910303,True,1975,539
+Van Yen,True,4.744820818733113e-05,True,1216,353
+Yen Bai City,True,0.001995649174225623,True,355,98
+Yen Binh,True,2.0595452833295098e-05,True,1277,338
