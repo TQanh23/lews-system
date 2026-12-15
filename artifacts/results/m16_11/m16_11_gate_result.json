@@ -1,0 +1,49 @@
+{
+  "milestone": "m16_11",
+  "status": "M16_11_PASS",
+  "generated_utc": "2026-12-15T19:06:57+00:00",
+  "plan": "artifacts/decisions/m16_11_plan.md",
+  "plan_commit": "2ea0edfd271d51b384061deff3fe7b90af4b73f5",
+  "git_head": "2ea0edfd271d51b384061deff3fe7b90af4b73f5",
+  "gates": {
+    "G1_same_pipeline_as_m16_1": {
+      "pass": true,
+      "x4_pixel_equal": true,
+      "x4_same_bounds": true,
+      "x1_class_pixels": {
+        "High": {
+          "warped": 753299,
+          "png": 753299
+        },
+        "Medium": {
+          "warped": 713723,
+          "png": 713723
+        },
+        "Low": {
+          "warped": 5774146,
+          "png": 5774146
+        }
+      },
+      "x1_outside_alpha_ok": true
+    },
+    "G2_districts": {
+      "pass": true,
+      "input_sha256": "0de821b3463eb9177024a41b0c9fa76dd7086314ef834dd0d7cbf0613b405f66",
+      "expected_sha256": "0de821b3463eb9177024a41b0c9fa76dd7086314ef834dd0d7cbf0613b405f66",
+      "n": 9,
+      "names_match_summary": true,
+      "values_copied_exactly": true,
+      "max_area_rel_diff": 0.001995649174225623,
+      "all_valid": true,
+      "labels_inside": true,
+      "vertices_before": 9364,
+      "vertices_after": 2602
+    },
+    "G3_pack": {
+      "pass": true,
+      "mismatch": {},
+      "n_files": 4
+    }
+  },
+  "note": "G4 (dashboard tests) and page timing are in the PR, not here."
+}

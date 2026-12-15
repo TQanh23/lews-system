@@ -1,0 +1,22 @@
+{
+  "files": {
+    "m16_11_map_30m_bounds.json": {
+      "sha256": "22b902194ccb807f7ddf5f46fa3c072d517dd27d11abf836f89a06b01b1bed92",
+      "bytes": 1371
+    },
+    "m16_11_districts.geojson": {
+      "sha256": "2c61eb1745df45008d132518be54b5332fd8047ef8d43a73fc8ef17d8c198195",
+      "bytes": 65042
+    },
+    "m16_11_district_checks.csv": {
+      "sha256": "6f5acef0e4ab5227f15c0b6b13b1133b8d3636f71f3cafb43fce0850a112b08e",
+      "bytes": 540
+    }
+  },
+  "static": {
+    "src/dashboard/static/m16_11_map_30m.png": {
+      "sha256": "fa194667c8df11fcce6fd6e115799672fdb2c1a3cc418f0566234ed48d4469b2",
+      "bytes": 1424065
+    }
+  }
+}
