@@ -34,9 +34,9 @@ DEV = "artifacts/decisions/m16_8_deviations.md"
 MIRROR = "artifacts/results/m16_8"
 LIMIT_S = 5.0
 ROUNDS = 3
-FOLDERS = ("iot", "fusion", "temporal", "dashboard", "db", "lsa", "pwp")
+FOLDERS = ("iot", "fusion", "temporal", "dashboard", "db", "notify", "pwp")  # sys_split: tests/lsa stays in landslide_ai
 PG_FOLDERS = ("db", "dashboard")
-SRC_PACKAGES = ("lsa", "temporal", "iot", "fusion", "dashboard", "db")
+SRC_PACKAGES = ("temporal", "iot", "fusion", "dashboard", "db", "notify")  # sys_split: src/lsa stays in landslide_ai
 CLEAN_DIRS = ("src", "tests", "experiments", "config", "db", "dashboard")
 PACKAGES = ("numpy", "pandas", "pyarrow", "scikit-learn", "shap", "streamlit", "folium", "streamlit-folium", "plotly",
             "sqlalchemy", "psycopg", "psycopg2-binary", "pytest", "playwright")
@@ -288,7 +288,7 @@ def stage_evidence():
     gates.append({"gate_id": "G2_PYTEST_PARQUET",
                   "status": "PASS" if len(pq) == len(FOLDERS) and all(r["completed"] and r["n_failed"] == 0 for r in pq)
                   else "FAIL", "observed": {"rows": pq}})
-    checks = [scratch_check("scratch/test_src_imports.py"), scratch_check("scratch/verify_frozen_integrity.py")]
+    checks = [scratch_check("scratch/test_src_imports.py")]  # sys_split: LSA v1 integrity check stays in landslide_ai
     gates.append({"gate_id": "G4_SMOKE_INTEGRITY", "status": "PASS" if all(c["returncode"] == 0 for c in checks)
                   else "FAIL", "observed": {"checks": checks}})
 

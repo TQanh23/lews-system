@@ -31,7 +31,9 @@ dependencies = [
     "pyarrow>=10.0.0",
     "pyyaml>=6.0",
     "geopandas>=0.12.0",
-    "shap>=0.41.0"
+    "shap>=0.41.0",
+    "pyproj>=3.6.0",  # sys_split: imported by run_m12_13 / run_m13_1_port (Mô phỏng, HYDRUS mode)
+    "rasterio>=1.3.0"  # sys_split: src/fusion/spatial_temporal/spatial_lookup.py
 ]
 
 [project.optional-dependencies]

@@ -3,31 +3,18 @@ full_name: "IoT-enabled Spatio-Temporal Landslide Early Warning System (LEWS)"
 version: "1.0.0-rc1"
 description: >
   An end-to-end, multi-modal research platform for IoT-enabled Spatio-Temporal
-  Landslide Early Warning, integrating spatial susceptibility (LSA v1.0 SUPERSEDED; being rebuilt in lsa2_x, errata E4),
+  Landslide Early Warning, integrating a fixed spatial susceptibility map (lsa2_8, from TQanh23/landslide_ai),
   temporal event triggers, physics-based geotechnical simulation, and early warning engines.
 
 scientific_status:
-  lsa_version: "v1.0"
-  lsa_status: "SUPERSEDED"  # frozen at M9, superseded by the lsa2_1 shortcut probe; do not modify or retrain
-  lsa_freeze_milestone: "M9"
-  lsa_superseded_by: "lsa2_1"
-  lsa_decision_record: "artifacts/gates/lsa2_1_decision_record.md"
-  lsa_errata: "artifacts/errata/lsa_v1_errata.md"
-  lsa_v1_note: >-
-    models/lsa/v1 holds daily single-location models (50 features, copied from trained_models/),
-    not the M6-M9 LSA model; threshold 0.0555 belongs to that daily model; no fitted LSA model
-    trained on M5 exists (errata E4).
-  lsa_active_branch: "lsa2_x (experiments/lsa/v2/, results/lsa2_N/)"
-  spatial_layer: "WHERE is the landscape susceptible? (Open: LSA v1.0 SUPERSEDED; work continues in lsa2_x)"
+  lsa: "Not in this repo. LSA v1 (SUPERSEDED) and lsa2_x live in TQanh23/landslide_ai; here only the lsa2_8 class rasters (artifacts/results/lsa2_8) are read by fusion as a fixed input."
+  spatial_layer: "WHERE: lsa2_8 class map used read-only (built in TQanh23/landslide_ai)"
   temporal_layer: "WHEN is risk increasing? (M10 closed; M13-M14 detectors W1/W3/WSR in src/temporal/warning; WSR is the main rule, m14_5 HGB shadow only)"
   fusion_layer: "Spatio-Temporal Fusion (m15_1, m15_2 done: fuse() in src/fusion; display states of a prototype)"
   system_layer: "Local test system (m16_1 pack, m16_2 dashboard, m16_4 PostgreSQL + Docker G4 FAIL, m16_5 HGB shadow M16_5_FAIL)"
   field_validation: "EXPERIMENTAL_PROTOTYPE (Not field validated at scale)"
 
 architecture_layers:
-  - name: "lsa"
-    role: "Spatial Susceptibility Assessment"
-    status: "FROZEN_SUPERSEDED"  # v1.0 kept unchanged; see artifacts/gates/lsa2_1_decision_record.md
   - name: "temporal_ews"
     role: "Dynamic Meteorological & Antecedent Triggering"
     status: "IN_DEVELOPMENT"
