@@ -26,12 +26,13 @@ PAGES = [st.Page(str(VIEWS / "map.py"), title="Bản đồ", url_path="ban-do", 
          st.Page(str(VIEWS / "node.py"), title="Nút", url_path="nut"),
          st.Page(str(VIEWS / "replay.py"), title="Phát lại TT 10/2017", url_path="phat-lai"),
          st.Page(str(VIEWS / "about.py"), title="Về hệ thống", url_path="he-thong"),
-         st.Page(str(VIEWS / "simulate.py"), title="Mô phỏng", url_path="mo-phong")]  # m16_6: calls src/ functions
+         st.Page(str(VIEWS / "simulate.py"), title="Mô phỏng", url_path="mo-phong"),  # m16_6: calls src/ functions
+         st.Page(str(VIEWS / "live.py"), title="Trực tiếp", url_path="truc-tiep")]  # m16_12: live loop (src.live)
 
 st.set_page_config(page_title="LandslideAI · dashboard thử nghiệm", layout="wide")
 nav = st.navigation(PAGES)
 ui.banner()
-sel = ui.sidebar() if nav.url_path != "mo-phong" else {"t_end": True}  # m16_6 D4: that page has its own sidebar
+sel = ui.sidebar() if nav.url_path not in ("mo-phong", "truc-tiep") else {"t_end": True}  # m16_6 D4, m16_12: own sidebar
 nav.run()
 if st.session_state.get("playing") and not sel["t_end"]:
     time.sleep(0.5)
