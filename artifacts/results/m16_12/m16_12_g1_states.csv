@@ -1,4 +1,0 @@
-gate,preset,run_id,steps,seconds,n_live,n_batch,duplicated_bins,bins_not_contiguous,level,temporal_class,health_ok,w3_alarm,wsr_alarm,value_60,value_tilt,rain_72h,timestamps,equal
-G1,DEMO_I6,2,29,17.9,8640,8640,0,0,0,0,0,0,0,0,0,0,0,True
-G1,FAULTS_I20,3,33,24.1,8640,8640,0,0,0,0,0,0,0,0,0,0,0,True
-G1,MARKOV_I3,4,28,22.9,8640,8640,0,0,0,0,0,0,0,0,0,0,0,True
