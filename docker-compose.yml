@@ -1,6 +1,8 @@
 # m16_4 (artifacts/decisions/m16_4_plan.md section 4): PostgreSQL 16, a one-shot loader, the test dashboard.
 # Ports are published on 127.0.0.1 only (local prototype, as m16_2). Needs .env with POSTGRES_PASSWORD (see .env.example).
 # Run: docker compose up -d --build, then open http://127.0.0.1:8501. Stop and delete the data: docker compose down -v
+# m16_12 (artifacts/decisions/m16_12_plan.md): simulator + worker run the live loop; page "Trực tiếp" (/truc-tiep).
+# Real sends: LEWS_NOTIFY_SEND=1 and LEWS_LIVE_CHANNEL=sms|zalo in .env, plus the run's box on the page (dry-run else).
 name: lews
 
 x-app-env: &app-env
@@ -49,6 +51,33 @@ services:
     depends_on:
       loader:
         condition: service_completed_successfully
+
+  simulator:  # m16_12: simulated node + gateway on an accelerated clock, writes live_packet / live_rain
+    build: .
+    image: lews-app:m16_4
+    command: ["python", "-m", "src.live", "simulator"]
+    environment: *app-env
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+      - ./satelite_data/data/gpm_imerg_csv:/app/satelite_data/data/gpm_imerg_csv:ro  # GPM rain of the simulator
+    depends_on:
+      loader:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:  # m16_12: QC -> health -> WSR -> fuse per bin, then test notifications (dry-run unless the 3 keys)
+    build: .
+    image: lews-app:m16_4
+    command: ["python", "-m", "src.live", "worker", "--send"]
+    env_file: .env  # LEWS_NOTIFY_SEND, LEWS_LIVE_CHANNEL, SMSGW_* / ZALO_* (never in the image)
+    environment: *app-env
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+      - ./results/m16_12:/app/results/m16_12  # send log m16_12_send_log.jsonl
+    depends_on:
+      loader:
+        condition: service_completed_successfully
+    restart: unless-stopped
 
 volumes:
   lews_pgdata:

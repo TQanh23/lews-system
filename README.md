@@ -14,12 +14,13 @@ Split on 2026-12-15 from [`TQanh23/landslide_ai`](https://github.com/TQanh23/lan
 
 ```text
 src/            installable package: iot (ingestion, QC, health, simulator, features, pipeline), temporal (detectors),
-                fusion (fuse(), lsa2_8 lookup, node state), dashboard (Streamlit), db (PostgreSQL), notify (test messages)
-tests/          pytest: iot, temporal, fusion, dashboard, db (PostgreSQL, marker pg), notify, pwp
-experiments/    milestone scripts: iot/m11–m13, temporal/m14, fusion/m15, dashboard/m16, notify/m16_10, pwp/
+                fusion (fuse(), lsa2_8 lookup, node state), dashboard (Streamlit), db (PostgreSQL), notify (test messages),
+                live (m16_12: simulator + worker services of the live loop)
+tests/          pytest: iot, temporal, fusion, dashboard, db (PostgreSQL, marker pg), notify, live, pwp
+experiments/    milestone scripts: iot/m11–m13, temporal/m14, fusion/m15, dashboard/m16, notify/m16_10, live/m16_12, pwp/
 artifacts/      plans (decisions/), gate results (gates/), result packs (results/m12_*–m16_*, pwp*) with SHA256 manifests
 config/         sensor contract v2, node registry, simulator_v1 (generated), warning_config (WSR), notify_config
-db/migrations/  001–004 SQL (do not edit an applied file; add a new one)
+db/migrations/  001–005 SQL (do not edit an applied file; add a new one)
 satelite_data/data/{gpm_imerg_csv,era5_land_csv,geotechnical_csv}   inputs kept from landslide_ai
 data/raw/iot_physical/   Pukrongta et al. LoRaWAN data (THIRD_PARTY_SENSOR, CC BY 4.0)
 scratch/test_src_imports.py   smoke test called by the gate scripts
@@ -39,6 +40,8 @@ streamlit run src/dashboard/app.py                  # http://127.0.0.1:8501, rea
 ```
 
 Docker (dashboard + PostgreSQL): copy `.env.example` to `.env`, set `POSTGRES_PASSWORD`, then `docker compose up -d --build`. PostgreSQL tests run only with `LEWS_DB_URL` set and reload the whole pack into that database, so point it at a dev database.
+
+Live loop (m16_12): `docker compose up -d --build` also starts the `simulator` and `worker` services; open `http://127.0.0.1:8501/truc-tiep` and press **Bắt đầu** (preset `DEMO_I6`: a simulated node streams packets at 1 simulated hour per second, the worker runs QC → health → WSR → `fuse()` on every new bin, the page refreshes every 2 s, and a test notification goes out when the level reaches WARNING). Without Docker: `python -m src.live up` (SQLite in `results/m16_12/`, or `LEWS_DB_URL`). Notifications are dry-run unless `LEWS_NOTIFY_SEND=1` and `LEWS_LIVE_CHANNEL=sms|zalo` are in `.env` and the run's "Gửi tin thật" box is ticked. Simulated data; test messages to the operator only.
 
 ## Status
 
