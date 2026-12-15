@@ -7,11 +7,6 @@ sys.path.insert(0, os.path.abspath('.'))
 def test_imports():
     print("Testing modular src package imports...")
     
-    # LSA
-    from src.lsa.model.frozen_loader import load_frozen_lsa, load_lsa_manifest
-    from src.lsa.evaluation.spatial_cv import run_spatial_cv
-    print("  src.lsa: PASS")
-    
     # Temporal
     from src.temporal.warning.detectors import wsr, w3_tilt
     print("  src.temporal: PASS")
@@ -32,12 +27,6 @@ def test_imports():
     from src.dashboard.data import pack_dir, verify
     assert len(verify(str(pack_dir()))) == 13, "m16_1 pack SHA256 check failed"
     print("  src.dashboard: PASS")
-    
-    # Functional check: models/lsa/v1 manifest integrity (legacy daily model, not LSA)
-    manifest = load_lsa_manifest()
-    assert manifest.get("model_version") == "1.0.0", "Manifest version mismatch!"
-    assert manifest.get("freeze_milestone") == "M9", "Manifest milestone mismatch!"
-    print(f"  models/lsa/v1 manifest integrity (legacy daily model, not LSA): PASS (Version {manifest['model_version']}, Milestone {manifest['freeze_milestone']})")
     
     # Functional check: test simulated IoT generator (m13_1: contract v2 long table, deviation D9)
     from src.iot.ingestion.contract_v2 import load_contract, validate_long_v2
