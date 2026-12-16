@@ -127,7 +127,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     head = git("rev-parse", "--short", "HEAD")
     gates = {}
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         d = Path(td)
         g1 = {"ops": C.pages_of(C.OPS_APP), "dev": C.pages_of(C.DEV_APP)}
         gates["G1"] = {"status": "PASS" if g1["ops"] == C.OPS_PAGES and g1["dev"] == C.DEV_PAGES else "FAIL",
