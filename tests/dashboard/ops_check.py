@@ -1,5 +1,6 @@
-"""Checks of the m16_13 operator app (artifacts/decisions/m16_13_plan.md section 3), shared by tests/dashboard/
-test_ops_app.py and the gate script experiments/dashboard/m16/run_m16_13_ops.py. No Streamlit server: AppTest."""
+"""Checks of the m16_13 operator app (artifacts/decisions/m16_13_plan.md section 3), shared by test_ops_app.py and
+the gate script experiments/dashboard/m16/run_m16_13_ops.py. No Streamlit server: AppTest. Kept under tests/ (not
+src/dashboard/) because it lists the forbidden display words, which test_app.py G2 bans from src/dashboard/."""
 import ast
 from pathlib import Path
 
@@ -9,10 +10,10 @@ from sqlalchemy import func, select
 from src.live import store as live_store
 
 REPO = Path(__file__).resolve().parents[2]
-OPS_APP = REPO / "src" / "dashboard" / "ops_app.py"
-DEV_APP = REPO / "src" / "dashboard" / "app.py"
-OPS_FILES = [Path(__file__).resolve().parent / "ops.py", OPS_APP,
-             *sorted((Path(__file__).resolve().parent / "ops_views").glob("*.py"))]
+DASH = REPO / "src" / "dashboard"
+OPS_APP = DASH / "ops_app.py"
+DEV_APP = DASH / "app.py"
+OPS_FILES = [DASH / "ops.py", OPS_APP, *sorted((DASH / "ops_views").glob("*.py"))]
 OPS_PAGES = [("Tổng quan", "tong-quan"), ("Theo dõi nút", "theo-doi-nut"), ("Thông báo", "thong-bao"),
              ("Giới thiệu", "gioi-thieu")]
 DEV_PAGES = [("Bản đồ", "ban-do"), ("Nút", "nut"), ("Phát lại TT 10/2017", "phat-lai"), ("Về hệ thống", "he-thong"),

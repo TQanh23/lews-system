@@ -1,9 +1,9 @@
 """m16_13 (artifacts/decisions/m16_13_plan.md section 3): the operator app has its 4 pages and the dev app its 6 (G1),
 every operator page renders on an empty and on a filled live database (G2), reads only (G3), shows the stored values
 (G4) and the honest data-source label (G5); the simulator autostart keeps one demo node running (G6)."""
+import ops_check as C  # tests/dashboard/ops_check.py (pytest puts this folder on sys.path)
 import pytest
 
-from src.dashboard import ops_check as C
 from src.live import check, core
 from src.live.store import Store
 

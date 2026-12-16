@@ -22,7 +22,8 @@ from importlib import metadata
 from pathlib import Path
 
 sys.path.insert(0, os.getcwd())
-from src.dashboard import ops_check as C  # noqa: E402
+sys.path.insert(0, os.path.join(os.getcwd(), "tests", "dashboard"))
+import ops_check as C  # noqa: E402  tests/dashboard/ops_check.py
 from src.live import check, core  # noqa: E402
 from src.live.store import Store  # noqa: E402
 
