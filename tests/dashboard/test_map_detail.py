@@ -1,5 +1,7 @@
 """m16_11 G4 (artifacts/decisions/m16_11_plan.md section 3): district layer, "Phóng tới huyện", 30 m image on zoom."""
+import itertools
 import json
+import math
 
 import folium
 import pandas as pd
@@ -7,7 +9,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from src.dashboard import data
-from src.dashboard.maplayers import ZoomSwitch, district_tooltip, vn
+from src.dashboard.maplayers import DISTRICT_LAYER, ZoomSwitch, add_districts, district_tooltip, vn
 
 APP = str(data.REPO / "src" / "dashboard" / "app.py")
 FORBIDDEN = ("real-time", "emergency", "evacuat", "báo động", "sơ tán", "khẩn cấp")
@@ -37,7 +39,8 @@ class TestPack:
         assert any(p.endswith("m16_11_map_30m.png") for p in v)
 
     def test_districts_match_lsa2_8_summary(self):
-        summ = pd.read_csv(data.REPO / "artifacts" / "results" / "lsa2_8" / "lsa2_8_district_summary.csv")
+        summ = pd.read_csv(data.REPO / "artifacts" / "results" / "lsa2_8" / "lsa2_8_district_summary.csv",
+                           dtype=str)  # m16_11 D3: Python float() of the text, not the pandas parser (1 ulp off on 3.0)
         summ = summ.set_index("district")
         feats = data.districts()
         assert sorted(f["properties"]["name_vn"] for f in feats) == sorted(DISTRICTS_VN)
@@ -47,6 +50,26 @@ class TestPack:
                 assert p[k] == float(summ.loc[p["name"], k])
             w, s, e, n = p["bbox"]
             assert w < p["label_lon"] < e and s < p["label_lat"] < n
+
+    def test_labels_do_not_overlap_at_province_zoom(self):
+        # m16_11 D2: at the opening zoom (~9.25) no two name boxes (<= 100 x 18 px) may overlap
+        def px(lon, lat, z=9.25):
+            s = 256 * 2 ** z
+            return ((lon + 180) / 360 * s,
+                    (1 - math.log(math.tan(math.radians(lat)) + 1 / math.cos(math.radians(lat))) / math.pi) / 2 * s)
+        pts = {f["properties"]["name_vn"]: px(f["properties"]["label_lon"], f["properties"]["label_lat"])
+               for f in data.districts()}
+        close = [(a, b) for a, b in itertools.combinations(pts, 2)
+                 if abs(pts[a][0] - pts[b][0]) < 100 and abs(pts[a][1] - pts[b][1]) < 18]
+        assert close == []
+
+    def test_add_districts_draws_boundaries_and_names(self):
+        m = folium.Map()
+        add_districts(m, data.districts())
+        folium.LayerControl().add_to(m)
+        html = m.get_root().render()
+        assert html.count("lews-lbl\\u0027") == 9 and ".lews-lbl{" in html
+        assert json.dumps(DISTRICT_LAYER)[1:-1] in html  # layer name, \\u-escaped by folium
 
     def test_30m_bounds_inside_m16_1_frame(self):
         hi, lo = data.map_30m_bounds(), data.map_bounds()
@@ -101,3 +124,11 @@ class TestPage:
         assert not at.exception, [e.value for e in at.exception]
         assert not [s for s in at.selectbox if s.label == "Phóng tới huyện"]
         assert "gaul 2015" not in page_text(at).lower()
+
+
+def test_operator_overview_map_has_district_names():
+    # m16_13 Tổng quan (app 8501) reuses add_districts: same boundaries and names as the Bản đồ page
+    from src.dashboard import ops
+    html = ops.province_map([]).get_root().render()
+    assert html.count("lews-lbl\\u0027") == 9 and json.dumps(DISTRICT_LAYER)[1:-1] in html
+    assert all(json.dumps(n)[1:-1] in html for n in DISTRICTS_VN)  # folium writes the names \\u-escaped

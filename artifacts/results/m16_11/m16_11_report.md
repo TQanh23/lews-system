@@ -1,6 +1,6 @@
 # m16_11 report: bản đồ LSA chi tiết hơn trên dashboard
 
-Ngày 2026-12-15. Plan `artifacts/decisions/m16_11_plan.md` (commit `2ea0edf`). Trạng thái: **M16_11_PASS**. Prototype thử nghiệm; lớp lsa2_8 là mức nhạy cảm tương đối, không phải bản đồ nguy cơ, không phải mức cảnh báo.
+Ngày 2026-12-16. Plan `artifacts/decisions/m16_11_plan.md` (commit `2ea0edf`). Trạng thái: **M16_11_PASS**. Prototype thử nghiệm; lớp lsa2_8 là mức nhạy cảm tương đối, không phải bản đồ nguy cơ, không phải mức cảnh báo.
 
 ## Gói
 
@@ -31,4 +31,4 @@ Ngày 2026-12-15. Plan `artifacts/decisions/m16_11_plan.md` (commit `2ea0edf`). 
 
 Huyện cũ, ranh giới GAUL 2015 (gần đúng); cấp huyện đã bỏ từ 1/7/2025 (Yên Bái nay thuộc tỉnh Lào Cai). Số liệu mô tả bản đồ lsa2_8, không phải xếp hạng rủi ro.
 
-Môi trường: Python 3.13.18, rasterio 1.5.2, GDAL 3.12.2, Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39.
+Môi trường: Python 3.13.18, rasterio 1.5.2, GDAL 3.12.2, Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39.

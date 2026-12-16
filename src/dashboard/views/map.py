@@ -12,7 +12,7 @@ from branca.element import Element
 from streamlit_folium import st_folium
 
 from src.dashboard import data, ui
-from src.dashboard.maplayers import ZoomSwitch, district_tooltip
+from src.dashboard.maplayers import ZoomSwitch, add_districts
 
 SUSC = "Mức nhạy cảm (LSA v2, mô hình không gian)"
 NOT_WARNING = ("Đây là mức nhạy cảm tương đối của địa hình, không phải mức cảnh báo và không phải xác suất sạt lở.")
@@ -65,16 +65,7 @@ if hi:
     m.get_root().header.add_child(Element("<style>.lews-px{image-rendering:pixelated}</style>"))
     m.add_child(ZoomSwitch(base, lo, hi["url"], hi["bounds_folium"], hi["zoom_min"]))
 if dist:
-    dg = folium.FeatureGroup(name="Ranh giới huyện cũ").add_to(m)
-    for f in dist:
-        p = f["properties"]
-        folium.GeoJson(f, style_function=lambda _: {"color": "#222222", "weight": 1.5, "fill": True, "fillOpacity": 0},
-                       highlight_function=lambda _: {"weight": 3}, tooltip=district_tooltip(p)).add_to(dg)
-        folium.Marker([p["label_lat"], p["label_lon"]], icon=folium.DivIcon(
-            html=f"<div class='lews-lbl'>{p['name_vn']}</div>", icon_size=(110, 18), icon_anchor=(55, 9))).add_to(dg)
-    m.get_root().header.add_child(Element(
-        "<style>.lews-lbl{font:600 12px sans-serif;color:#111;text-align:center;white-space:nowrap;"
-        "text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}</style>"))
+    add_districts(m, dist)
 nodes = folium.FeatureGroup(name="Vị trí nút").add_to(m)
 for f in feats:
     p = f["properties"]

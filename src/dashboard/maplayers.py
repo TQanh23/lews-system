@@ -1,8 +1,14 @@
-"""m16_11 map helpers for the Bản đồ page: zoom switch to the 30 m image, district tooltip, Vietnamese numbers.
+"""m16_11 map helpers for the Bản đồ page and the operator map (m16_13): zoom switch to the 30 m image, district
+layer (boundaries, tooltip, names), Vietnamese numbers.
 
 Pure (no Streamlit calls), so tests can render them without a browser.
 """
-from branca.element import MacroElement, Template
+import folium
+from branca.element import Element, MacroElement, Template
+
+DISTRICT_LAYER = "Ranh giới huyện cũ"
+LABEL_CSS = ("<style>.lews-lbl{font:600 12px sans-serif;color:#111;text-align:center;white-space:nowrap;"
+             "text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}</style>")
 
 
 class ZoomSwitch(MacroElement):
@@ -39,3 +45,16 @@ def district_tooltip(p: dict) -> str:
             f"Trong 20 % điểm cao nhất (High + Medium): {vn(100 * p['share_top20'])} %<br>"
             f"Ngoài miền huấn luyện: {vn(100 * p['share_outside_domain'])} %<br>"
             f"<span style='font-size:0.85em'>Mô tả bản đồ, không phải xếp hạng rủi ro.</span>")
+
+
+def add_districts(m: folium.Map, dist: list) -> folium.FeatureGroup:
+    """Former district boundaries (hover tooltip) and names at the pack label points, as one toggleable layer."""
+    dg = folium.FeatureGroup(name=DISTRICT_LAYER).add_to(m)
+    for f in dist:
+        p = f["properties"]
+        folium.GeoJson(f, style_function=lambda _: {"color": "#222222", "weight": 1.5, "fill": True, "fillOpacity": 0},
+                       highlight_function=lambda _: {"weight": 3}, tooltip=district_tooltip(p)).add_to(dg)
+        folium.Marker([p["label_lat"], p["label_lon"]], icon=folium.DivIcon(
+            html=f"<div class='lews-lbl'>{p['name_vn']}</div>", icon_size=(110, 18), icon_anchor=(55, 9))).add_to(dg)
+    m.get_root().header.add_child(Element(LABEL_CSS))
+    return dg
