@@ -15,7 +15,7 @@ import yaml
 from branca.element import Element
 
 from src.dashboard import data
-from src.dashboard.maplayers import ZoomSwitch, district_tooltip
+from src.dashboard.maplayers import ZoomSwitch, add_districts
 from src.live.store import Store, live_url, now
 from src.notify.message import local_time
 
@@ -163,11 +163,7 @@ def province_map(ns: list) -> folium.Map:
         m.get_root().header.add_child(Element("<style>.lews-px{image-rendering:pixelated}</style>"))
         m.add_child(ZoomSwitch(base, lo, hi["url"], hi["bounds_folium"], hi["zoom_min"]))
     if dist:
-        dg = folium.FeatureGroup(name="Ranh giới huyện cũ").add_to(m)
-        for f in dist:
-            folium.GeoJson(f, style_function=lambda _: {"color": "#222222", "weight": 1.5, "fill": True,
-                                                        "fillOpacity": 0},
-                           tooltip=district_tooltip(f["properties"])).add_to(dg)
+        add_districts(m, dist)  # boundaries, tooltip and names, as on the Bản đồ page
     pts = site_points()
     grp = folium.FeatureGroup(name="Nút").add_to(m)
     for n in ns:

@@ -44,6 +44,7 @@ M16_1_PNG = "artifacts/results/m16_1/m16_1_map.png"
 PLAN = "artifacts/decisions/m16_11_plan.md"
 SIMPLIFY_DEG = 0.0005  # plan section 1
 AREA_TOL = 0.01  # plan G2: simplified district area within 1 % of the original
+LABEL_TOL_DEG = 0.0005  # D2: polylabel tolerance (same as the simplification)
 ZOOM_30M = 11  # plan section 2: the 30 m image from this zoom on
 VN_NAME = {"Luc Yen": "Lục Yên", "Mu Cang Chai": "Mù Cang Chải", "Nghia Lo Township": "TX Nghĩa Lộ",
            "Tram Tau": "Trạm Tấu", "Tran Yen": "Trấn Yên", "Van Chan": "Văn Chấn", "Van Yen": "Văn Yên",
@@ -129,14 +130,16 @@ def png_bytes(img: np.ndarray) -> bytes:
 
 def build_districts() -> tuple:
     from shapely.geometry import mapping, shape
+    from shapely.ops import polylabel
     gj = json.load(open(DISTRICTS_IN, encoding="utf-8"))
-    summ = pd.read_csv(DISTRICT_SUMMARY).set_index("district")
+    summ = pd.read_csv(DISTRICT_SUMMARY, dtype=str).set_index("district")  # D3: float() below parses the text
     feats, checks = [], []
     for f in gj["features"]:
         name = f["properties"]["ADM2_NAME"]
         g0 = shape(f["geometry"])
         g = g0.simplify(SIMPLIFY_DEG, preserve_topology=True)
-        lp = g.representative_point()
+        # D2: pole of inaccessibility of the largest part (the representative point put Văn Chấn on TX Nghĩa Lộ)
+        lp = polylabel(max(getattr(g, "geoms", [g]), key=lambda q: q.area), LABEL_TOL_DEG)
         s = summ.loc[name]
         props = {"name": name, "name_vn": VN_NAME[name], "adm2_code": f["properties"]["ADM2_CODE"],
                  "label_lon": round(lp.x, 6), "label_lat": round(lp.y, 6),
@@ -185,7 +188,7 @@ def gates(layer, w1, w4, img1, districts, checks) -> dict:
                                       "x1_outside_alpha_ok": outside_ok}
     res = json.load(open(LSA_RESULT, encoding="utf-8"))
     sha_in = sha256(DISTRICTS_IN)
-    summ = pd.read_csv(DISTRICT_SUMMARY)
+    summ = pd.read_csv(DISTRICT_SUMMARY, dtype=str)  # D3: float() of the text, same on every pandas version
     summ = summ[summ["district"] != PROVINCE_ROW]  # D1: the summary also has the province total row
     names = sorted(f["properties"]["name"] for f in districts["features"])
     vals_ok = all(

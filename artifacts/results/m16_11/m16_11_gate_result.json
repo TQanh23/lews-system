@@ -1,10 +1,10 @@
 {
   "milestone": "m16_11",
   "status": "M16_11_PASS",
-  "generated_utc": "2026-12-15T19:06:57+00:00",
+  "generated_utc": "2026-12-16T04:40:30+00:00",
   "plan": "artifacts/decisions/m16_11_plan.md",
   "plan_commit": "2ea0edfd271d51b384061deff3fe7b90af4b73f5",
-  "git_head": "2ea0edfd271d51b384061deff3fe7b90af4b73f5",
+  "git_head": "0f481f642fd1d810eb54cfd20f1b1ea394acb92f",
   "gates": {
     "G1_same_pipeline_as_m16_1": {
       "pass": true,
