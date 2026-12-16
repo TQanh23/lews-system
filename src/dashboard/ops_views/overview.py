@@ -1,0 +1,64 @@
+"""Tổng quan (operator app, m16_13): every node on the province map with its current level, the node table, the
+latest notifications and the service heartbeats. Reads the live database only."""
+import streamlit as st
+from streamlit_folium import st_folium
+
+from src.dashboard import data, ops
+
+st.title("Tổng quan")
+try:
+    S = ops.store()
+except Exception as e:  # noqa: BLE001
+    st.error(f"Không mở được cơ sở dữ liệu: {type(e).__name__}: {e}")
+    st.stop()
+
+ns = ops.nodes(S)
+lv = data.levels()
+c1, c2 = st.columns([1, 1])
+with c1:
+    if st.button("Cập nhật bản đồ", help="Màu chấm theo mức lúc mở trang; bảng bên phải tự cập nhật mỗi 2 giây."):
+        st.rerun()
+    st_folium(ops.province_map(ns), height=520, use_container_width=True, returned_objects=[], key="ops_map")
+    st.markdown(f"**{ops.SUSC}** (nền): " + ops.swatches((v["color"], k) for k, v in
+                                                       data.map_bounds()["class_colors"].items()), unsafe_allow_html=True)
+    st.markdown("**Mức của nút** (chấm viền đen): " + ops.swatches((v["color"], f"{k} ({v['name']})")
+                                                                   for k, v in lv.items()), unsafe_allow_html=True)
+    ops.source_lines(("site",))
+
+
+@st.fragment(run_every=ops.REFRESH_S)
+def panel():
+    ns_ = ops.nodes(S)
+    ops.services(S)
+    if not ns_:
+        st.info("Chưa có nút nào gửi dữ liệu. Khi dịch vụ nguồn dữ liệu chạy (`docker compose up`), nút đầu tiên xuất "
+                "hiện sau vài giây.")
+        return
+    active = [n for n in ns_ if n["run"]["status"] == "RUNNING"]
+    worst = max((n for n in active if n["state"]), key=lambda n: lv.get(n["state"]["level"], {}).get("level") or -1,
+                default=None)
+    k = st.columns(3)
+    k[0].metric("Nút có dữ liệu", f"{len(active)} / {len(ns_)}")
+    if worst:
+        k[1].markdown(ops.level_badge(worst["state"]["level"], worst["state"]["ts_utc"], size=20)
+                      + f"<div style='font-size:12px'>mức cao nhất, nút {worst['node_id']}</div>",
+                      unsafe_allow_html=True)
+    silent = [n for n in active if n["silent_min"] is not None and n["silent_min"] >= 60]
+    k[2].metric("Mất tín hiệu ≥ 1 h", len(silent), help="Số nút đang chạy mà gói cuối cách đây từ 1 giờ dữ liệu trở lên")
+    st.dataframe(ops.node_table(ns_), hide_index=True, width="stretch")
+    al = S.all_alerts(limit=50)
+    al = al[al["status"] != "BACKFILL"].head(5)
+    st.subheader("Thông báo gần nhất")
+    if len(al):
+        node_of = {n["run"]["run_id"]: n["node_id"] for n in ns_}
+        st.dataframe([{"thời điểm dữ liệu (giờ VN)": ops.vn(r["ts_utc"]), "nút": node_of.get(r["run_id"], "–"),
+                       "mức": r["level"], "trạng thái": ops.ALERT_VI.get(r["status"], r["status"]),
+                       "kênh": r["channel"] or "–"} for r in al.to_dict("records")],
+                     hide_index=True, width="stretch")
+    else:
+        st.caption("Chưa có thông báo. Tin được tạo khi mức của một nút lên WARNING trở lên.")
+
+
+with c2:
+    panel()
+ops.source_lines()

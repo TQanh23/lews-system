@@ -21,7 +21,7 @@ def test_live_page_shows_a_run(tmp_path, monkeypatch):
     assert not at.exception, at.exception
     body = "\n".join(str(getattr(e, "value", "")) for kind in ("markdown", "caption", "title", "subheader")
                      for e in getattr(at, kind))
-    assert "Trực tiếp" in body and "SIMULATED_SENSOR" in body and "không phải cảnh báo" in body
+    assert "Điều khiển mô phỏng" in body and "SIMULATED_SENSOR" in body and "không phải cảnh báo" in body
     last = st.states(r["run_id"]).iloc[-1]
     assert f">{last['level']}<" in body  # the badge shows the stored level of the last bin
     frames = [e.value for e in at.dataframe]

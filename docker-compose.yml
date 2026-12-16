@@ -1,8 +1,12 @@
 # m16_4 (artifacts/decisions/m16_4_plan.md section 4): PostgreSQL 16, a one-shot loader, the test dashboard.
 # Ports are published on 127.0.0.1 only (local prototype, as m16_2). Needs .env with POSTGRES_PASSWORD (see .env.example).
-# Run: docker compose up -d --build, then open http://127.0.0.1:8501. Stop and delete the data: docker compose down -v
-# m16_12 (artifacts/decisions/m16_12_plan.md): simulator + worker run the live loop; page "Trực tiếp" (/truc-tiep).
-# Real sends: LEWS_NOTIFY_SEND=1 and LEWS_LIVE_CHANNEL=sms|zalo in .env, plus the run's box on the page (dry-run else).
+# Run: docker compose up -d --build, then open http://127.0.0.1:8501 (operator app). Stop and delete the data: docker compose down -v
+# m16_12 (artifacts/decisions/m16_12_plan.md): simulator + worker run the live loop.
+# m16_13 (artifacts/decisions/m16_13_plan.md): two apps. `ops` = operator app on http://127.0.0.1:8501 (default);
+# `dashboard` = dev app (run control "Điều khiển mô phỏng", Mô phỏng, m16_1 research pages) on http://127.0.0.1:8502,
+# started only with `docker compose --profile dev up -d`. The simulator keeps preset LEWS_LIVE_AUTOSTART (DEMO_I6)
+# running so the operator app has a node. Real sends: LEWS_NOTIFY_SEND=1 and LEWS_LIVE_CHANNEL=sms|zalo in .env, plus
+# the run's box on the dev page or LEWS_LIVE_AUTOSTART_SEND=1 for the autostart run (dry-run else).
 name: lews
 
 x-app-env: &app-env
@@ -38,11 +42,11 @@ services:
         condition: service_healthy
     restart: "no"
 
-  dashboard:
+  ops:  # m16_13: operator app (Tổng quan, Theo dõi nút, Thông báo, Giới thiệu), reads the live tables only
     build: .
     image: lews-app:m16_4
     # inside the container Streamlit listens on 0.0.0.0 (overrides .streamlit/config.toml); the host side is 127.0.0.1
-    command: ["streamlit", "run", "src/dashboard/app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
+    command: ["streamlit", "run", "src/dashboard/ops_app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
     environment: *app-env
     volumes:
       - ./artifacts:/app/artifacts:ro
@@ -52,11 +56,27 @@ services:
       loader:
         condition: service_completed_successfully
 
+  dashboard:  # dev app (m16_2 ... m16_12 pages); m16_13: port 8502, only with --profile dev
+    build: .
+    image: lews-app:m16_4
+    profiles: ["dev"]
+    command: ["streamlit", "run", "src/dashboard/app.py", "--server.address", "0.0.0.0", "--server.port", "8502"]
+    environment: *app-env
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+    ports:
+      - "127.0.0.1:8502:8502"
+    depends_on:
+      loader:
+        condition: service_completed_successfully
+
   simulator:  # m16_12: simulated node + gateway on an accelerated clock, writes live_packet / live_rain
     build: .
     image: lews-app:m16_4
-    command: ["python", "-m", "src.live", "simulator"]
-    environment: *app-env
+    command: ["python", "-m", "src.live", "simulator", "--autostart", "${LEWS_LIVE_AUTOSTART-DEMO_I6}", "--autostart-loop"]
+    environment:
+      <<: *app-env
+      LEWS_LIVE_AUTOSTART_SEND: ${LEWS_LIVE_AUTOSTART_SEND:-0}
     volumes:
       - ./artifacts:/app/artifacts:ro
       - ./satelite_data/data/gpm_imerg_csv:/app/satelite_data/data/gpm_imerg_csv:ro  # GPM rain of the simulator
