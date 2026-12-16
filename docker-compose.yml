@@ -73,7 +73,7 @@ services:
   simulator:  # m16_12: simulated node + gateway on an accelerated clock, writes live_packet / live_rain
     build: .
     image: lews-app:m16_4
-    command: ["python", "-m", "src.live", "simulator", "--autostart", "${LEWS_LIVE_AUTOSTART:-DEMO_I6}", "--autostart-loop"]
+    command: ["python", "-m", "src.live", "simulator", "--autostart", "${LEWS_LIVE_AUTOSTART-DEMO_I6}", "--autostart-loop"]
     environment:
       <<: *app-env
       LEWS_LIVE_AUTOSTART_SEND: ${LEWS_LIVE_AUTOSTART_SEND:-0}
