@@ -17,10 +17,38 @@ BINS_PER_DAY = 144
 
 
 class Simulator:
-    def __init__(self, store, log=print):
+    def __init__(self, store, log=print, autostart=(), autostart_loop=False, autostart_send=False):
+        """autostart (m16_13): presets to keep running for the operator app. At the first step, each preset without a
+        REQUESTED/RUNNING run gets one; later, with autostart_loop, a preset whose latest run FINISHED gets a new
+        one (STOPPED or FAILED: a developer ended it, so not until the service starts again)."""
         self.store = store
         self.sources = {}
         self.log = log
+        unknown = [p for p in autostart if p not in core.PRESETS]
+        if unknown:
+            raise ValueError(f"unknown preset(s) {unknown}; known: {list(core.PRESETS)}")
+        self.autostart, self.autostart_loop, self.autostart_send = tuple(autostart), autostart_loop, autostart_send
+        self._booted = False
+
+    def autostart_runs(self) -> list:
+        """Request the autostart runs due now (m16_13 plan section 2); returns the new run ids."""
+        new = []
+        if not self.autostart:
+            return new
+        runs = self.store.runs()
+        for p in self.autostart:
+            mine = [r for r in runs if r["preset"] == p]  # newest first
+            if any(r["status"] in ("REQUESTED", "RUNNING") for r in mine):
+                continue
+            if self._booted and not (self.autostart_loop and mine and mine[0]["status"] == "FINISHED"):
+                continue
+            pre = core.PRESETS[p]
+            rid = self.store.request_run(pre["params"], pre["speed_h_per_s"], pre["backfill_days"],
+                                         send_requested=self.autostart_send, preset=p)
+            new.append(rid)
+            self.log(f"[simulator] autostart {p}: run {rid} requested (send_requested={self.autostart_send})")
+        self._booted = True
+        return new
 
     def source(self, run: dict) -> core.Source:
         rid = run["run_id"]
@@ -84,6 +112,7 @@ class Simulator:
 
     def step(self, wall=None) -> dict:
         wall = wall or now()
+        self.autostart_runs()
         self.claim(wall)
         out = self.tick(wall)
         running = self.store.runs(["RUNNING"])

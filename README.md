@@ -36,12 +36,14 @@ python -m venv .venv
 pip install -e ".[dashboard,db,dev]"
 python scratch/test_src_imports.py                 # smoke test
 python -m pytest tests/iot -q -p no:cacheprovider   # one folder at a time on a low-memory machine
-streamlit run src/dashboard/app.py                  # http://127.0.0.1:8501, reads artifacts/results/m16_1
+python -m src.live up                               # operator app http://127.0.0.1:8501 + simulator + worker (SQLite)
+python -m src.live up --dev                         # also the dev app http://127.0.0.1:8502
+streamlit run src/dashboard/app.py --server.port 8502   # dev app alone, reads artifacts/results/m16_1
 ```
 
 Docker (dashboard + PostgreSQL): copy `.env.example` to `.env`, set `POSTGRES_PASSWORD`, then `docker compose up -d --build`. PostgreSQL tests run only with `LEWS_DB_URL` set and reload the whole pack into that database, so point it at a dev database.
 
-Live loop (m16_12): `docker compose up -d --build` also starts the `simulator` and `worker` services; open `http://127.0.0.1:8501/truc-tiep` and press **Bắt đầu** (preset `DEMO_I6`: a simulated node streams packets at 1 simulated hour per second, the worker runs QC → health → WSR → `fuse()` on every new bin, the page refreshes every 2 s, and a test notification goes out when the level reaches WARNING). Without Docker: `python -m src.live up` (SQLite in `results/m16_12/`, or `LEWS_DB_URL`). Notifications are dry-run unless `LEWS_NOTIFY_SEND=1` and `LEWS_LIVE_CHANNEL=sms|zalo` are in `.env` and the run's "Gửi tin thật" box is ticked. Simulated data; test messages to the operator only.
+Live loop (m16_12) and two apps (m16_13): `docker compose up -d --build` starts PostgreSQL, the `simulator` and `worker` services and the **operator app** on `http://127.0.0.1:8501` (Tổng quan, Theo dõi nút, Thông báo, Giới thiệu; reads the live tables only). The simulator keeps preset `DEMO_I6` running (`LEWS_LIVE_AUTOSTART`): a simulated node streams packets at 1 simulated hour per second, the worker runs QC → health → WSR → `fuse()` on every new bin, the pages refresh every 2 s, and a test notification goes out when the level reaches WARNING. The **dev app** (run control "Điều khiển mô phỏng", Mô phỏng, the m16_1 research pages) is on `http://127.0.0.1:8502`, only with `docker compose --profile dev up -d --build`. Without Docker: `python -m src.live up [--dev]` (SQLite in `results/m16_12/`, or `LEWS_DB_URL`). Notifications are dry-run unless `LEWS_NOTIFY_SEND=1` and `LEWS_LIVE_CHANNEL=sms|zalo` are in `.env` and the run asks for it (dev page box, or `LEWS_LIVE_AUTOSTART_SEND=1` for the autostart run). Simulated data; test messages to the operator only.
 
 ## Status
 

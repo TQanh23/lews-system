@@ -1,4 +1,4 @@
-"""Trực tiếp (m16_12, artifacts/decisions/m16_12_plan.md): the live loop seen from the operator's seat.
+"""Điều khiển mô phỏng (m16_12 "Trực tiếp", renamed in m16_13; dev app only): start, speed up and stop live runs.
 
 The page starts, stops and speeds up runs (it writes live_run requests) and shows, refreshed every 2 s, what the
 simulator and worker services have done: the simulated clock, the packets received, the last fused level, the
@@ -7,11 +7,10 @@ threshold: the worker does (core.process = the Mô phỏng chain). Simulated nod
 (HISTORICAL_REMOTE_SENSING) or Markov rain (SIMULATED); a prototype, not a warning system.
 """
 import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
-from plotly.subplots import make_subplots
 
-from src.dashboard import charts, data
+from src.dashboard import data, live_charts
+from src.dashboard.ops import ALERT_VI, STATUS_VI  # m16_13: shared with the operator app
 from src.dashboard.sim_runner import QC
 from src.live import core
 from src.live.store import Store, now
@@ -21,12 +20,6 @@ REFRESH_S = 2
 FRESH_S = 10  # a service whose heartbeat is older is shown as stopped
 WINDOW_DAYS = (3, 7, 14, 60)
 SPEEDS = {"Tạm dừng": 0.0, "0,5 giờ/giây": 0.5, "1 giờ/giây": 1.0, "6 giờ/giây": 6.0, "1 ngày/giây": 24.0}
-STATUS_VI = {"REQUESTED": "đang chờ simulator", "RUNNING": "đang chạy", "FINISHED": "đã chạy hết",
-             "STOPPED": "đã dừng", "FAILED": "lỗi"}
-ALERT_VI = {"DRY_RUN": "dry-run (không gửi ra ngoài)", "SENT": "đã gửi", "FAILED": "gửi lỗi", "PARTIAL": "gửi một phần",
-            "BACKFILL": "trong đoạn lịch sử, không gửi", "COOLDOWN": "trong cooldown, không gửi",
-            "PENDING": "đang gửi", "SKIPPED_CAP": "quá trần tin/lần chạy", "SKIPPED_DUPLICATE": "đã gửi trước đó",
-            "INTERRUPTED": "worker dừng khi đang gửi, không gửi lại"}
 LIMITS = ("Nút và gói tin là **mô phỏng** (SIMULATED_SENSOR), phát theo đồng hồ tua nhanh; mưa GPM là dữ liệu vệ tinh "
           "lịch sử 2017. Mức là trạng thái hiển thị của một prototype, không phải cảnh báo. Tin nhắn là thông báo thử "
           "nghiệm cho người vận hành; phát tin cho cộng đồng do cơ quan có thẩm quyền thực hiện (QĐ 18/2021/QĐ-TTg).")
@@ -84,33 +77,6 @@ def start_form(st_: Store):
         st.rerun()
 
 
-# ----------------------------------------------------------------------------- figure
-def live_figure(s: pd.DataFrame, run: dict, t_now) -> go.Figure:
-    lv = data.levels()
-    rows = [("Độ ẩm đất 60 cm (sau QC) · SIMULATED_SENSOR", 2), (f"Mưa 10 phút (mm) · {run['rain_provenance']}", 1),
-            (f"Mưa 72 h (mm), vạch r = 80 mm · {run['rain_provenance']}", 1), ("Nghiêng (°) · SIMULATED_SENSOR", 1),
-            ("Mức ghép", 0.5)]
-    fig = make_subplots(rows=len(rows), cols=1, shared_xaxes=True, vertical_spacing=0.05,
-                        row_heights=[h for _, h in rows], subplot_titles=[t for t, _ in rows])
-    x = charts.ms(s["ts_utc"])
-    fig.add_trace(go.Scatter(x=x, y=charts.f32(s["value_60"]), mode="lines", name="60 cm", line=dict(color="#2166AC")),
-                  row=1, col=1)
-    on = s["wsr_alarm"].to_numpy(bool)
-    fig.add_trace(go.Scatter(x=x[on], y=charts.f32(s["value_60"])[on], mode="markers", name="WSR bật",
-                             marker=dict(color=charts.ALARM_COLORS["bật"], size=4)), row=1, col=1)
-    fig.add_trace(go.Bar(x=x, y=charts.f32(s["rain_10min"]), name="mưa 10 phút", marker_color="#4393C3"), row=2, col=1)
-    fig.add_trace(go.Scatter(x=x, y=charts.f32(s["rain_72h"]), mode="lines", name="R72", line=dict(color="#053061")),
-                  row=3, col=1)
-    fig.add_hline(y=80, line=dict(color="#B2182B", dash="dash", width=1), row=3, col=1)
-    fig.add_trace(go.Scatter(x=x, y=charts.f32(s["value_tilt"]), mode="lines", name="nghiêng",
-                             line=dict(color="#7F3B08")), row=4, col=1)
-    charts._strip(fig, 5, x, {"mức": s["level"].to_numpy(object)}, {k: v["color"] for k, v in lv.items()})
-    fig.add_vline(x=charts.ms([t_now])[0], line=dict(color="#333", width=1, dash="dot"))
-    fig.update_layout(height=560, showlegend=False, bargap=0, margin=dict(l=10, r=10, t=40, b=10))
-    fig.update_xaxes(type="date")
-    return fig
-
-
 # ----------------------------------------------------------------------------- live panel
 @st.fragment(run_every=REFRESH_S)
 def panel():
@@ -164,7 +130,7 @@ def panel():
         wd = st.radio("Khung đồ thị (ngày mô phỏng)", WINDOW_DAYS, index=1, horizontal=True, key="live_window")
         t_end = s["ts_utc"].iloc[-1]
         w = s[s["ts_utc"] > t_end - pd.Timedelta(days=wd)]
-        st.plotly_chart(live_figure(w, run, t_end), use_container_width=True, key="live_fig")
+        st.plotly_chart(live_charts.live_figure(w, run["rain_provenance"], t_end), use_container_width=True, key="live_fig")
         st.markdown("&nbsp;&nbsp;".join(_sw(v["color"], k_) for k_, v in lvdef.items()), unsafe_allow_html=True)
     al = st_.alerts(run["run_id"])
     st.subheader(f"Thông báo thử nghiệm ({int((al['status'].isin(['SENT', 'DRY_RUN', 'PARTIAL'])).sum())} đã xử lý gửi)"
@@ -186,7 +152,7 @@ def _sw(color, label):
 
 
 # ----------------------------------------------------------------------------- page
-st.title("Trực tiếp")
+st.title("Điều khiển mô phỏng")
 st.caption("Hệ thống chạy liên tục: simulator phát gói tin của nút mô phỏng theo đồng hồ tua nhanh → worker nhận gói, "
            "chạy QC, health, WSR và ghép mức → trang này tự làm mới mỗi 2 giây → khi mức lên WARNING, worker gửi "
            "thông báo thử nghiệm.")

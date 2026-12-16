@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sqlalchemy import (JSON, BigInteger, Boolean, Column, DateTime, Float, Integer, MetaData, Table, Text,
-                        create_engine, event, insert, select, text, update)
+                        create_engine, event, func, insert, select, text, update)
 
 REPO = Path(__file__).resolve().parents[2]
 ENV_URL = "LEWS_LIVE_DB_URL"
@@ -241,6 +241,37 @@ class Store:
     def alerts(self, run_id: int) -> pd.DataFrame:
         q = select(LIVE_ALERT).where(LIVE_ALERT.c.run_id == int(run_id)).order_by(LIVE_ALERT.c.ts_utc,
                                                                                     LIVE_ALERT.c.event_id)
+        with self.engine.connect() as c:
+            df = pd.DataFrame(c.execute(q).mappings().all(), columns=[x.name for x in LIVE_ALERT.c])
+        for k in ("ts_utc", "state_written_wall", "detected_wall", "done_wall"):
+            df[k] = pd.to_datetime(df[k], utc=True)
+        return df
+
+    # ------------------------------------------------------------------ operator app (m16_13), read only
+    def last_state(self, run_id: int) -> dict:
+        """The last written bin of a run (one row), or None."""
+        q = (select(LIVE_STATE).where(LIVE_STATE.c.run_id == int(run_id)).order_by(LIVE_STATE.c.bin.desc()).limit(1))
+        with self.engine.connect() as c:
+            r = c.execute(q).mappings().first()
+        if r is None:
+            return None
+        d = dict(r)
+        for k in ("ts_utc", "written_wall"):
+            d[k] = utc(d[k])
+        return d
+
+    def packet_stats(self, run_id: int) -> tuple:
+        """(packets received, last bin received or -1)."""
+        q = select(func.count(), func.max(LIVE_PACKET.c.bin)).where(LIVE_PACKET.c.run_id == int(run_id))
+        with self.engine.connect() as c:
+            n, mx = c.execute(q).one()
+        return int(n), (-1 if mx is None else int(mx))
+
+    def all_alerts(self, limit: int = None) -> pd.DataFrame:
+        """Alerts of every run, newest simulated time first."""
+        q = select(LIVE_ALERT).order_by(LIVE_ALERT.c.ts_utc.desc(), LIVE_ALERT.c.run_id.desc(), LIVE_ALERT.c.event_id)
+        if limit:
+            q = q.limit(limit)
         with self.engine.connect() as c:
             df = pd.DataFrame(c.execute(q).mappings().all(), columns=[x.name for x in LIVE_ALERT.c])
         for k in ("ts_utc", "state_written_wall", "detected_wall", "done_wall"):
