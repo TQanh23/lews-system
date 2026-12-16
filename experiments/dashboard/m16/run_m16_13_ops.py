@@ -39,6 +39,34 @@ PROTECTED = ["src/iot", "src/temporal", "src/fusion", "src/notify", "src/db", "s
              "src/dashboard/views/simulate.py", "artifacts/results/m16_1", "artifacts/results/m16_5",
              "artifacts/results/m16_7", "artifacts/results/m16_11", "artifacts/results/lsa2_8"]
 PRESETS = (core.DEMO, "FAULTS_I20", "MARKOV_I3")
+OPENED = []  # m16_13 A1: every Store of the gate, closed before the temp folder goes (Windows WinError 32)
+
+
+def opened(st):
+    OPENED.append(st)
+    return st
+
+
+def close_all(d: Path) -> list:
+    """Close every Store of the gate and the ones the operator app cached in this process (AppTest runs the pages
+    here), then list the files under d still open by this process (Linux /proc; [] elsewhere)."""
+    from src.dashboard import ops
+    for st in OPENED:
+        st.close()
+    for name in ("empty.sqlite", "filled.sqlite"):  # the databases the pages were opened on
+        ops._store(sqlite(d, name)).close()
+    ops._store.clear()
+    still = []
+    fd = Path("/proc/self/fd")
+    if fd.exists():
+        for x in fd.iterdir():
+            try:
+                t = os.readlink(x)
+            except OSError:
+                continue
+            if t.startswith(str(d)):
+                still.append(t)
+    return still
 
 
 def path(name):
@@ -65,9 +93,9 @@ def pages(d: Path) -> dict:
     """G2-G5 on an empty and on a filled database (DEMO_I6 + FAULTS_I20 driven on the test clock)."""
     out = {"empty": {}, "filled": {}}
     url_e = sqlite(d, "empty.sqlite")
-    st_e = Store(url_e).ensure_schema()
+    st_e = opened(Store(url_e).ensure_schema())
     url_f = sqlite(d, "filled.sqlite")
-    st_f = Store(url_f).ensure_schema()
+    st_f = opened(Store(url_f).ensure_schema())
     for p in (core.DEMO, "FAULTS_I20"):
         check.drive(st_f, core.PRESETS[p]["params"], worker_kw={"log_path": d / "log.jsonl", "env": {}})
     g4 = {}
@@ -98,7 +126,7 @@ def m16_12_equal(d: Path) -> dict:
     """G7 part: the live loop still equals the batch run (m16_12 G1/G2) on the 3 presets after the m16_13 changes."""
     out = {}
     for p in PRESETS:
-        st = Store(sqlite(d, f"eq_{p}.sqlite")).ensure_schema()
+        st = opened(Store(sqlite(d, f"eq_{p}.sqlite")).ensure_schema())
         r = check.drive(st, core.PRESETS[p]["params"], worker_kw={"log_path": d / "log.jsonl", "env": {}})
         b = check.batch(core.PRESETS[p]["params"])
         c, a = check.compare(st, r["run_id"], b), check.compare_alerts(st, r["run_id"], b)
@@ -123,7 +151,11 @@ def main():
     ap.add_argument("--g8", choices=["PASS", "FAIL", "MANUAL_PENDING"], default="MANUAL_PENDING")
     ap.add_argument("--manual-note", default="")
     ap.add_argument("--mirror", action="store_true")
+    ap.add_argument("--out", help="output folder (default results/m16_13; the A1 gate uses its own, no --mirror)")
     a = ap.parse_args()
+    global OUT
+    if a.out:
+        OUT = Path(a.out)
     OUT.mkdir(parents=True, exist_ok=True)
     head = git("rev-parse", "--short", "HEAD")
     gates = {}
@@ -148,17 +180,25 @@ def main():
 
         def make():
             k["n"] += 1
-            return Store(sqlite(d, f"auto{k['n']}.sqlite")).ensure_schema()
+            return opened(Store(sqlite(d, f"auto{k['n']}.sqlite")).ensure_schema())
         g6 = C.autostart_scenario(make)
         gates["G6"] = {"status": "PASS" if g6["ok"] else "FAIL", "observed": g6}
         eq = m16_12_equal(d)
-    diff = git("diff", "--name-only", BASE, "HEAD", "--", *PROTECTED).splitlines()
+        open_at_cleanup = close_all(d)
+    # A1-D3: only the m16_13 commits count; other milestones merged after BASE (m16_11 D2/D3, PR #6) may touch
+    # protected files legitimately. Every m16_13 commit message starts with "m16_13".
+    own = git("log", "--format=%H", "--no-merges", "--grep=^m16_13", f"{BASE}..HEAD").split()
+    diff = sorted({f for c in own for f in git("diff-tree", "--no-commit-id", "--name-only", "-r", c, "--",
+                                                  *PROTECTED).splitlines()})
+    other = git("diff", "--name-only", BASE, "HEAD", "--", *PROTECTED).splitlines()
     dirty = git("status", "--porcelain", "--", *PROTECTED).splitlines()
     py = None if a.skip_tests else pytest_all()
     g7_ok = (not diff and not dirty and all(v["bins_equal"] and v["alerts_equal"] for v in eq.values())
              and (py is None or py["returncode"] == 0))
     gates["G7"] = {"status": "PASS" if g7_ok else "FAIL",
-                   "observed": {"protected_diff_vs_base": diff, "protected_uncommitted": dirty, "m16_12_equal": eq,
+                   "observed": {"protected_diff_vs_base": diff, "m16_13_commits": len(own),
+                                "protected_changed_by_other_milestones": sorted(set(other) - set(diff)),
+                                "protected_uncommitted": dirty, "m16_12_equal": eq,
                                 "pytest": py if py else "skipped (--skip-tests)"}}
     gates["G8"] = {"status": a.g8, "observed": {"note": a.manual_note}, "by": "Quynh, manual"}
     core_ok = all(gates[g]["status"] == "PASS" for g in ("G1", "G2", "G3", "G4", "G5", "G6", "G7"))
@@ -168,7 +208,7 @@ def main():
         overall = "M16_13_NOT_FINAL"
     else:
         overall = "M16_13_PASS" if a.g8 == "PASS" else "M16_13_PARTIAL"
-    env = {"commit": head, "base": BASE, "python": platform.python_version(), "platform": platform.platform(),
+    env = {"open_files_at_temp_cleanup": open_at_cleanup, "commit": head, "base": BASE, "python": platform.python_version(), "platform": platform.platform(),
            "streamlit": metadata.version("streamlit"), "pandas": metadata.version("pandas"),
            "sqlalchemy": metadata.version("sqlalchemy"), "database": "SQLite (temp files), AppTest; no server"}
     write_json("environment.json", env)

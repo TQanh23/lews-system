@@ -26,4 +26,5 @@ PAGES = [st.Page(str(VIEWS / "overview.py"), title="Tổng quan", url_path="tong
 st.set_page_config(page_title="LEWS Yên Bái · hệ thống thử nghiệm", layout="wide")
 nav = st.navigation(PAGES)
 ops.banner()
+ops.status_bar()  # m16_13 A1: "Đang cập nhật liên tục" bar and new-message pop-ups on every page
 nav.run()
