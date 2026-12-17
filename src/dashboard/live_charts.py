@@ -53,8 +53,9 @@ def ai_figure(sc: pd.DataFrame, s: pd.DataFrame, t_now) -> go.Figure:
     xs = ms(s["ts_utc"])
     r7_on = pd.Series(False, index=s.index)
     if len(sc):
-        on_bins = set(sc.loc[sc["alarm"].astype(bool), "bin"].astype(int))
-        r7_on = s["bin"].astype(int).isin(on_bins)  # R7 is scored at hour-end bins only
+        on_hours = set(sc.loc[sc["alarm"].astype(bool), "hour_k"].astype(int))
+        # R7 is scored at the hour-end bin 6k + 5 and holds until the next score: bins 6k+5 .. 6k+10 show hour k
+        r7_on = ((s["bin"].astype(int) - 5) // 6).isin(on_hours)
     _strip(fig, 2, xs, {"WSR": s["wsr_alarm"].map({True: "WSR bật", False: "tắt"}).to_numpy(object),
                         "R7": r7_on.map({True: "R7 bật", False: "tắt"}).to_numpy(object)}, AI_COLORS)
     fig.add_vline(x=ms([t_now])[0], line=dict(color="#333", width=1, dash="dot"))

@@ -128,7 +128,9 @@ def g2_g3b(url) -> tuple:
     # G2: service vs in-process vs the m16_7 pack
     s = next(s for s in nodes if s["mode"] == "measured" and s["k"] == M16_7_NODE)
     F = s["F"]
-    r = Client(url, timeout=120).predict(F, mdl.IN_DOMAIN_SOURCE)
+    c = Client(url, timeout=300)
+    parts = [c.predict(F.iloc[i:i + 5000], mdl.IN_DOMAIN_SOURCE) for i in range(0, len(F), 5000)]  # MAX_ROWS
+    r = {**parts[0], "p": [x for q in parts for x in q["p"]], "alarm": [x for q in parts for x in q["alarm"]]}
     p_svc = np.asarray(r["p"], dtype=np.float64)
     p_in = m7.Models7(new=True, h5=False).predict(F, ["R7"])["R7"]
     ser = pd.read_parquet(REPO / "artifacts" / "results" / "m16_7" / "m16_7_series.parquet")
@@ -288,7 +290,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     head = git("rev-parse", "--short", "HEAD")
     gates = {}
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:  # Windows: SQLite files may stay open
         d = Path(td)
         if a.stub:
             sys.path.insert(0, str(REPO))
