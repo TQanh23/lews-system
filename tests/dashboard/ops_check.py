@@ -93,7 +93,7 @@ def honest_label(at) -> dict:
     m16_13 D1: the column "nội dung" (the stored text of each message) is left out of the 'mô phỏng' check, as m16_10
     makes every message say that its data are simulated; the forbidden words are checked there too."""
     from src.dashboard import ops
-    allowed = [ops.BANNER, *ops.SOURCE_LINES.values()]
+    allowed = [*ops.BANNERS.values(), *ops.SOURCE_LINES.values()]  # m16_16: banners of the current-time runs
     tx = texts(at, drop_columns=("nội dung",))
     full = texts(at)
     banner = any(k == "warning" and "SIMULATED_SENSOR" in t and "thử nghiệm" in t for k, t in tx)

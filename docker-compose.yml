@@ -11,6 +11,10 @@
 # only place the model is loaded; `ai_shadow` scores the live node through it (table ai_score, shown on the dev page,
 # OUT_OF_DOMAIN). Nothing in the warning chain depends on them: stop `ai` and the worker, levels and messages go on.
 # The model file (214 MB) is not in git: results/m14_7/models/R7_s17.joblib on the machine (else /health = 503).
+# m16_16 (artifacts/decisions/m16_16_plan.md, D1): `rainfeed` fetches the hourly Open-Meteo rain of the node point
+# (weather-model data, no key) into results/m16_16; the simulator also runs NOW_OPENMETEO, a node on the current dates
+# with the clock at real time. IMERG via Earth Engine: run `python -m src.live rainfeed --source imerg_ee` on the host
+# (Earth Engine login) and add NOW_IMERG to LEWS_LIVE_AUTOSTART. Levels on today's data are illustrative only.
 name: lews
 
 x-app-env: &app-env
@@ -77,16 +81,25 @@ services:
   simulator:  # m16_12: simulated node + gateway on an accelerated clock, writes live_packet / live_rain
     build: .
     image: lews-app:m16_4
-    command: ["python", "-m", "src.live", "simulator", "--autostart", "${LEWS_LIVE_AUTOSTART-DEMO_I6}", "--autostart-loop"]
+    command: ["python", "-m", "src.live", "simulator", "--autostart", "${LEWS_LIVE_AUTOSTART-DEMO_I6,NOW_OPENMETEO}", "--autostart-loop"]
     environment:
       <<: *app-env
       LEWS_LIVE_AUTOSTART_SEND: ${LEWS_LIVE_AUTOSTART_SEND:-0}
     volumes:
       - ./artifacts:/app/artifacts:ro
       - ./satelite_data/data/gpm_imerg_csv:/app/satelite_data/data/gpm_imerg_csv:ro  # GPM rain of the simulator
+      - ./results/m16_16:/app/results/m16_16:ro  # m16_16: rain feeds written by `rainfeed` (or on the host)
     depends_on:
       loader:
         condition: service_completed_successfully
+    restart: unless-stopped
+
+  rainfeed:  # m16_16: hourly Open-Meteo rain at the node point -> results/m16_16/rain_feed_openmeteo.parquet
+    build: .
+    image: lews-app:m16_4
+    command: ["python", "-m", "src.live", "rainfeed", "--source", "openmeteo", "--every", "900"]
+    volumes:
+      - ./results/m16_16:/app/results/m16_16
     restart: unless-stopped
 
   worker:  # m16_12: QC -> health -> WSR -> fuse per bin, then test notifications (dry-run unless the 3 keys)

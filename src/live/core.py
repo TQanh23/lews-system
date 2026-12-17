@@ -38,6 +38,17 @@ PRESETS = {
                   "backfill_days": 17.0, "speed_h_per_s": 1.0,
                   "label": "Mưa Markov (SIMULATED): nút i = 3, lớp High"},
 }
+# m16_16 (plan section 1, D1): runs on the current dates, clock = real time (src.live.now); the node is the DEMO_I6 node
+# (i = 6, class High chosen as for DEMO_I6), driven by rain up to the rain front. Levels illustrative only.
+_NOW = {"mode": "now", "i": 6, "seed_base": 9950, "n_days": 60, "qc": "CALIBRATED_THIRD_PARTY_M12_30", "rule": "wsr",
+        "spatial": "High"}
+for _k, _feed, _nid, _lab in (
+        ("NOW_OPENMETEO", "openmeteo", "YB_NOW_I6", "Giờ hiện tại: mưa Open-Meteo theo giờ (mô hình thời tiết), nút i = 6, lớp High"),
+        ("NOW_IMERG", "imerg_ee", "YB_NOW_I6_IMERG", "Giờ hiện tại: mưa vệ tinh IMERG (Earth Engine, trễ 1,5-2,5 ngày), nút i = 6"),
+        ("NOW_GSMAP", "gsmap_ee", "YB_NOW_I6_GSMAP", "Giờ hiện tại: mưa vệ tinh GSMaP (Earth Engine, trễ ~1 ngày), nút i = 6"),
+        ("NOW_REPLAY2017", "replay_gpm2017", "YB_REPLAY_I6", "Giờ hiện tại, phát lại mưa GPM 2017 dời ngày (không cần mạng), nút i = 6")):
+    PRESETS[_k] = {"params": {**_NOW, "rain_feed": _feed, "node_id": _nid}, "backfill_days": 30.0,
+                   "speed_h_per_s": 1.0 / 3600.0, "label": _lab}
 
 
 @dataclass
