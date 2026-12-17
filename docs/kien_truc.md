@@ -1,10 +1,10 @@
 # Kiến trúc lews-system
 
-Bản đồ module của hệ thống (m16_15, trên `main` `371b7eb`, 17/12/2026). Luật phân tầng ở dưới được kiểm bằng `tests/architecture/` mỗi lần chạy pytest. Prototype thử nghiệm trên dữ liệu mô phỏng, chưa kiểm chứng ngoài thực địa.
+Bản đồ module của hệ thống (m16_15, viết trên `main` `371b7eb`, 17/12/2026; cập nhật sau R2). Luật phân tầng ở dưới được kiểm bằng `tests/architecture/` mỗi lần chạy pytest. Prototype thử nghiệm trên dữ liệu mô phỏng, chưa kiểm chứng ngoài thực địa.
 
 ![Kiến trúc bốn tầng](kien_truc_lews_system.svg)
 
-Đường chính: `simulator` dựng nút bằng `iot/simulator` và ghi gói vào `live_packet`; `worker` đọc gói, chạy pipeline IoT → bộ phát hiện → ghép mức, ghi `live_state` và `live_alert`, rồi `notify` gửi tin; app vận hành chỉ đọc các bảng đó. Nét cam đứt là chỗ rối (mục "Chỗ rối").
+Đường chính: `simulator` dựng nút bằng `iot/simulator` và ghi gói vào `live_packet`; `worker` đọc gói, chạy pipeline IoT → bộ phát hiện → ghép mức, ghi `live_state` và `live_alert`, rồi `notify` gửi tin; app vận hành chỉ đọc các bảng đó. Nét cam đứt là chỗ rối (mục "Chỗ rối"); chỗ rối 1 (`sim_runner`) đã gỡ ở m16_15 R2: `simulator`, `worker` và trang Mô phỏng cùng gọi `src/engine/reservoir.py`.
 
 ## Tầng và luật import
 
@@ -26,6 +26,7 @@ Ngoại lệ đang có nằm trong `KNOWN` của `tests/architecture/test_layers
 | `iot/quality`, `iot/health` | Cờ QC (MISSING > OUTLIER > STUCK > VALID), sức khoẻ VALID/DEGRADED/FAILED | bảng dài → `quality_flag`, `health_state` | worker | `test_qc_priority`, `test_stuck_*`, `test_m12_30_*`, `test_health_transitions` | 3, 6 |
 | `iot/pipeline.py`, `iot/features` | `run_pipeline`: giải mã → kiểm → lưới → QC → health; đặc trưng nhân quả | envelopes → `qc_health`, `features`, `quarantine` | worker | `test_pipeline_end_to_end`, `test_feature_causality` | 3 |
 | `temporal/warning/detectors.py` | W1, W3, WS, R72, WSR (κ = 1, r = 80 mm) | chuỗi 10 phút → cờ báo động | worker | `test_m13_1_detectors`, `test_m15_2_wsr` | 3, 5 |
+| `engine/reservoir.py` (m16_15 R2) | Chuỗi xử lý một nút mô phỏng dùng chung: kiểm tham số, tiêm lỗi, `process()` = pipeline → trạng thái → `node_frame` → mức | gói nhận được → khung nút có mức | simulator, worker, trang Mô phỏng | `tests/live` (live bằng batch), `test_simulate` (m16_6 G1) | 3 |
 | `fusion` | `node_state` (lớp thời gian, `health_ok`), `fuse()` (5 mức, NODE_DEGRADED, SPATIAL_UNKNOWN), `spatial_lookup` (lsa2_8) | `qc_health` + cờ → mức | worker | `tests/fusion` | 3 |
 | `live` (m16_12) | `store` (6 bảng), `clock`, `simulator`, `worker` (ghi mỗi bin một lần, tin PENDING trước khi gửi), `core`, `check`, CLI | `live_run` → `live_packet`, `live_rain` → `live_state`, `live_alert` | simulator, worker | `tests/live`, gate m16_12, m16_13 | 3, 6 |
 | `notify` (m16_10) | RAISE, ESCALATE, cooldown; tin Zalo, SMS ≤ 160 ký tự; DryRun, Zalo Bot, SMS Gateway; log không gửi lại | mức → sự kiện → tin | worker | `tests/notify`, gate m16_10 | 6 |
@@ -37,7 +38,7 @@ Ngoại lệ đang có nằm trong `KNOWN` của `tests/architecture/test_layers
 
 ## Chỗ rối
 
-1. **Chuỗi lõi nằm trong gói giao diện và viết hai lần.** `src/live/core.py` import `src.dashboard.sim_runner`; `sim_runner.run_simulation` và `live.core.process` cùng chạy `run_pipeline` → `node_temporal_states` → `node_frame` → `levels`, được giữ bằng nhau bởi check G1 của m16_12. Gỡ ở m16_15 R2 (`src/engine/reservoir.py`).
+1. **Đã gỡ (m16_15 R2).** Trước đây `src/live/core.py` import `src.dashboard.sim_runner`, và `sim_runner.run_simulation` với `live.core.process` mỗi bên chạy một bản `run_pipeline` → `node_temporal_states` → `node_frame` → `levels`. Nay hai bên cùng gọi `src.engine.reservoir.process`; `sim_runner` giữ tên cũ bằng re-export. Còn `src/live/check.py` dùng `sim_runner.run_simulation` làm bản batch để so (ngoại lệ có tên).
 2. **Trình đọc pack nằm trong `dashboard`** nhưng `src/db/load.py` và lệnh `python -m src.notify replay` dùng nó. Giữ: chuyển đi đụng hai app, `db`, `notify` và file bảo vệ của hai gate mà không thêm gì cho hệ thống.
 3. **Lược đồ bảng live viết hai lần** (`005_live.sql`, `store.TABLES`). Từ m16_15 có `test_contracts.py` so hai bản mà không cần PostgreSQL.
 
@@ -46,7 +47,7 @@ Vết nhỏ, giữ nguyên: `node_health` dùng `_check_period` của `qc_checks
 ## Đọc hệ thống theo một gói tin
 
 1. `docker-compose.yml`: các service và thứ tự khởi động.
-2. `src/live/core.py` (`PRESETS`, `source()`): nút DEMO_I6 được dựng thế nào.
+2. `src/live/core.py` (`PRESETS`, `source()`) và `src/engine/reservoir.py`: nút DEMO_I6 được dựng và xử lý thế nào.
 3. `src/live/simulator.py`: đồng hồ tăng tốc ghi gói vào `live_packet`.
 4. `src/iot/pipeline.py`: năm bước; mở từng bước khi cần.
 5. `src/temporal/warning/detectors.py` (`wsr`) và `src/fusion/warning/node_state.py`: lớp Medium từ đâu ra.
