@@ -16,7 +16,9 @@ Split on 2026-12-15 from [`TQanh23/landslide_ai`](https://github.com/TQanh23/lan
 src/            installable package: iot (ingestion, QC, health, simulator, features, pipeline), temporal (detectors),
                 fusion (fuse(), lsa2_8 lookup, node state), dashboard (Streamlit), db (PostgreSQL), notify (test messages),
                 live (m16_12: simulator + worker services of the live loop)
-tests/          pytest: iot, temporal, fusion, dashboard, db (PostgreSQL, marker pg), notify, live, pwp
+tests/          pytest: iot, temporal, fusion, dashboard, db (PostgreSQL, marker pg), notify, live, pwp,
+                architecture (m16_15: import rules between packages, live schema = migration 005)
+docs/           kien_truc.md: module map, layer rules, tangles, reading order (Vietnamese) + architecture SVG
 experiments/    milestone scripts: iot/m11–m13, temporal/m14, fusion/m15, dashboard/m16, notify/m16_10, live/m16_12, pwp/
 artifacts/      plans (decisions/), gate results (gates/), result packs (results/m12_*–m16_*, pwp*) with SHA256 manifests
 config/         sensor contract v2, node registry, simulator_v1 (generated), warning_config (WSR), notify_config
