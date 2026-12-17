@@ -4,7 +4,8 @@ The Mô phỏng page is the only dashboard page that calls src/ functions; every
 Reservoir mode (plan section 1): simulate_node (m13_1) -> optional fault injection on the measured series (own rng,
 the simulator rng is not touched) -> to_envelopes -> run_pipeline (QC, health) -> node_temporal_states (W1, W3, WSR)
 -> fuse. The same steps m16_1 ran for MCC_S1 through m15_2 case_a / pipeline / states_and_timeline and m15_1 fuse_frame;
-they are written here with src functions only (G1: equal to the m16_1 pack, bin for bin).
+they are written here with src functions only (G1: equal to the m16_1 pack, bin for bin). m16_15 R2: the reservoir
+functions and constants live in src/engine/reservoir.py (shared with src/live/core.py) and are re-exported here.
 HYDRUS mode (A1 section 1): reads the m14_7 HYDRUS outputs, computes FS with m14_2 fs_infinite_slope, FS < 1 starts
 with m14_3 danger_starts, node series with m14_7 node_series_hourly, WSR with src detectors; R7 from the m14_8 hourly
 table (CONFIRM) or m14_7 Models7. Those script functions are imported, never copied (see hydrus_modules()).
@@ -12,51 +13,26 @@ Provenance: nodes SIMULATED_SENSOR; Markov rain SIMULATED, GPM / IMERG rain HIST
 simulated; theta, D, t_f, h, FS are model states (SIMULATED). A simulated failure is the model's, not a real landslide.
 Experimental prototype for illustrating and testing the system; it does not evaluate warnings. No operational claim.
 """
-import dataclasses
 import functools
 import hashlib
 import importlib.util
 import json
 import os
 import sys
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import yaml
 
-from src.fusion.spatial_temporal.matrix_fusion import fuse
-from src.fusion.warning.node_state import node_temporal_states
-from src.iot.ingestion.contract_v2 import load_contract
-from src.iot.pipeline import run_pipeline
-from src.iot.quality import thresholds as thresholds_mod
+from src.engine import reservoir
+from src.engine.reservoir import (  # noqa: F401  m16_15 R2: moved to src.engine.reservoir, names kept here
+    ALLOWED_QUARANTINE, CLASSES_TIF, DAYS, DEFAULTS, FAULT_FIELDS, FAULT_SEED, LOSS_MAX, LSA, LSA_MANIFEST, OUTSIDE_TIF,
+    PROV_MODEL, PROV_RS, QC, REPO, RULES, SENSOR_COLS, SITE, SPATIAL, STUCK_SENSORS, check_params, detector_thresholds,
+    gpm_range, inject_faults, levels, node_config, node_frame, spatial_class, spatial_layer, wsr_params)
 from src.iot.simulator import rain as rain_mod
 from src.iot.simulator.export import TRANSMISSION, channels, sim_registry, to_envelopes
-from src.iot.simulator.node import NodeConfig, simulate_node
+from src.iot.simulator.node import simulate_node
 from src.iot.simulator.params import PROV_SIM, load_simulator_config
 from src.temporal.warning import detectors as det
-
-REPO = Path(__file__).resolve().parents[2]
-SITE = "YenBai_001"  # the only CALIBRATED branch-C site with a GPM file (m13_1 scenarios.yaml)
-QC = {"PLACEHOLDER_UNCALIBRATED": None, "CALIBRATED_THIRD_PARTY_M12_30": thresholds_mod.CALIBRATED_THIRD_PARTY_M12_30}
-RULES = ("wsr", "w1")
-SPATIAL = ("High", "Medium", "Low")
-ALLOWED_QUARANTINE = {"DUPLICATE", "TIMESTAMP_COLLISION"}  # m15_1 ALLOWED_QUARANTINE
-FAULT_SEED = 66000  # plan section 1: extra packet loss rng(66000 + node seed)
-LOSS_MAX = 0.30
-DAYS = (7, 60)
-STUCK_SENSORS = ("soil_moisture_20cm", "soil_moisture_40cm", "soil_moisture_60cm", "rotation_x")
-FAULT_FIELDS = {"soil_moisture_20cm": ("X", 0), "soil_moisture_40cm": ("X", 1), "soil_moisture_60cm": ("X", 2),
-                "rotation_x": ("tilt", None)}
-PROV_MODEL, PROV_RS = "SIMULATED", "HISTORICAL_REMOTE_SENSING"
-LSA = REPO / "artifacts" / "results" / "lsa2_8"
-CLASSES_TIF, OUTSIDE_TIF = LSA / "lsa2_8_classes_yenbai.tif", LSA / "lsa2_8_outside_domain_yenbai.tif"
-LSA_MANIFEST = LSA / "lsa2_8_artifact_manifest.csv"
-SENSOR_COLS = ("soil_moisture_20cm", "soil_moisture_40cm", "soil_moisture_60cm", "rotation_x", "temperature",
-               "humidity", "rain_raw")
-DEFAULTS = {"rain": "gpm", "start_date": "2017-06-15", "i": 24, "seed_base": 9950, "n_days": 60,
-            "qc": "PLACEHOLDER_UNCALIBRATED", "rule": "wsr", "spatial": "Medium", "lon": None, "lat": None,
-            "loss_extra": 0.0, "stuck": None, "node_id": None}
 
 
 def sha256(path) -> str:
@@ -67,127 +43,6 @@ def sha256(path) -> str:
     return h.hexdigest()
 
 
-# ----------------------------------------------------------------------------- inputs
-@functools.lru_cache(maxsize=1)
-def wsr_params() -> dict:
-    w = yaml.safe_load((REPO / "config" / "warning_config.yaml").read_text(encoding="utf-8"))["temporal_detectors"]["WSR"]
-    return {"kappa": w["kappa"], "r_mm": w["r_mm"], "rain_provenance": w["rain_provenance"]}
-
-
-def detector_thresholds() -> dict:
-    """W1 rho and W3 tau of the site (config/simulator_v1.yaml thresholds.per_site, m12_14)."""
-    return load_simulator_config()["thresholds"]["per_site"][SITE]
-
-
-def gpm_range() -> tuple:
-    g = rain_mod.load_gpm(SITE)
-    return g.index.min(), g.index.max()
-
-
-@functools.lru_cache(maxsize=1)
-def spatial_layer():
-    from src.fusion.spatial_temporal.spatial_lookup import SpatialLayer
-    return SpatialLayer.from_tif(str(CLASSES_TIF), str(OUTSIDE_TIF), str(LSA_MANIFEST))  # ValueError on SHA256 mismatch
-
-
-def check_params(p: dict) -> dict:
-    """Defaults filled in and every bound of plan section 1 checked; ValueError outside them."""
-    p = {**DEFAULTS, **(p or {})}
-    if p["rain"] not in ("markov", "gpm"):
-        raise ValueError(f"rain {p['rain']!r} not in ('markov', 'gpm')")
-    if not (0 <= int(p["i"]) <= 47):
-        raise ValueError(f"node index i {p['i']} outside 0-47")
-    if not (DAYS[0] <= int(p["n_days"]) <= DAYS[1]):
-        raise ValueError(f"n_days {p['n_days']} outside {DAYS}")
-    if p["qc"] not in QC:
-        raise ValueError(f"qc {p['qc']!r} not in {list(QC)}")
-    if p["rule"] not in RULES:
-        raise ValueError(f"rule {p['rule']!r} not in {RULES}")
-    if not (0.0 <= float(p["loss_extra"]) <= LOSS_MAX):
-        raise ValueError(f"loss_extra {p['loss_extra']} outside [0, {LOSS_MAX}]")
-    if p["lon"] is None and p["spatial"] not in SPATIAL:
-        raise ValueError(f"spatial {p['spatial']!r} not in {SPATIAL}")
-    if p["rain"] == "gpm":
-        lo, hi = gpm_range()
-        s = pd.Timestamp(p["start_date"])
-        if s < lo or s + pd.Timedelta(days=int(p["n_days"]) - 1) > hi:
-            raise ValueError(f"GPM {SITE} window {s.date()} + {p['n_days']} d outside {lo.date()}..{hi.date()}")
-    st = p["stuck"]
-    if st:
-        if st["sensor"] not in STUCK_SENSORS:
-            raise ValueError(f"stuck sensor {st['sensor']!r} not in {STUCK_SENSORS}")
-        if int(st["start_bin"]) < 0 or int(st["n_bins"]) < 1:
-            raise ValueError("stuck segment needs start_bin >= 0 and n_bins >= 1")
-    return p
-
-
-# ----------------------------------------------------------------------------- reservoir mode (plan section 1)
-def node_config(p: dict) -> NodeConfig:
-    gpm = p["rain"] == "gpm"
-    return NodeConfig(i=int(p["i"]), seed_base=int(p["seed_base"]), branch="C", site=SITE,
-                      start_date=str(pd.Timestamp(p["start_date"]).date()) if gpm else None, n_days=int(p["n_days"]),
-                      node_id=p["node_id"])
-
-
-def inject_faults(node, loss_extra: float = 0.0, stuck: dict = None):
-    """Faults on the measured series after the simulator (plan section 1). Extra packet loss: bins with
-    rng(66000 + seed).random() < loss_extra become lost (every channel NaN). Stuck segment: the channel holds the value
-    of the first received bin of the segment over its received bins. Off (0, None): the same node object, unchanged."""
-    if not loss_extra and not stuck:
-        return node, {"n_extra_lost": 0, "stuck_bins": 0}
-    lost = node.lost.copy()
-    arr = {f: getattr(node, f).copy() for f in ("X", "tilt", "raindrop", "temp", "rh")}
-    info = {"n_extra_lost": 0, "stuck_bins": 0}
-    if loss_extra:
-        u = np.random.default_rng(FAULT_SEED + node.seed).random(len(lost))
-        extra = (u < loss_extra) & ~lost
-        lost |= extra
-        info["n_extra_lost"] = int(extra.sum())
-    if stuck:
-        f, col = FAULT_FIELDS[stuck["sensor"]]
-        a, b = int(stuck["start_bin"]), min(int(stuck["start_bin"]) + int(stuck["n_bins"]), len(lost))
-        seg = np.flatnonzero(~lost[a:b]) + a
-        if len(seg):
-            v = arr[f][seg[0]] if col is None else arr[f][seg[0], col]
-            if col is None:
-                arr[f][seg] = v
-            else:
-                arr[f][seg, col] = v
-        info["stuck_bins"] = int(len(seg))
-    arr["X"][lost] = np.nan
-    for f in ("tilt", "raindrop", "temp", "rh"):
-        arr[f][lost] = np.nan
-    return dataclasses.replace(node, lost=lost, **arr), info
-
-
-def node_frame(states: pd.DataFrame, qc: pd.DataFrame, node_id: str, rain: np.ndarray, rain_prov: str) -> pd.DataFrame:
-    """The node columns charts.node_figure draws (m16_1 extras: 20 / 40 cm channels, x~60, M(t), 10-min rain)."""
-    out = states.copy()
-    index = pd.DatetimeIndex(states["timestamp"])
-    g = qc[(qc["node_id"] == node_id) & qc["sensor"].isin(["soil_moisture_20cm", "soil_moisture_40cm"])]
-    for tag in ("20", "40"):
-        w = g[g["sensor"] == f"soil_moisture_{tag}cm"].set_index("timestamp").reindex(index)
-        out[f"value_{tag}"] = w["value"].to_numpy(dtype=float)
-        out[f"quality_flag_{tag}"] = w["quality_flag"].astype(object).where(w["quality_flag"].notna(), "MISSING").to_numpy()
-        out[f"health_{tag}"] = w["health_state"].astype(object).where(w["health_state"].notna(), "MISSING").to_numpy()
-    out["ws_xt60"], out["ws_M"], out["ws_score"] = det.ws_score(states["value_60"].to_numpy())
-    out["rain_10min"] = np.asarray(rain, dtype=float)
-    out["provenance"], out["transmission"], out["rain_provenance"] = PROV_SIM, TRANSMISSION, rain_prov
-    return out
-
-
-def levels(states: pd.DataFrame, spatial: str) -> np.ndarray:
-    """Fused level per bin for one spatial class (m15_1 fuse_frame)."""
-    return np.array([fuse(spatial, t, w3, h) for t, w3, h in zip(
-        states["temporal_class"], states["w3_alarm"].astype(bool), states["health_ok"].astype(bool))], dtype=object)
-
-
-def spatial_class(p: dict) -> dict:
-    if p["lon"] is None:
-        return {"class": p["spatial"], "source": "chosen on the page", "outside_training_domain": None}
-    r = spatial_layer().lookup(float(p["lon"]), float(p["lat"]))
-    return {"class": str(r["class"][0]), "source": f"lsa2_8 SpatialLayer at ({p['lon']}, {p['lat']})",
-            "outside_training_domain": bool(r["outside_training_domain"][0])}
 
 
 def first_on(a) -> int:
@@ -208,19 +63,13 @@ def run_simulation(params: dict) -> dict:
     index = pd.date_range(node.index[0], periods=n_bins, freq="10min")
     rain = node.rain_input[:n_bins]
     rain_prov = PROV_RS if gpm else PROV_MODEL
-    pr = run_pipeline(to_envelopes(node, 1), load_contract(), sim_registry([node]), PROV_SIM, TRANSMISSION,
-                      thresholds=QC[p["qc"]])
+    sp = spatial_class(p)
+    # m16_15 R2: the chain shared with src.live.core.process (pipeline -> states -> node frame -> level)
+    nf, st, pr = reservoir.process(to_envelopes(node, 1), sim_registry([node]), node.node_id, index, rain, rain_prov,
+                                   p, sp["class"])
     q = pr["quarantine"]
-    reasons = sorted(set(q["reason"])) if len(q) and "reason" in q else []
-    if set(reasons) - ALLOWED_QUARANTINE:
-        raise ValueError(f"unexpected quarantine reasons {reasons}")
     th = detector_thresholds()
     wsr = {**wsr_params(), "rain_provenance": rain_prov}
-    st = node_temporal_states(pr["qc_health"], node.node_id, index, th["W1_rho"], th["W3_tau"], rain_mm=rain, wsr=wsr,
-                              moisture_rule=p["rule"])
-    sp = spatial_class(p)
-    nf = node_frame(st, pr["qc_health"], node.node_id, rain, rain_prov)
-    nf["level"] = levels(st, sp["class"]) if sp["class"] in SPATIAL else levels(st, "UNKNOWN")
     nf["spatial_class"] = sp["class"]
 
     ch = channels(node)
