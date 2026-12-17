@@ -75,7 +75,11 @@ class SimNode:
         return len(self.theta)
 
 
-def simulate_node(cfg: NodeConfig, sim: Optional[dict] = None, gpm: Optional[pd.DataFrame] = None) -> SimNode:
+def simulate_node(cfg: NodeConfig, sim: Optional[dict] = None, gpm: Optional[pd.DataFrame] = None,
+                  rain_mm: Optional[np.ndarray] = None, rain_source: str = "") -> SimNode:
+    """rain_mm (m16_16): a given 10-min rain series of n = n_days * 144 bins (no NaN) used in place of the GPM or
+    Markov rain, labelled rain_source; every rng draw stays in the same order (the Markov draws are made and dropped,
+    as with GPM rain). None: the m13_1 node, value for value."""
     sim = sim if sim is not None else load_simulator_config()
     nr = sim["noise_ranges"]
     seed = cfg.seed
@@ -85,7 +89,12 @@ def simulate_node(cfg: NodeConfig, sim: Optional[dict] = None, gpm: Optional[pd.
     p = constrain(sample_params(cfg.i, rng, nr), seed, soil, m)
     p["seed"] = seed
     draws = rain_mod.markov_draws(p, rng, n)
-    if cfg.start_date is None:
+    if rain_mm is not None:
+        rain_mm = np.asarray(rain_mm, dtype=float)
+        if rain_mm.shape != (n,) or not np.isfinite(rain_mm).all() or (rain_mm < 0).any():
+            raise ValueError(f"rain_mm needs {n} finite values >= 0")
+        info, rs, split = {}, rain_source or "GIVEN", "given"
+    elif cfg.start_date is None:
         rain_mm, info, rs, split = rain_mod.markov_rain(p, draws), {}, rain_mod.RS_MARKOV, "markov"
     else:
         rain_mm, info = rain_mod.gpm_rain(cfg.site, cfg.start_date, cfg.n_days, seed, cfg.split, gpm)

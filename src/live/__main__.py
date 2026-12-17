@@ -8,6 +8,8 @@
   speed      change the clock of a run (simulated hours per second; 0 pauses)
   stop       stop a run
   status     recent runs and service heartbeats
+  rainfeed   m16_16: fetch near-real-time rain for the current-time runs (openmeteo, no key; imerg_ee / gsmap_ee need
+             an Earth Engine login on this machine) into results/m16_16/rain_feed_<source>.parquet
 Database: LEWS_LIVE_DB_URL, else LEWS_DB_URL (PostgreSQL of m16_4), else results/m16_12/live.sqlite.
 Real sending needs LEWS_NOTIFY_SEND=1 (.env), --send on the worker and the run's "send" box; channel from --channel or
 LEWS_LIVE_CHANNEL (dry_run, sms, zalo). Simulated data; test notifications to the operator only.
@@ -38,6 +40,8 @@ def cmd_up(args):
                 if args.autostart else []),
              "worker": [py, "-m", "src.live", "worker"] + (["--send"] if args.send else [])
              + (["--channel", args.channel] if args.channel else [])}
+    for src_ in [x for x in (args.rainfeed or "").split(",") if x]:  # m16_16
+        procs[f"rainfeed_{src_}"] = [py, "-m", "src.live", "rainfeed", "--source", src_, "--every", "900"]
     if not args.no_dashboard:  # m16_13: the operator app; the dev app only with --dev
         procs["ops"] = [py, "-m", "streamlit", "run", "src/dashboard/ops_app.py", "--server.port", str(args.port)]
         if args.dev:
@@ -102,6 +106,16 @@ def cmd_stop(args):
     print(f"run {args.run_id}: stop requested")
 
 
+def cmd_rainfeed(args):
+    from src.live import rainfeed
+    if args.once:
+        m = rainfeed.update(args.source, args.days)
+        print(f"{args.source}: {m['n_slots']} slots ({m['n_nan']} NaN), front {m['front_utc']}, "
+              f"lag {m['lag_h_at_write']} h, +{m['added_rows']} -> {rainfeed.paths(args.source)[0]}")
+        return 0
+    rainfeed.serve(args.source, args.every, args.days)
+
+
 def cmd_status(args):
     st = _store(args)
     sv = st.services()
@@ -125,9 +139,12 @@ def main(argv=None):
     u.add_argument("--no-dashboard", action="store_true")
     u.add_argument("--dev", action="store_true", help="also start the dev app (run control, Mô phỏng, research pages)")
     u.add_argument("--dev-port", type=int, default=8502)
+    u.add_argument("--rainfeed", default=os.environ.get("LEWS_RAIN_FEEDS", "openmeteo"),
+                   help="m16_16: comma-separated rain sources to fetch alongside (e.g. openmeteo,imerg_ee)")
     s = sub.add_parser("simulator")
     s.add_argument("--tick", type=float, default=0.5)
-    for q, default in ((u, os.environ.get("LEWS_LIVE_AUTOSTART", core.DEMO)), (s, os.environ.get("LEWS_LIVE_AUTOSTART"))):
+    for q, default in ((u, os.environ.get("LEWS_LIVE_AUTOSTART", f"{core.DEMO},NOW_OPENMETEO")),  # m16_16 D1
+                       (s, os.environ.get("LEWS_LIVE_AUTOSTART"))):
         q.add_argument("--autostart", default=default,
                        help="comma-separated presets kept running for the operator app ('' = none); "
                             "real send only with LEWS_LIVE_AUTOSTART_SEND=1 (and the other two keys)")
@@ -150,9 +167,14 @@ def main(argv=None):
             q.add_argument("value", type=float)
     t = sub.add_parser("status")
     t.add_argument("-n", type=int, default=5)
+    rf = sub.add_parser("rainfeed")
+    rf.add_argument("--source", default="openmeteo", choices=["openmeteo", "imerg_ee", "gsmap_ee"])
+    rf.add_argument("--once", action="store_true", help="fetch once and exit")
+    rf.add_argument("--every", type=float, default=900.0, help="seconds between fetches")
+    rf.add_argument("--days", type=float, default=35.0, help="window fetched the first time (days)")
     args = p.parse_args(argv)
     return {"up": cmd_up, "simulator": cmd_simulator, "worker": cmd_worker, "start": cmd_start, "speed": cmd_speed,
-            "stop": cmd_stop, "status": cmd_status}[args.cmd](args) or 0
+            "stop": cmd_stop, "status": cmd_status, "rainfeed": cmd_rainfeed}[args.cmd](args) or 0
 
 
 if __name__ == "__main__":

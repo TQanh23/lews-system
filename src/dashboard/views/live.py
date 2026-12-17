@@ -71,7 +71,12 @@ def start_form(st_: Store):
     backfill = sb.number_input("Lịch sử phát ngay (ngày)", 0.0, 50.0, float(base["backfill_days"]), 1.0,
                                help="WSR cần độ ẩm 30 ngày và mưa 72 h trước đó; các ngày này được phát ngay khi bắt "
                                     "đầu, sự kiện trong đoạn này không gửi tin.", key="live_backfill")
-    speed = sb.selectbox("Tốc độ", [k for k in SPEEDS if SPEEDS[k] > 0], index=1, key="live_speed")
+    if params.get("mode") == "now":  # m16_16: clock = real time, history = 30 days before today
+        sb.caption("Lần chạy theo giờ hiện tại: đồng hồ chạy theo giờ thật, dữ liệu đến mốc mưa mới nhất "
+                   f"({base['backfill_days']:g} ngày lịch sử).")
+        speed = None
+    else:
+        speed = sb.selectbox("Tốc độ", [k for k in SPEEDS if SPEEDS[k] > 0], index=1, key="live_speed")
     svc = st_.services()
     w = svc[svc["service"] == "worker"]
     send_ok = len(w) and "gửi thật được bật" in str(w["detail"].iloc[0])
@@ -79,7 +84,7 @@ def start_form(st_: Store):
                        help="Cần LEWS_NOTIFY_SEND=1 và kênh sms/zalo trong .env, worker chạy với --send. "
                             + ("Worker cho phép gửi thật." if send_ok else "Worker đang ở dry-run."))
     if sb.button("▶ Bắt đầu", type="primary", use_container_width=True):
-        rid = st_.request_run(params, SPEEDS[speed], backfill, send_requested=bool(send and send_ok),
+        rid = st_.request_run(params, SPEEDS[speed] if speed else base["speed_h_per_s"], backfill, send_requested=bool(send and send_ok),
                               preset=preset if preset in core.PRESETS else None)
         st.session_state["live_run_id"] = rid
         st.rerun()
@@ -112,7 +117,9 @@ def panel():
         return
     em, wr, n = int(run["last_bin_emitted"]), int(run["last_bin_written"]), int(run["n_bins"])
     st.progress(max(em + 1, 0) / n, text=f"Giờ mô phỏng {vn(sim_time(run, max(em, 0)))} (giờ VN) · "
-                                         f"{max(em + 1, 0)}/{n} bin 10 phút đã phát · tốc độ {run['speed_h_per_s']:g} giờ/giây")
+                                         f"{max(em + 1, 0)}/{n} bin 10 phút đã phát · "
+                                         + ("theo giờ thật" if (run["params"] or {}).get("mode") == "now"
+                                            else f"tốc độ {run['speed_h_per_s']:g} giờ/giây"))
     s = st_.states(run["run_id"])
     pk = st_.packets(run["run_id"])
     last_pkt = int(pk["bin"].max()) if len(pk) else -1
@@ -207,9 +214,13 @@ if runs:
     st.session_state["live_run_id"] = pick
     sel = next(r for r in runs if r["run_id"] == pick)
     if sel["status"] in ("REQUESTED", "RUNNING"):
-        sp = c2.segmented_control("Tốc độ", list(SPEEDS), default=next((k for k, v in SPEEDS.items()
+        sp = None
+        if (sel["params"] or {}).get("mode") == "now":  # m16_16: a speed change would leave real time
+            c2.caption("Theo giờ thật: không đổi tốc độ.")
+        else:
+            sp = c2.segmented_control("Tốc độ", list(SPEEDS), default=next((k for k, v in SPEEDS.items()
                                                                         if v == sel["speed_h_per_s"]), None),
-                                  key=f"live_sp_{pick}")
+                                      key=f"live_sp_{pick}")
         if sp is not None and SPEEDS[sp] != sel["speed_h_per_s"]:
             S.set_speed(pick, SPEEDS[sp])
         if c3.button("■ Dừng", key=f"live_stop_{pick}", use_container_width=True):
