@@ -267,6 +267,12 @@ class Store:
             n, mx = c.execute(q).one()
         return int(n), (-1 if mx is None else int(mx))
 
+    def last_packet_wall(self):
+        """Machine time of the newest packet of any run (m16_13 A1 status bar), or None."""
+        with self.engine.connect() as c:
+            t = c.execute(select(func.max(LIVE_PACKET.c.received_wall))).scalar_one()
+        return utc(t)
+
     def all_alerts(self, limit: int = None) -> pd.DataFrame:
         """Alerts of every run, newest simulated time first."""
         q = select(LIVE_ALERT).order_by(LIVE_ALERT.c.ts_utc.desc(), LIVE_ALERT.c.run_id.desc(), LIVE_ALERT.c.event_id)
@@ -307,6 +313,10 @@ class Store:
             df = pd.DataFrame(c.execute(select(LIVE_SERVICE)).mappings().all(), columns=["service", "updated_wall", "detail"])
         df["updated_wall"] = pd.to_datetime(df["updated_wall"], utc=True)
         return df
+
+    def close(self):
+        """Close the pooled connections (m16_13 A1: on Windows an open SQLite file cannot be deleted)."""
+        self.engine.dispose()
 
     def ping(self) -> bool:
         with self.engine.connect() as c:
