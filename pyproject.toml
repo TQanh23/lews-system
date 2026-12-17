@@ -63,6 +63,14 @@ db = [  # m16_4 PostgreSQL store; pinned (released >= 2 weeks before 2026-11-23)
     "psycopg[binary]==3.3.8",
     "SQLAlchemy==2.1.8"
 ]
+ai = [  # m16_14 AI service; scikit-learn/joblib = the versions R7 was saved with (m14_7 manifest), the rest pinned
+        # (released >= 2 weeks before 2026-12-17); httpx only for fastapi.testclient in tests/ai
+    "scikit-learn==1.8.0",
+    "joblib==1.5.3",
+    "fastapi==0.165.0",
+    "uvicorn==0.55.0",
+    "httpx==0.28.1"
+]
 
 [tool.setuptools.packages.find]
 where = ["."]

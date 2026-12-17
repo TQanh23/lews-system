@@ -9,6 +9,7 @@ threshold: the worker does (core.process = the Mô phỏng chain). Simulated nod
 import pandas as pd
 import streamlit as st
 
+from src.ai import shadow as ai_shadow  # m16_14: reads ai_score only; the model is in the `ai` service
 from src.dashboard import data, live_charts
 from src.dashboard.ops import ALERT_VI, STATUS_VI  # m16_13: shared with the operator app
 from src.dashboard.sim_runner import QC
@@ -25,9 +26,16 @@ LIMITS = ("Nút và gói tin là **mô phỏng** (SIMULATED_SENSOR), phát theo 
           "nghiệm cho người vận hành; phát tin cho cộng đồng do cơ quan có thẩm quyền thực hiện (QĐ 18/2021/QĐ-TTg).")
 
 
+AI_TEXT = ("R7 chạy song song trong một service riêng, chỉ để minh họa kiến trúc. Nút này **nằm ngoài miền huấn "
+           "luyện** của R7 (R7 học trên nút HYDRUS với mưa IMERG trong ngày, m14_7); điểm không dùng cho mức và không "
+           "được đánh giá. WSR là luật quyết định.")  # m16_14 plan section 3, verbatim
+AI_NONE = ("AI không khả dụng: chưa có điểm R7 cho lần chạy này (service `ai` chưa chạy, thiếu file mô hình, hoặc "
+           "`ai_shadow` chưa chạy). Mức và thông báo không phụ thuộc AI.")
+
+
 @st.cache_resource
 def store() -> Store:
-    return Store().ensure_schema()
+    return ai_shadow.ensure_schema(Store())  # m16_14: + ai_score on SQLite (PostgreSQL: migration 006)
 
 
 def _age(t) -> float:
@@ -132,6 +140,7 @@ def panel():
         w = s[s["ts_utc"] > t_end - pd.Timedelta(days=wd)]
         st.plotly_chart(live_charts.live_figure(w, run["rain_provenance"], t_end), use_container_width=True, key="live_fig")
         st.markdown("&nbsp;&nbsp;".join(_sw(v["color"], k_) for k_, v in lvdef.items()), unsafe_allow_html=True)
+        ai_section(st_, run, w, t_end, svc)
     al = st_.alerts(run["run_id"])
     st.subheader(f"Thông báo thử nghiệm ({int((al['status'].isin(['SENT', 'DRY_RUN', 'PARTIAL'])).sum())} đã xử lý gửi)"
                  if len(al) else "Thông báo thử nghiệm")
@@ -144,6 +153,28 @@ def panel():
             hide_index=True, use_container_width=True, height=min(38 + 35 * len(show), 300))
     else:
         st.caption("Chưa có sự kiện. Worker gửi khi mức lên WARNING trở lên (config/notify_config.yaml, cooldown 6 giờ).")
+
+
+def ai_section(st_: Store, run: dict, w: pd.DataFrame, t_end, svc: pd.DataFrame):
+    """m16_14: R7 scores of this run from ai_score (written by ai_shadow through the AI service), in shadow."""
+    st.subheader("AI chạy song song (R7) · ngoài miền huấn luyện")
+    r = svc[svc["service"] == ai_shadow.SERVICE]
+    age = _age(r["updated_wall"].iloc[0]) if len(r) else float("inf")
+    detail = str(r["detail"].iloc[0]) if len(r) else ""
+    ok = age < FRESH_S and detail.startswith("AI_OK")
+    st.markdown(f"{'🟢' if ok else '🔴'} **Service AI (R7)**  \n"
+                + (f"ai_shadow nhịp tim {age:.0f} s trước · {detail}" if len(r) else "ai_shadow chưa chạy"))
+    sc = ai_shadow.scores(st_, run["run_id"])
+    if not len(sc):
+        st.info(AI_NONE)
+        return
+    sc = sc[(sc["ts_utc"] >= w["ts_utc"].iloc[0]) & (sc["ts_utc"] <= t_end)]  # the window of the main figure
+    st.caption(AI_TEXT)
+    if len(sc):
+        st.plotly_chart(live_charts.ai_figure(sc, w, t_end), use_container_width=True, key="live_ai_fig")
+        last = sc.iloc[-1]
+        st.caption(f"Giờ chấm cuối {vn(last['ts_utc'])} (giờ VN): p = {last['p']:.4f}, τ = {last['tau']:.4f} · "
+                   f"`{last['model']}` sha256 `{str(last['model_sha256'])[:12]}…` · {last['domain']} · {last['role']}")
 
 
 def _sw(color, label):

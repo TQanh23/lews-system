@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from src.dashboard import data
-from src.dashboard.charts import ALARM_COLORS, _strip, f32, ms
+from src.dashboard.charts import AI_COLORS, ALARM_COLORS, SHADOW_COLOR, _strip, f32, ms
 
 
 def live_figure(s: pd.DataFrame, rain_provenance: str, t_now) -> go.Figure:
@@ -35,5 +35,29 @@ def live_figure(s: pd.DataFrame, rain_provenance: str, t_now) -> go.Figure:
     _strip(fig, 5, x, {"mức": s["level"].to_numpy(object)}, {k: v["color"] for k, v in lv.items()})
     fig.add_vline(x=ms([t_now])[0], line=dict(color="#333", width=1, dash="dot"))
     fig.update_layout(height=560, showlegend=False, bargap=0, margin=dict(l=10, r=10, t=40, b=10))
+    fig.update_xaxes(type="date")
+    return fig
+
+
+def ai_figure(sc: pd.DataFrame, s: pd.DataFrame, t_now) -> go.Figure:
+    """m16_14: R7 p per hour of the live node (ai_score rows, from the AI service) with its tau, and the WSR and R7
+    alarm strips side by side in neutral colours (not level colours). Shadow only; OUT_OF_DOMAIN (dev app)."""
+    rows = [("R7 p theo giờ, vạch τ · MODEL_OUTPUT · ngoài miền huấn luyện", 2), ("Alarm WSR / R7 (thô)", 0.6)]
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08, row_heights=[h for _, h in rows],
+                        subplot_titles=[t for t, _ in rows])
+    x = ms(sc["ts_utc"])
+    fig.add_trace(go.Scatter(x=x, y=sc["p"].to_numpy(float), mode="lines", name="R7 p",
+                             line=dict(color=SHADOW_COLOR, width=1.5)), row=1, col=1)
+    if len(sc):
+        fig.add_hline(y=float(sc["tau"].iloc[-1]), line=dict(color="#333", dash="dash", width=1), row=1, col=1)
+    xs = ms(s["ts_utc"])
+    r7_on = pd.Series(False, index=s.index)
+    if len(sc):
+        on_bins = set(sc.loc[sc["alarm"].astype(bool), "bin"].astype(int))
+        r7_on = s["bin"].astype(int).isin(on_bins)  # R7 is scored at hour-end bins only
+    _strip(fig, 2, xs, {"WSR": s["wsr_alarm"].map({True: "WSR bật", False: "tắt"}).to_numpy(object),
+                        "R7": r7_on.map({True: "R7 bật", False: "tắt"}).to_numpy(object)}, AI_COLORS)
+    fig.add_vline(x=ms([t_now])[0], line=dict(color="#333", width=1, dash="dot"))
+    fig.update_layout(height=300, showlegend=False, margin=dict(l=10, r=10, t=40, b=10))
     fig.update_xaxes(type="date")
     return fig

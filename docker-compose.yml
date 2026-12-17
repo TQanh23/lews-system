@@ -7,6 +7,10 @@
 # started only with `docker compose --profile dev up -d`. The simulator keeps preset LEWS_LIVE_AUTOSTART (DEMO_I6)
 # running so the operator app has a node. Real sends: LEWS_NOTIFY_SEND=1 and LEWS_LIVE_CHANNEL=sms|zalo in .env, plus
 # the run's box on the dev page or LEWS_LIVE_AUTOSTART_SEND=1 for the autostart run (dry-run else).
+# m16_14 (artifacts/decisions/m16_14_plan.md): `ai` = the AI service (R7 of m14_7, http://127.0.0.1:8600/docs), the
+# only place the model is loaded; `ai_shadow` scores the live node through it (table ai_score, shown on the dev page,
+# OUT_OF_DOMAIN). Nothing in the warning chain depends on them: stop `ai` and the worker, levels and messages go on.
+# The model file (214 MB) is not in git: results/m14_7/models/R7_s17.joblib on the machine (else /health = 503).
 name: lews
 
 x-app-env: &app-env
@@ -95,6 +99,39 @@ services:
       - ./artifacts:/app/artifacts:ro
       - ./results/m16_12:/app/results/m16_12  # send log m16_12_send_log.jsonl
     depends_on:
+      loader:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  ai:  # m16_14: the AI service; no database access; the model is mounted read-only
+    build:
+      context: .
+      dockerfile: Dockerfile.ai
+    image: lews-ai:m16_14
+    command: ["python", "-m", "src.ai", "serve", "--host", "0.0.0.0", "--port", "8600"]
+    volumes:
+      - ./artifacts:/app/artifacts:ro  # m14_7_model_manifest.json, m14_7_selected.json (tau)
+      - ./results/m14_7/models:/app/results/m14_7/models:ro  # R7_s17.joblib, checked against the manifest SHA256
+    ports:
+      - "127.0.0.1:8600:8600"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8600/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+  ai_shadow:  # m16_14: R7 per hour of the live node via the AI service -> ai_score (shadow, OUT_OF_DOMAIN)
+    build: .
+    image: lews-app:m16_4
+    command: ["python", "-m", "src.ai", "shadow"]
+    environment:
+      <<: *app-env
+      LEWS_AI_URL: http://ai:8600
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+    depends_on:  # not on `ai`: without the service the process waits and records AI_DOWN
       loader:
         condition: service_completed_successfully
     restart: unless-stopped
