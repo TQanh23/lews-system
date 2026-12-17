@@ -21,6 +21,10 @@ from src.notify.message import local_time
 
 REFRESH_S = 2
 FRESH_S = 10  # a service whose heartbeat is older is shown as stopped
+LIVE_S = 10  # A1: a packet received less than this ago = data still arriving
+NEW_S = 60  # A1: a message detected less than this ago is marked new in the tables
+STATUS = {"LIVE": ("#2ECC71", "Đang cập nhật liên tục"), "PAUSED": ("#F1C40F", "Tạm dừng: không có gói mới"),
+          "DOWN": ("#E74C3C", "Dịch vụ ngừng")}
 BANNER = ("Hệ thống thử nghiệm, chưa kiểm chứng ngoài thực địa. Dữ liệu từ nút mô phỏng (SIMULATED_SENSOR) và mưa vệ "
           "tinh GPM 2017 (HISTORICAL_REMOTE_SENSING), phát theo đồng hồ tua nhanh. Mức và tin nhắn là thông báo thử "
           "nghiệm cho người vận hành, không phải cảnh báo chính thức.")
@@ -94,6 +98,97 @@ def services(st_: Store):
         c.markdown(f"{'🟢' if ok else '🔴'} **{label}**  \n"
                    + (f"nhịp tim {age_s(r['updated_wall'].iloc[0]):.0f} s trước" if len(r) else "chưa chạy"))
     cols[2].markdown(f"🗄️ **Cơ sở dữ liệu**  \n`{st_.engine.dialect.name}`")
+
+
+# ----------------------------------------------------------------------------- m16_13 A1: "cập nhật liên tục"
+def live_status(services: pd.DataFrame, runs: list, last_packet_wall, now_) -> str:
+    """LIVE (both services fresh, a RUNNING run, a packet < LIVE_S ago), PAUSED (services fresh, no new packet or no
+    RUNNING run) or DOWN (simulator or worker heartbeat >= FRESH_S or missing). A1 plan section 1.1."""
+    t = pd.Timestamp(now_)
+
+    def age(name):
+        r = services[services["service"] == name]
+        return (t - pd.Timestamp(r["updated_wall"].iloc[0])).total_seconds() if len(r) else float("inf")
+    if max(age("simulator"), age("worker")) >= FRESH_S:
+        return "DOWN"
+    if not any(r["status"] == "RUNNING" for r in runs) or last_packet_wall is None:
+        return "PAUSED"
+    return "LIVE" if (t - pd.Timestamp(last_packet_wall)).total_seconds() < LIVE_S else "PAUSED"
+
+
+def new_alerts(seen: set, alerts: pd.DataFrame) -> pd.DataFrame:
+    """Messages (not BACKFILL) whose (run_id, event_id) is not in seen, oldest first."""
+    if not len(alerts):
+        return alerts
+    a = alerts[alerts["status"] != "BACKFILL"]
+    keys = list(zip(a["run_id"], a["event_id"]))
+    return a[[k not in seen for k in keys]].sort_values("ts_utc")
+
+
+def alert_keys(alerts: pd.DataFrame) -> set:
+    a = alerts[alerts["status"] != "BACKFILL"] if len(alerts) else alerts
+    return set(zip(a["run_id"], a["event_id"])) if len(a) else set()
+
+
+def map_signature(ns: list) -> tuple:
+    """(node_id, level) of every node: the overview map is drawn again only when this changes (A1 plan 1.2)."""
+    return tuple(sorted((n["node_id"], (n["state"] or {}).get("level")) for n in ns))
+
+
+def new_marks(detected_walls) -> list:
+    """'🔔' for a message the worker detected less than NEW_S ago (machine time), else ''."""
+    return ["🔔" if t is not None and not pd.isna(t) and age_s(t) < NEW_S else "" for t in detected_walls]
+
+
+def highlight_new(df: pd.DataFrame):
+    """Pale yellow rows where the column 'mới' is set (A1 plan 1.3)."""
+    return df.style.apply(lambda r: ["background-color:#FFF3CD" if r.get("mới") else ""] * len(r), axis=1)
+
+
+def _status_html(state: str, detail: str) -> str:
+    color, label = STATUS[state]
+    anim = "animation:lewsPulse 1.2s ease-in-out infinite;" if state == "LIVE" else ""
+    return ("<style>@keyframes lewsPulse{0%{box-shadow:0 0 0 0 rgba(46,204,113,.7)}"
+            "70%{box-shadow:0 0 0 8px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}</style>"
+            "<div style='display:flex;align-items:center;gap:10px;padding:6px 12px;border:1px solid #e6e6e6;"
+            "border-radius:6px;font-size:14px'>"
+            f"<span style='display:inline-block;width:12px;height:12px;border-radius:50%;background:{color};{anim}'>"
+            f"</span><b>{label}</b><span style='color:#555'>{detail}</span></div>")
+
+
+@st.fragment(run_every=REFRESH_S)
+def status_bar():
+    """Top bar of every operator page (A1 plan 1.1) and the pop-up for each new message (1.3); reads only."""
+    try:
+        st_ = store()
+        t = now()
+        running = st_.runs(["RUNNING"])
+        last = st_.last_packet_wall()
+        state = live_status(st_.services(), running, last, t)
+        latest = [s["ts_utc"] for s in (st_.last_state(r["run_id"]) for r in running) if s]
+        speeds = sorted({float(r["speed_h_per_s"]) for r in running})
+        parts = []
+        if last is not None:
+            parts.append(f"gói cuối {age_s(last):.0f} s trước")
+        if latest:
+            parts.append(f"dữ liệu đến {vn(max(latest))} (giờ VN, tua "
+                         + "/".join(f"{v:g}".replace(".", ",") for v in speeds) + " giờ dữ liệu mỗi giây)")
+        parts.append(f"làm mới lúc {local_time(t):%H:%M:%S}")
+        st.markdown(_status_html(state, " · ".join(parts)), unsafe_allow_html=True)
+        al = st_.all_alerts(limit=200)
+    except Exception as e:  # noqa: BLE001  the bar must never take the page down
+        st.markdown(_status_html("DOWN", f"không đọc được cơ sở dữ liệu: {type(e).__name__}"), unsafe_allow_html=True)
+        return
+    seen = st.session_state.get("ops_seen_alerts")
+    if seen is None:  # first run of the session: remember what exists, announce nothing old
+        st.session_state["ops_seen_alerts"] = alert_keys(al)
+        return
+    fresh = new_alerts(seen, al)
+    if len(fresh):
+        node_of = {r["run_id"]: r["node_id"] for r in st_.runs(limit=500)}
+        for r in fresh.tail(3).to_dict("records"):
+            st.toast(f"Tin mới: {r['level']} · nút {node_of.get(r['run_id'], '–')} · lúc {vn(r['ts_utc'])}", icon="🔔")
+        st.session_state["ops_seen_alerts"] = seen | alert_keys(fresh)
 
 
 def nodes(st_: Store) -> list:

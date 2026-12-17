@@ -59,10 +59,10 @@ def panel():
     al = al[al["status"] != "BACKFILL"].sort_values("ts_utc", ascending=False)
     st.subheader("Thông báo của nút")
     if len(al):
-        st.dataframe(pd.DataFrame({
-            "thời điểm dữ liệu (giờ VN)": [ops.vn(t) for t in al["ts_utc"]], "mức": al["level"],
+        st.dataframe(ops.highlight_new(pd.DataFrame({
+            "mới": ops.new_marks(al["detected_wall"]), "thời điểm dữ liệu (giờ VN)": [ops.vn(t) for t in al["ts_utc"]], "mức": al["level"],
             "trước đó": al["prev_level"], "trạng thái": [ops.ALERT_VI.get(x, x) for x in al["status"]],
-            "kênh": al["channel"].fillna("–"), "nội dung": al["text"].fillna("")}),
+            "kênh": al["channel"].fillna("–"), "nội dung": al["text"].fillna("")})),
             hide_index=True, width="stretch", height=min(38 + 35 * len(al), 300))
     else:
         st.caption("Chưa có thông báo cho nút này.")

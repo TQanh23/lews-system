@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1140" height="520" viewBox="0 0 1140 520" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Kiến trúc lews-system theo bốn tầng: giao diện, lưu trữ, dịch vụ nền, lõi xử lý; hai chỗ rối là sim_runner và data.py nằm trong gói dashboard" font-family="Arial, Helvetica, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1140" height="520" fill="#ffffff"/><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10223a"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e8650f"/></marker></defs>
+<rect x="10" y="18" width="1095" height="94" rx="10" fill="#eaf5fc"/>
+<text x="22" y="58" font-size="15" font-weight="600" fill="#10223a">Giao diện</text>
+<text x="22" y="78" font-size="12" fill="#4a5b70">Streamlit</text>
+<rect x="10" y="148" width="1095" height="94" rx="10" fill="#eaf5fc"/>
+<text x="22" y="188" font-size="15" font-weight="600" fill="#10223a">Lưu trữ</text>
+<text x="22" y="208" font-size="12" fill="#4a5b70">PostgreSQL, file</text>
+<rect x="10" y="278" width="1095" height="94" rx="10" fill="#eaf5fc"/>
+<text x="22" y="318" font-size="15" font-weight="600" fill="#10223a">Dịch vụ nền</text>
+<text x="22" y="338" font-size="12" fill="#4a5b70">Docker Compose</text>
+<rect x="10" y="418" width="1095" height="94" rx="10" fill="#eaf5fc"/>
+<text x="22" y="458" font-size="15" font-weight="600" fill="#10223a">Lõi xử lý</text>
+<text x="22" y="478" font-size="12" fill="#4a5b70">hàm thuần</text>
+<rect x="150" y="30" width="300" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2"/>
+<text x="162" y="58" font-size="14" font-weight="600" fill="#10223a">App vận hành · cổng 8501</text>
+<text x="162" y="80" font-size="12" fill="#4a5b70">ops_app.py · 4 trang, chỉ đọc</text>
+<rect x="470" y="30" width="620" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2"/>
+<text x="482" y="58" font-size="14" font-weight="600" fill="#10223a">App dev · cổng 8502 (profile dev)</text>
+<text x="482" y="80" font-size="12" fill="#4a5b70">app.py · Bản đồ, Nút, Phát lại, Mô phỏng, Điều khiển, Giới thiệu</text>
+<rect x="150" y="160" width="440" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2"/>
+<text x="162" y="188" font-size="14" font-weight="600" fill="#10223a">PostgreSQL · bảng live_* (005)</text>
+<text x="162" y="210" font-size="12" fill="#4a5b70">live_run · packet · rain · state · alert · service</text>
+<rect x="610" y="160" width="230" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2"/>
+<text x="622" y="188" font-size="14" font-weight="600" fill="#10223a">PostgreSQL · bản sao pack</text>
+<text x="622" y="210" font-size="12" fill="#4a5b70">migration 001–004 · 15 bảng</text>
+<rect x="860" y="160" width="230" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2"/>
+<text x="872" y="188" font-size="14" font-weight="600" fill="#10223a">artifacts/ · chỉ đọc</text>
+<text x="872" y="210" font-size="12" fill="#4a5b70">pack m16_1/7/11 · lsa2_8 · GPM</text>
+<rect x="150" y="290" width="160" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2"/>
+<text x="162" y="318" font-size="14" font-weight="600" fill="#10223a">simulator</text>
+<text x="162" y="340" font-size="12" fill="#4a5b70">live/simulator.py</text>
+<rect x="325" y="290" width="180" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2"/>
+<text x="337" y="318" font-size="14" font-weight="600" fill="#10223a">worker</text>
+<text x="337" y="340" font-size="12" fill="#4a5b70">live/worker.py</text>
+<rect x="520" y="290" width="160" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2"/>
+<text x="532" y="318" font-size="14" font-weight="600" fill="#10223a">notify</text>
+<text x="532" y="340" font-size="12" fill="#4a5b70">events → tin nhắn</text>
+<rect x="695" y="290" width="110" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="707" y="318" font-size="14" font-weight="600" fill="#10223a">Điện thoại</text>
+<text x="707" y="340" font-size="12" fill="#4a5b70">SMS · Zalo</text>
+<rect x="820" y="290" width="130" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2"/>
+<text x="832" y="318" font-size="14" font-weight="600" fill="#10223a">loader</text>
+<text x="832" y="340" font-size="12" fill="#4a5b70">db/migrate, load</text>
+<rect x="965" y="290" width="125" height="70" rx="8" fill="#ffffff" stroke="#e8650f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="977" y="318" font-size="14" font-weight="600" fill="#e8650f">data.py</text>
+<text x="977" y="340" font-size="12" fill="#4a5b70">đọc pack</text>
+<rect x="150" y="430" width="160" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2"/>
+<text x="162" y="458" font-size="14" font-weight="600" fill="#10223a">Mô phỏng nút</text>
+<text x="162" y="480" font-size="12" fill="#4a5b70">iot/simulator</text>
+<rect x="325" y="430" width="240" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2"/>
+<text x="337" y="458" font-size="14" font-weight="600" fill="#10223a">Pipeline IoT</text>
+<text x="337" y="480" font-size="12" fill="#4a5b70">giải mã → QC → health</text>
+<rect x="580" y="430" width="150" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2"/>
+<text x="592" y="458" font-size="14" font-weight="600" fill="#10223a">Bộ phát hiện</text>
+<text x="592" y="480" font-size="12" fill="#4a5b70">W1 · W3 · WSR</text>
+<rect x="745" y="430" width="180" height="70" rx="8" fill="#ffffff" stroke="#10223a" stroke-width="1.2"/>
+<text x="757" y="458" font-size="14" font-weight="600" fill="#10223a">Ghép mức</text>
+<text x="757" y="480" font-size="12" fill="#4a5b70">node_state → fuse()</text>
+<rect x="940" y="430" width="150" height="70" rx="8" fill="#ffffff" stroke="#e8650f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="952" y="458" font-size="14" font-weight="600" fill="#e8650f">sim_runner.py</text>
+<text x="952" y="480" font-size="12" fill="#4a5b70">chuỗi lõi</text>
+<line x1="300" y1="160" x2="300" y2="103" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="308" y="134" font-size="12" text-anchor="start" fill="#4a5b70">chỉ đọc</text>
+<line x1="540" y1="101" x2="540" y2="157" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="548" y="134" font-size="12" text-anchor="start" fill="#4a5b70">ghi live_run</text>
+<line x1="725" y1="160" x2="725" y2="103" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="733" y="134" font-size="12" text-anchor="start" fill="#4a5b70">đọc bảng</text>
+<line x1="975" y1="160" x2="975" y2="103" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="983" y="134" font-size="12" text-anchor="start" fill="#4a5b70">đọc pack</text>
+<line x1="230" y1="290" x2="230" y2="233" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="238" y="264" font-size="12" text-anchor="start" fill="#4a5b70">ghi gói, mưa</text>
+<line x1="415" y1="288" x2="415" y2="233" stroke="#10223a" stroke-width="1.4" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<text x="423" y="264" font-size="12" text-anchor="start" fill="#4a5b70">đọc gói · ghi mức, tin</text>
+<line x1="830" y1="290" x2="830" y2="233" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="838" y="264" font-size="12" text-anchor="start" fill="#4a5b70">nạp pack</text>
+<line x1="1020" y1="231" x2="1020" y2="287" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1012" y="264" font-size="12" text-anchor="end" fill="#4a5b70">đọc + SHA256</text>
+<line x1="505" y1="325" x2="517" y2="325" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<line x1="680" y1="325" x2="692" y2="325" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<line x1="950" y1="325" x2="962" y2="325" stroke="#e8650f" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ab)"/>
+<line x1="230" y1="360" x2="230" y2="427" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="222" y="398" font-size="12" text-anchor="end" fill="#4a5b70">simulate_node</text>
+<line x1="380" y1="360" x2="380" y2="427" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="388" y="398" font-size="12" text-anchor="start" fill="#4a5b70">core.process</text>
+<line x1="310" y1="465" x2="322" y2="465" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<line x1="565" y1="465" x2="577" y2="465" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<line x1="730" y1="465" x2="742" y2="465" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<line x1="940" y1="465" x2="928" y2="465" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M490,362 V397 H1015 V427" fill="none" stroke="#e8650f" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ab)"/>
+<text x="752" y="389" font-size="12" text-anchor="middle" fill="#e8650f">live/core.py import ngược vào gói dashboard</text>
+<path d="M1090,62 H1118 V465 H1092" fill="none" stroke="#10223a" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1132" y="270" font-size="12" text-anchor="middle" fill="#4a5b70" transform="rotate(-90 1132 270)">trang Mô phỏng</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjODdkODQ0OS1mYzE5LTRhMDktYjA4ZS0yM2Y5MGE5ZTVkNWYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaJIhrbJIGnJP9muccvCneV4AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxZjAzMmI2MC03ZjU0LTQ5ZjctYjMyZi1mMzFjZjAwZTRhZTRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNonpJR2r7eYOkObCQkc28txgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggkMg1WGmIQB59pDD30Jn31JhEnfQ9u7xuGgqz43VlG9ykZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaBR77P0vveLtKCMNXUyEGx8AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIHXRmo1uOyUpgeppgY1zW9gMnO65JoRBlg0viigLXbJ3ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSWeZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmM4N2Q4NDQ5LWZjMTktNGEwOS1iMDhlLTIzZjkwYTllNWQ1Zi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjU3ZDRlOGJjLTIxNjYtNDg0Yi04Zjg3LWYzNDg5YmMxODBhNnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCQyDVYaYhAHn2kMPfQmffUmESd9D27vG4aCrPjdWUb3KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggbkZJFaICDZb5C+mn3Zt+1Pv2SR0MEqbwMyVNew2HvmmiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgglJ2t44tUIZB96A0qgq5o1cX55VfKU/DTVR8NeUlkoIJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQEP8PSQOa2CzKGYnX6GN1cfxCsZH7TSRjnohOTJDdUeypTdZAHckpFn4zJQZdKjYonrqj4qgd6B7kwT10yHuwEs=</c2pa:manifest></metadata></svg>
