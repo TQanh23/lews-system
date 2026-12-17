@@ -254,7 +254,9 @@ def pytest_all() -> dict:
 
 
 def g7(d: Path, skip_tests: bool, known_failing: list) -> dict:
-    diff = [f for f in git("diff", "--name-only", BASE, "HEAD", "--", *PROTECTED).splitlines() if f]
+    # D4: only the files of the m16_14 commits (subject "m16_14..."); main moved after BASE (#7, #8 merged)
+    diff = sorted({f for f in git("log", "--no-merges", "--format=", "--name-only", "--grep=^m16_14", f"{BASE}..HEAD",
+                                  "--", *PROTECTED).splitlines() if f})
     dirty = [ln for ln in git("status", "--porcelain", "--", *PROTECTED).splitlines() if ln]
     changed = [f for f in diff if f not in ALLOWED_NEW]
     eq = {}
