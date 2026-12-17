@@ -28,7 +28,6 @@ FORBIDDEN = {
 
 # (file, imported module) -> reason. Gỡ dần; xem docs/kien_truc.md "Chỗ rối".
 KNOWN = {
-    ("src/live/core.py", "src.dashboard.sim_runner"): "chỗ rối 1: chuỗi lõi còn nằm trong dashboard (gỡ ở m16_15 R2)",
     ("src/live/check.py", "src.dashboard.sim_runner"): "check so live với bản batch run_simulation (gate m16_12)",
     ("src/db/load.py", "src.dashboard.data"): "chỗ rối 2: trình đọc pack m16_1 nằm trong dashboard (giữ)",
     ("src/notify/__main__.py", "src.dashboard.data"): "chỗ rối 2: lệnh replay đọc pack m16_1 (giữ)",

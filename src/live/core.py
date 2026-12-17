@@ -3,8 +3,9 @@
 source(): the run's node as the Mô phỏng page builds it (simulate_node -> inject_faults -> to_envelopes), split by
 bin, plus the 10-min rain series (GPM: HISTORICAL_REMOTE_SENSING, Markov: SIMULATED) that WSR reads.
 process(): what the worker runs on the packets received so far: run_pipeline (ingest, QC, health) ->
-node_temporal_states (W1, W3, WSR) -> node_frame -> fuse, on bins 0..last_bin. Every step is causal, so the row of a
-bin equals the row of the batch run (sim_runner.run_simulation) of the same parameters: gate G1.
+node_temporal_states (W1, W3, WSR) -> node_frame -> fuse, on bins 0..last_bin (src.engine.reservoir.process since
+m16_15 R2, the same function the batch run calls). Every step is causal, so the row of a bin equals the row of the batch
+run (sim_runner.run_simulation) of the same parameters: gate G1.
 Simulated data; the levels are display states of a prototype, not warnings.
 """
 from dataclasses import dataclass
@@ -12,12 +13,9 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from src.dashboard import sim_runner as sr
-from src.fusion.warning.node_state import node_temporal_states
-from src.iot.ingestion.contract_v2 import load_contract
-from src.iot.pipeline import run_pipeline
+from src.engine import reservoir as sr  # m16_15 R2: was src.dashboard.sim_runner (same functions, re-exported there)
 from src.iot.simulator import rain as rain_mod
-from src.iot.simulator.export import GATEWAY_ID, TRANSMISSION, to_envelopes
+from src.iot.simulator.export import GATEWAY_ID, to_envelopes
 from src.iot.simulator.node import simulate_node
 from src.iot.simulator.params import PROV_SIM, load_simulator_config
 
@@ -98,17 +96,7 @@ def process(params: dict, node_id: str, t0, spatial_class: str, rain_provenance:
     rain = np.asarray(rain_mm, dtype=float)[:last_bin + 1]
     if len(rain) != len(index):
         raise ValueError(f"rain has {len(rain)} bins, need {len(index)}")
-    pr = run_pipeline(envelopes, load_contract(), registry(node_id), PROV_SIM, TRANSMISSION, thresholds=sr.QC[p["qc"]])
-    q = pr["quarantine"]
-    reasons = set(q["reason"]) if len(q) and "reason" in q else set()
-    if reasons - sr.ALLOWED_QUARANTINE:
-        raise ValueError(f"unexpected quarantine reasons {sorted(reasons)}")
-    th = sr.detector_thresholds()
-    wsr = {**sr.wsr_params(), "rain_provenance": rain_provenance}
-    st = node_temporal_states(pr["qc_health"], node_id, index, th["W1_rho"], th["W3_tau"], rain_mm=rain, wsr=wsr,
-                              moisture_rule=p["rule"])
-    nf = sr.node_frame(st, pr["qc_health"], node_id, rain, rain_provenance)
-    nf["level"] = sr.levels(st, spatial_class if spatial_class in sr.SPATIAL else "UNKNOWN")
+    nf, _, _ = sr.process(envelopes, registry(node_id), node_id, index, rain, rain_provenance, p, spatial_class)
     nf["bin"] = np.arange(len(nf))
     return nf
 
