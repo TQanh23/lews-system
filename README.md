@@ -4,6 +4,9 @@ The system part of the graduation thesis (ĐATN): IoT ingestion and QC, a node s
 
 > **Scope:** experimental prototype on simulated and third-party sensor data. It has **not** been field-validated and must not be used as an operational or life-safety warning system. There is no lab hardware.
 
+
+> **Split on 2026-12-18 (sys_split2):** the product source (services + operator app) continues in [`TQanh23/lews-app`](https://github.com/TQanh23/lews-app) as `backend/` (package `lews`) and `frontend/` (package `lews_ui`), built from tag `pre-split-2026-12-17` (`516eb48`). This repo stays the development and research repo: plans, gates, result packs, `experiments/`, the dev app (8502). Plan: [`artifacts/decisions/sys_split2_plan.md`](artifacts/decisions/sys_split2_plan.md); build and gate scripts: `experiments/split/`. Do not add product code here; `src/` is kept frozen as the code the milestones ran on.
+
 ## Where this repo comes from
 
 Split on 2026-12-15 from [`TQanh23/landslide_ai`](https://github.com/TQanh23/landslide_ai) at commit `d48e7b9` with `git filter-repo`: the history of the kept paths is preserved, but every commit hash changed. The split boundary and the evidence behind it are in [`artifacts/decisions/sys_split_plan.md`](artifacts/decisions/sys_split_plan.md). In short, at run time the system reads no file of the LSA (WHERE) work or of the legacy folders; it depends on the m11–m16 and pwp code and result packs, and on a few shared inputs listed below.
