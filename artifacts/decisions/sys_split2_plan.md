@@ -45,3 +45,14 @@ Không sửa logic: không đổi detector, ngưỡng, `fuse()`, schema, rng. M�
 - **G7 repo dev.** Tag trỏ đúng `516eb48`; README hai repo trỏ nhau.
 
 Bước trên máy Quynh (Windows, model R7 thật, PostgreSQL): prompt riêng sau khi PR lews-app mở.
+
+## 4. Kết quả gate trên máy Quynh (18/12) và các lệch
+
+Windows 11, Python 3.12.7, lews-app `063d645`, tag `516eb48`. G1, G2, G5, G6 PASS ở lần chạy thứ hai (`SYS_SPLIT2_CODE_PASS`: 114 file bằng mã, 15 file sửa tay, 32 file gói, 7 preset không lệch). G3 không có PostgreSQL: 331 pass, 66 skip. G3 có PostgreSQL: 101 pass, 10 skip, 1 FAIL (D5). G4 PASS với model R7 thật (`/health` OK, ai_shadow AI_OK). G7 PASS. Báo cáo đầy đủ nằm ở `results/sys_split2/sys_split2_local_report.md` trên máy Quynh, không commit.
+
+- **D1** `test_seed_equivalence_one_node_per_site` (so golden từng bit) fail với numpy 2.5.5, pandas 3.1.2, scipy 1.18.1 và pass với 2.4.4, 3.0.2, 1.17.1, ở cả tag lẫn lews-app. Trên Linux (Python 3.13, AVX-512), dù dùng đúng các bản cũ, test vẫn lệch 1 ulp: `theta_20` 3.6e-15, `rain_input` 2.8e-17. Cột `equal` (có dung sai) vẫn đúng hết. Sửa: lews-app PR #1 khóa ba gói và thêm `requirements-lock.txt`; job CI so bit chạy trên Windows, đưa vào kế hoạch m17_1.
+- **D2** Lần đầu G1 quét cả `.venv` nằm trong bản checkout. **D3** Lần đầu G6 gặp CSV GPM của worktree tag bị đổi sang CRLF (`core.autocrlf`). Sửa: `sys_split2_check.py` đọc G1, G2, G6 từ file đã commit (`git ls-tree`, `git cat-file`) và ghi lại việc working tree có bẩn hay không. Đã kiểm lại trên cloud, có `.venv` và CSV CRLF: vẫn PASS, số đếm như trên.
+- **D4** Cổng 5432 trùng PostgreSQL 18 trên máy. Dùng override cục bộ sang 5434, không commit.
+- **D5** `test_every_table_and_column_has_a_comment` fail ở cả tag: 005, 006 thiếu chú thích cho 72 cột. Sửa: lews-app PR #1 thêm migration `007_column_comments.sql`, không sửa 005/006. Test PostgreSQL trên cloud: 57 pass, 10 skip, 0 fail. Ở lews-system, test này vẫn fail như cũ: code ở đây giữ nguyên như lúc các milestone chạy.
+- **D6** VM Docker khởi động lại khi loader chạy lúc RAM máy còn khoảng 0,5 GB. Đây là giới hạn của máy.
+- **D7** Hai file compose cùng tên project `lews`, nên dùng chung volume CSDL. Sửa: lews-app PR #1 đặt `name: lews-app`.
