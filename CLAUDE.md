@@ -2,6 +2,8 @@
 
 This file guides Claude Code when working in this repository.
 
+**Split on 2026-12-18 (sys_split2):** the product source (services in `src/` except the dev app, the operator app, migrations, Docker) continues in `TQanh23/lews-app` (`backend/lews`, `frontend/lews_ui`), built from tag `pre-split-2026-12-17` (`516eb48`); see `artifacts/decisions/sys_split2_plan.md` and `experiments/split/`. Product changes go to lews-app; plans, gates, result packs, milestone scripts and the dev app (8502) stay here. `src/` here stays as the code the m11–m16 milestones ran on.
+
 ## What this is
 
 This repo (`lews-system`) holds the experimental prototype of an IoT-enabled spatio-temporal Landslide Early Warning System (LEWS) for Yên Bái, northern Vietnam, built for the graduation thesis (ĐATN): IoT ingestion and QC, node simulator and detectors, fusion, data pack, Streamlit dashboard, PostgreSQL, test notifications, and the WHEN-side research it calls (m11–m16, pwp). It runs on simulated and third-party sensor data; there is no lab hardware.
