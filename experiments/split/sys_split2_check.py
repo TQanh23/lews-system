@@ -6,6 +6,10 @@ lews_ui from backend, no string path into artifacts/ or satelite_data/ outside d
 lews.engine.batch.run_states(p) == tag src.dashboard.sim_runner.run_simulation(p)["states"] cell for cell (NaN == NaN)
 for every non-"now" preset of lews.live.core.PRESETS. G6: every file of backend/packs/ equals its origin byte for byte.
 Writes sys_split2_gate_result.json next to this script's --out (default: results/sys_split2/).
+G1, G2 and G6 read the committed files (git ls-files + git cat-file at HEAD) of both checkouts, not the working trees
+(local gate 2026-12-18, deviations D2/D3): a .venv inside the checkout is not scanned, and core.autocrlf cannot turn
+the LF blobs of the tag into CRLF files. Uncommitted changes are therefore not checked; the result records whether
+either working tree was dirty. G5 imports both working trees (the CSV readers normalise line endings via sha256_lf).
 """
 import ast
 import difflib
@@ -48,24 +52,40 @@ def origin_of(rel: str):
     return None
 
 
-def sha(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+def _git(repo: Path, *args) -> bytes:
+    return subprocess.run(["git", *args], cwd=repo, capture_output=True, check=True).stdout
+
+
+def tracked(repo: Path) -> set:
+    """Paths committed at HEAD (posix, relative to the repo root)."""
+    return {x.decode("utf-8") for x in _git(repo, "ls-tree", "-r", "-z", "--name-only", "HEAD").split(b"\0") if x}
+
+
+def blob(repo: Path, rel: str) -> bytes:
+    """Bytes of rel as committed at HEAD (no checkout filter, so no CRLF conversion)."""
+    return _git(repo, "cat-file", "blob", f"HEAD:{rel}")
+
+
+def text(repo: Path, rel: str) -> str:
+    return blob(repo, rel).decode("utf-8")
+
+
+def sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
 
 
 def g1(app: Path, tag: Path) -> dict:
     equal, edited, bad = [], {}, []
-    for p in sorted(app.rglob("*.py")):
-        rel = p.relative_to(app).as_posix()
-        if rel.startswith(".git/") or "__pycache__" in rel:
-            continue
+    at_tag = tracked(tag)
+    for rel in sorted(r for r in tracked(app) if r.endswith(".py")):
         if rel in NEW:
             continue
         o = origin_of(rel)
-        if o is None or not (tag / o).exists():
+        if o is None or o not in at_tag:
             bad.append(f"{rel}: no origin at the tag")
             continue
-        want = B.rewrite((tag / o).read_text(encoding="utf-8"))
-        got = p.read_text(encoding="utf-8")
+        want = B.rewrite(text(tag, o))
+        got = text(app, rel)
         if want == got:
             equal.append(rel)
             if rel in EDITED:
@@ -93,9 +113,8 @@ def _docstring_ids(tree):
 
 def g2(app: Path) -> dict:
     bad = []
-    for p in sorted([*(app / "backend").rglob("*.py"), *(app / "frontend").rglob("*.py")]):
-        rel = p.relative_to(app).as_posix()
-        tree = ast.parse(p.read_text(encoding="utf-8"))
+    for rel in sorted(r for r in tracked(app) if r.endswith(".py") and r.startswith(("backend/", "frontend/"))):
+        tree = ast.parse(text(app, rel))
         docs = _docstring_ids(tree)
         for n in ast.walk(tree):
             names = ([a.name for a in n.names] if isinstance(n, ast.Import)
@@ -150,16 +169,14 @@ print(json.dumps(out))
 
 def g6(app: Path, tag: Path) -> dict:
     bad, n = [], 0
-    for p in sorted((app / "backend" / "packs").rglob("*")):
-        if p.is_dir():
-            continue
-        rel = p.relative_to(app).as_posix()
-        o = tag / origin_of(rel)
+    at_tag = tracked(tag)
+    for rel in sorted(r for r in tracked(app) if r.startswith("backend/packs/")):
+        o = origin_of(rel)
         n += 1
-        if not o.exists() or sha(o) != sha(p):
+        if o not in at_tag or sha(blob(tag, o)) != sha(blob(app, rel)):
             bad.append(rel)
-    y_app = (app / "backend/config/simulator_v1.yaml").read_text(encoding="utf-8")
-    y_tag = (tag / "config/simulator_v1.yaml").read_text(encoding="utf-8")
+    y_app = text(app, "backend/config/simulator_v1.yaml")
+    y_tag = text(tag, "config/simulator_v1.yaml")
     yaml_ok = y_app == y_tag.replace("satelite_data/data/gpm_imerg_csv/", "packs/gpm_imerg_csv/")
     if not yaml_ok:
         bad.append("backend/config/simulator_v1.yaml differs beyond the GPM path prefix")
@@ -171,7 +188,10 @@ def main():
     out = Path(sys.argv[3]) if len(sys.argv) > 3 else Path("results/sys_split2")
     out.mkdir(parents=True, exist_ok=True)
     head = lambda d: subprocess.run(["git", "rev-parse", "HEAD"], cwd=d, capture_output=True, text=True).stdout.strip()
+    dirty = lambda d: bool(_git(d, "status", "--porcelain", "--untracked-files=no").strip())
     res = {"lews_app_head": head(app), "tag_head": head(tag),
+           "read_from": "git HEAD (G1, G2, G6); working trees (G5)",
+           "working_tree_dirty": {"lews_app": dirty(app), "tag": dirty(tag)},
            "G1": g1(app, tag), "G2": g2(app), "G5": g5(app, tag), "G6": g6(app, tag)}
     res["label"] = "SYS_SPLIT2_CODE_PASS" if all(res[g]["pass"] for g in ("G1", "G2", "G5", "G6")) else "SYS_SPLIT2_FAIL"
     (out / "sys_split2_gate_result.json").write_text(json.dumps(res, indent=2, ensure_ascii=False) + "\n",
