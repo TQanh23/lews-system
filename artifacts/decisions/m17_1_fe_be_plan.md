@@ -16,7 +16,7 @@ Ngày 2026-12-18. Chỉ là plan: chưa sửa code, chưa tạo repo, chưa push
   - G4: 0 chữ cấm, nhãn mô phỏng đủ.
   - G5: p95 API ≤ 200 ms (states 14 ngày ≤ 500 ms), trang có dữ liệu ≤ 3 s.
 - **Khóa phiên bản:** Docker và CI cài với `-c requirements-lock.txt`. Golden `exact` chạy trên `windows-latest`. Linux kiểm `equal` cộng `exact` thu hẹp: chỉ 2 trường đã biết lệch ở mức ulp được phép lệch, có ngưỡng. Quynh đã chốt phương án A; ghi thành lệch D1 của m17_1.
-- **Ước lượng:** khoảng 11 ngày công.
+- **Lịch:** khoảng 11 ngày công. Bước 0–10 xong trước **03/01/2027**; bước 11 (gỡ Streamlit) chỉ làm sau khi quay video demo; bước 12 (CD) làm sau cùng. Plan đã được Quynh duyệt ngày 18/12/2026.
 - **Phân công:** `agy` 1.6.0 chạy được, nên giao việc qua `agy-delegate`:
   - `pro` (Gemini 4 Neon High): endpoint và test API.
   - `flash` (Gemini 4 Hydrogen High): khung FE và các trang React.
@@ -293,6 +293,9 @@ Nếu G5 trượt vì truy vấn: thêm migration **008** (file mới, không s�
 
 ## 9. Các bước (mỗi bước một commit trên nhánh `m17_1`, PR vào `main`)
 
+Thứ tự và mốc: bước 0–10 xong trước 03/01/2027. Bước 11 chỉ làm sau khi quay video demo (video vẫn quay trên stack có cả 8501 và 8080). Bước 12 làm sau cùng, sau bước 11.
+
+
 0. lews-system: commit plan này (và bản ghi câu trả lời của Quynh) trước khi viết mã.
 1. Khóa phiên bản:
    - `backend/Dockerfile`, `Dockerfile.ai`, `frontend/Dockerfile` (Streamlit, tạm) cài bằng `pip install -c requirements-lock.txt -e ".[db]"` / `".[ai]"`. Cách này sửa luôn chỗ lệch hiện có: image cài pyarrow 25.0.1, file khóa ghi 26.0.1.
@@ -307,14 +310,14 @@ Nếu G5 trượt vì truy vấn: thêm migration **008** (file mới, không s�
 8. Image `web` (node → nginx), service `web` (`127.0.0.1:8080`), `.dockerignore` cho các file FE. Chạy G3.
 9. `.github/workflows/ci.yml`, `golden-windows.yml`, `model-gate.yml`, `.github/dependabot.yml`, kèm sửa golden test theo phương án A. Thêm `tests/ai/fixtures/r7_frozen` và test của nó.
 10. Gate G1 (b), G2, G4, G5 trên máy Quynh. Ghi kết quả vào lews-system: `artifacts/gates/m17_1_gate_result.json` và `m17_1_report.md`, cộng `m17_1_deviations.md` nếu có lệch.
-11. Gỡ Streamlit. Bước này chạy khi Quynh quyết định và chỉ sau G1 PASS; trước đó 8501 và 8080 chạy song song, các bước 12 trở đi không phụ thuộc bước này.
+11. Gỡ Streamlit. Chỉ làm sau khi quay video demo, và G1 phải đã PASS; trước đó 8501 và 8080 chạy song song.
     - Xóa `frontend/lews_ui/`, `frontend/tests/*.py` (G1a đã ghi kết quả ở bước 10), `.streamlit/`, service `ops`, extra `dashboard`.
     - `pyproject` đổi thành `where = ["backend"]`.
     - Dời PNG 30 m về `backend/packs/m16_11/static/` và đổi mặc định `data.STATIC`. Manifest m16_11 giữ nguyên byte; ánh xạ tiền tố như sys_split2 D2.
     - `test_layers`: UI không còn file `.py`, nên tầng `ui` = `frontend/src`, kiểm bằng ESLint `no-restricted-imports` thay vì AST.
     - Port 3 kiểm tra còn giá trị của `ops_check` (danh sách chữ cấm, không ghi, không import lõi) sang `tests/api` và `labels.test.ts`.
     - Sửa `README`, `docs/kien_truc.md`, `CLAUDE.md`. Web chuyển từ 8080 sang 8501 để địa chỉ quen thuộc của app vận hành không đổi (quyết định câu 8).
-12. `cd.yml` (khi `main` đã ổn định).
+12. `cd.yml`, làm sau cùng (sau bước 11).
 
 ## 9b. CI/CD
 
@@ -365,7 +368,7 @@ Không dùng phương án B (marker cộng bỏ chọn trên Linux).
 
 ## 10. Rủi ro và giới hạn
 
-- **Thời gian:** theo Quynh, ngày dừng code không phải ràng buộc, nên làm đủ phạm vi, không cắt.
+- **Thời gian:** mốc 03/01/2027 cho bước 0–10, tức khoảng 16 ngày lịch cho khoảng 10 ngày công, còn dư cho G1 (b) và G5 vốn cần stack chạy ít nhất 2 giờ. Nếu trễ: bước 7 làm trang Bản đồ trước, rút Giới thiệu về text tĩnh; không cắt gate.
 - **Windows runner không chắc ra cùng bit:** CPU Azure có thể khác máy sinh fixture (đã thấy AVX-512 làm lệch trên Linux). Lần chạy đầu của `golden-windows.yml` chính là phép thử. Nếu lệch: dùng self-hosted runner trên máy Quynh (không tốn phút; chỉ nhận job từ repo private này) hoặc giữ G1 golden là gate local trước khi merge, và ghi lệch D.
 - **Windows/WSL và agy:** `agy` chạy trên Windows (Git Bash và PowerShell). WSL không có bash nhưng không cần đến. Các phiên mở trước khi cài phải khởi động lại để có PATH mới. Giao việc tốn thời gian và token (lần thử đọc nhỏ mất khoảng 30 s, khoảng 31k token input), nên không giao việc nhỏ. Nếu chạy `npm` và Docker qua Git Bash, đường dẫn `/tmp` khác `C:/tmp`, nên script gate dùng đường dẫn tương đối.
 - **CORS và https:** khi deploy đều là cùng origin (nginx local, Pages Function trên Pages), và Tunnel cấp https cho API. CORS chỉ còn cho dev; origin lấy từ allowlist bằng env, không bao giờ dùng `*`.
@@ -383,12 +386,12 @@ Không dùng phương án B (marker cộng bỏ chọn trên Linux).
 | # | Câu hỏi | Quyết định |
 |---|---|---|
 | 1 | Golden exact trên Linux | **A**: `LEWS_GOLDEN_EXACT=0` cộng danh sách 2 trường lệch ulp có ngưỡng; ghi lệch D1 của m17_1 |
-| 2 | Ngày dừng code | không phải ràng buộc; làm đủ phạm vi |
-| 3 | Giữ Streamlit 8501 song song tới khi nào | Quynh quyết định sau; bước 11 chỉ chạy khi có quyết định và G1 đã PASS |
+| 2 | Ngày dừng code | mốc **03/01/2027** cho bước 0–10; bước 12 làm sau cùng |
+| 3 | Giữ Streamlit 8501 song song tới khi nào | tới khi **quay xong video demo**; bước 11 chỉ làm sau đó, và G1 phải đã PASS |
 | 4 | Cloudflare Access | **có**: Pages theo email, API chỉ nhận service token, đi qua Pages Function (mục 9b) |
 | 5 | Model R7 cho CI | **Release asset private** của lews-app (`model-r7-s17`) |
 | 6 | Image | **GHCR** |
 | 7 | Cấm cả "thời gian thực" | **không**; giữ nguyên văn banner `now` của `ops.py` |
 | 8 | Cổng | Claude chọn: API 8000; web 8080 khi chạy song song, chuyển sang 8501 khi bỏ Streamlit |
-| 9 | `pyproject.toml`: `==` hay `>=` cho numpy/pandas/scipy | **chưa trả lời**; mặc định giữ `==` (sys_split2 D1), các thư viện khác `>=`. Nếu Quynh chọn `>=` thì ghi lệch D. |
+| 9 | `pyproject.toml`: `==` hay `>=` cho numpy/pandas/scipy | **giữ `==`** (sys_split2 D1); các thư viện khác `>=`. Docker và CI vẫn cài theo `requirements-lock.txt`. |
 | 10 | Mức tier agy | giữ **High** (`pro` = Neon High, `flash` = Hydrogen High); Claude review và chạy test |
