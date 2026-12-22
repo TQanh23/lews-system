@@ -1,0 +1,148 @@
+{
+ "milestone": "m17_2",
+ "gates": {
+  "L1": {
+   "pass": true,
+   "files": [
+    {
+     "file": "run1_2112.csv",
+     "pass": true,
+     "answers": {
+      "ok": 62
+     },
+     "moisture_max_dev_pct": 5.0990752974655607e-05,
+     "sessions": [
+      {
+       "packets": 23,
+       "lost": 31,
+       "max_tilt_change_deg": 0.05008900000000001,
+       "moisture_mismatch": false,
+       "episodes": []
+      },
+      {
+       "packets": 39,
+       "lost": 2,
+       "max_tilt_change_deg": 0.15615099999999998,
+       "moisture_mismatch": false,
+       "episodes": []
+      }
+     ]
+    },
+    {
+     "file": "run2_2212.csv",
+     "pass": true,
+     "answers": {
+      "ok": 89
+     },
+     "moisture_max_dev_pct": 5.231175693154455e-05,
+     "sessions": [
+      {
+       "packets": 89,
+       "lost": 0,
+       "max_tilt_change_deg": 0.9008230000000002,
+       "moisture_mismatch": false,
+       "episodes": [
+        {
+         "packet": 52,
+         "start_vn": "15:51:52.214",
+         "end_vn": "15:52:12.214",
+         "max_deg": 0.901
+        },
+        {
+         "packet": 80,
+         "start_vn": "15:56:32.214",
+         "end_vn": "15:56:42.214",
+         "max_deg": 0.416
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "run3_2212.csv",
+     "pass": true,
+     "answers": {
+      "ok": 31
+     },
+     "moisture_max_dev_pct": 2.906208719366532e-05,
+     "sessions": [
+      {
+       "packets": 31,
+       "lost": 0,
+       "max_tilt_change_deg": 5.402676000000001,
+       "moisture_mismatch": false,
+       "episodes": [
+        {
+         "packet": 13,
+         "start_vn": "16:28:56.572",
+         "end_vn": "16:31:36.572",
+         "max_deg": 5.403
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "lews_app": "8827cfd726353502ea70d24b123a46259f8378e5",
+   "worktree_clean": true,
+   "run_utc": "2026-12-22T10:40:27+00:00"
+  },
+  "L2": {
+   "pass": true,
+   "rows_before": {
+    "lab_session": 4,
+    "lab_packet": 182
+   },
+   "rows_after": {
+    "lab_session": 4,
+    "lab_packet": 182
+   },
+   "answers": {
+    "duplicate": 182
+   },
+   "run1_packet19_arrives_after_23": true,
+   "same_session": true,
+   "lews_app": "8827cfd726353502ea70d24b123a46259f8378e5",
+   "worktree_clean": true,
+   "run_utc": "2026-12-22T10:40:27+00:00"
+  },
+  "L3": {
+   "pass": true,
+   "architecture_tests": "17 passed in 2.06s",
+   "lab_imports_outside_lab": [
+    "backend/lews/lab/store.py: lews.db.migrate"
+   ],
+   "forbidden_files_changed": [],
+   "live_rows_before": {
+    "live_run": 3,
+    "live_packet": 12750,
+    "live_rain": 15792,
+    "live_state": 15782,
+    "live_alert": 18,
+    "live_service": 2
+   },
+   "live_rows_after": {
+    "live_run": 3,
+    "live_packet": 12750,
+    "live_rain": 15792,
+    "live_state": 15782,
+    "live_alert": 18,
+    "live_service": 2
+   },
+   "lews_app": "8827cfd726353502ea70d24b123a46259f8378e5",
+   "worktree_clean": true,
+   "run_utc": "2026-12-22T10:40:27+00:00"
+  },
+  "L5": {
+   "pass": true,
+   "vitest": [
+    "Test Files  2 passed (2)",
+    "Tests  121 passed (121)"
+   ],
+   "lews_app": "8827cfd726353502ea70d24b123a46259f8378e5",
+   "worktree_clean": true,
+   "run_utc": "2026-12-22T10:40:27+00:00"
+  }
+ },
+ "label": "INCOMPLETE"
+}
