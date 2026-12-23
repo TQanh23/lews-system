@@ -239,9 +239,31 @@
     "levels": []
    },
    "lab_api_get": 502,
+   "lab_on": {
+    "pass": true,
+    "empty_text_shown": true,
+    "episodes": [
+     [
+      "13",
+      "16:28:56",
+      "16:31:36",
+      "5,40"
+     ]
+    ],
+    "packets_line": "31 / 0",
+    "answers": {
+     "source": "replay:ef0dff05:2026-12-23T09:49:40.376811Z",
+     "ok": 31
+    },
+    "post_through_nginx": 403,
+    "web_not_restarted": true,
+    "page_loads": 1,
+    "page_errors": [],
+    "levels": []
+   },
    "lews_app": "720694d3346fde4cc38df9442589eb844c572970",
    "worktree_clean": true,
-   "run_utc": "2026-12-23T09:28:26+00:00"
+   "run_utc": "2026-12-23T09:50:16+00:00"
   },
   "L5": {
    "pass": true,
