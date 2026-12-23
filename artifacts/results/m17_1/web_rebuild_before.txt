@@ -1,0 +1,22 @@
+# before 2026-12-22T14:41:29+07:00 2747d72cdc4d4b1d0b2f69e34c2ccddbdc21754e
+SERVICE     STATUS                     CONTAINER ID
+ai          Up 10 minutes (healthy)    1d99dc968ba5
+ai_shadow   Up 8 minutes               f383cc5a16b6
+api         Up 8 minutes (healthy)     d92ed324a908
+db          Up 9 minutes (healthy)     1fe4521fc785
+loader      Exited (0) 8 minutes ago   ffce2b08bb30
+ops         Up 8 minutes               29404e447ca6
+rainfeed    Up 10 minutes              d9c1f9c12366
+simulator   Up 8 minutes               3daed8a4fa87
+web         Up 8 minutes (healthy)     6f459ebeb2df
+worker      Up 8 minutes               d884ffa9d924
+ai started=2026-12-22T07:31:03.929866236Z restarts=0 image=e56549fbddfa
+ai_shadow started=2026-12-22T07:32:46.917628594Z restarts=0 image=cc9e1c8346b5
+api started=2026-12-22T07:32:46.913272397Z restarts=0 image=cc9e1c8346b5
+db started=2026-12-22T07:31:34.636848822Z restarts=0 image=f9a7b9ebf6f5
+loader started=2026-12-22T07:31:40.395880889Z restarts=0 image=cc9e1c8346b5
+ops started=2026-12-22T07:32:46.91598889Z restarts=0 image=00e7c04b92ef
+rainfeed started=2026-12-22T07:31:03.662040742Z restarts=0 image=cc9e1c8346b5
+simulator started=2026-12-22T07:32:46.918701748Z restarts=0 image=cc9e1c8346b5
+web started=2026-12-22T07:32:53.101556606Z restarts=0 image=8c426289d9fc
+worker started=2026-12-22T07:32:46.919997962Z restarts=0 image=cc9e1c8346b5

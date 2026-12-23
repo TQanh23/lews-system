@@ -1,0 +1,104 @@
+{
+ "gate": "G4",
+ "status": "FAIL",
+ "at": "2026-12-22T07:38:34+00:00",
+ "code": {
+  "lews_app_sha": "7c57e01",
+  "same_tree_as_main": "2301b7a",
+  "web_image": "8c426289d9fc"
+ },
+ "uptime_h": {
+  "simulator": 0.078,
+  "worker": 0.078,
+  "api": 0.078,
+  "web": 0.076,
+  "db": 0.098
+ },
+ "reason": "/ban-do has no 'mô hình thời tiết' while mode = mixed",
+ "vitest_src": "125 passed (labels.test.ts: 0 forbidden words in src/)",
+ "mode": "mixed",
+ "routes": {
+  "/tong-quan": {
+   "forbidden": [],
+   "banner_ok": true,
+   "live_label": true,
+   "weather_model": true
+  },
+  "/theo-doi-nut": {
+   "forbidden": [],
+   "banner_ok": true,
+   "live_label": true,
+   "weather_model": true
+  },
+  "/ban-do": {
+   "forbidden": [],
+   "banner_ok": true,
+   "live_label": true,
+   "weather_model": false
+  },
+  "/thong-bao": {
+   "forbidden": [],
+   "banner_ok": true,
+   "live_label": true,
+   "weather_model": true
+  },
+  "/gioi-thieu": {
+   "forbidden": [],
+   "banner_ok": true,
+   "live_label": true,
+   "weather_model": true
+  }
+ },
+ "routes_pass": false,
+ "served_file_hits": {
+  "/": [],
+  "/assets/index-C2GnEBwH.js": [
+   {
+    "word": "r7",
+    "context": "})}return e}function n7(e,t,n){return(t=r7(t))in e?Object.defineProperty(e,t,{valu"
+   },
+   {
+    "word": "r7",
+    "context": "able:!0,writable:!0}):e[t]=n,e}function r7(e){var t=i7(e,`string`);return typeof t"
+   },
+   {
+    "word": "r7",
+    "context": "artRatio<=P7&&e.endRatio>=1-P7}function R7(e,t){return Math.abs(e.startRatio-t.sta"
+   },
+   {
+    "word": "r7",
+    "context": ".payload,r=n.dimension,i=z7(n.viewport);R7(e[r],i)||(e[r]=i)},setZoom(e,t){var n=z"
+   },
+   {
+    "word": "r7",
+    "context": "var n=z7(t.payload.x),r=z7(t.payload.y);R7(e.x,n)||(e.x=n),R7(e.y,r)||(e.y=r)},res"
+   },
+   {
+    "word": "r7",
+    "context": "x),r=z7(t.payload.y);R7(e.x,n)||(e.x=n),R7(e.y,r)||(e.y=r)},resetZoom(e){R7(e.x,M7"
+   },
+   {
+    "word": "r7",
+    "context": "e.x=n),R7(e.y,r)||(e.y=r)},resetZoom(e){R7(e.x,M7)||(e.x=M7),R7(e.y,M7)||(e.y=M7)}"
+   },
+   {
+    "word": "r7",
+    "context": "y=r)},resetZoom(e){R7(e.x,M7)||(e.x=M7),R7(e.y,M7)||(e.y=M7)}}}),qG=KG.actions;qG."
+   },
+   {
+    "word": "r7",
+    "context": "e.value_60[n]:null,rain:e.rain_10min[n],r72:e.rain_72h[n],tilt:e.value_tilt[n]}));"
+   },
+   {
+    "word": "r7",
+    "context": "asharray:`4 4`}),(0,G.jsx)(gU,{dataKey:`r72`,name:`Mưa 72 h`,stroke:`#053061`,dot:"
+   }
+  ],
+  "/assets/index-BnFBO-JZ.css": [
+   {
+    "word": "r7",
+    "context": "D3ykPtL5tHno4n0d/h3+xfuWHGLX81cn7r0iTNzjr7LrlxCqPtkbTQEHeqOrTy4Yyt3VCi/IOB0v7rVC7q"
+   }
+  ]
+ }
+}

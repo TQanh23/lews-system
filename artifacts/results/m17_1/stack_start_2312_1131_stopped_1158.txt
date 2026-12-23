@@ -1,0 +1,11 @@
+lews-app 2747d72cdc4d4b1d0b2f69e34c2ccddbdc21754e dirty=0
+ai started=2026-12-23T04:29:56.877831366Z restarts=0 image=e56549fbddfa
+ai_shadow started=2026-12-23T04:31:15.052221381Z restarts=0 image=cc9e1c8346b5
+api started=2026-12-23T04:31:15.0458982Z restarts=0 image=cc9e1c8346b5
+db started=2026-12-23T04:29:56.89182503Z restarts=0 image=f9a7b9ebf6f5
+loader started=2026-12-23T04:30:02.87130933Z restarts=0 image=cc9e1c8346b5
+ops started=2026-12-23T04:31:15.049268842Z restarts=0 image=00e7c04b92ef
+rainfeed started=2026-12-23T04:29:56.623504921Z restarts=0 image=cc9e1c8346b5
+simulator started=2026-12-23T04:31:15.04332982Z restarts=0 image=cc9e1c8346b5
+web started=2026-12-23T04:31:21.150427037Z restarts=0 image=5a133fc8796f
+worker started=2026-12-23T04:31:15.044445563Z restarts=0 image=cc9e1c8346b5
