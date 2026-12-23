@@ -1,0 +1,439 @@
+{
+ "gate": "G1b on a test database",
+ "lews_app_sha": "2747d72cdc4d4b1d0b2f69e34c2ccddbdc21754e",
+ "dry": false,
+ "status": "PASS",
+ "at": "2026-12-22T07:54:03+00:00",
+ "containers": {
+  "test_db_sha256": "f51e220964627731144aa266896eb235b126a97cb43dc2d15f917f01b2689840"
+ },
+ "database_unchanged_during_reading": true,
+ "n_compared": 34,
+ "n_diff": 0,
+ "n_table_rows_compared": {
+  "Tổng quan: bảng nút": 4,
+  "Tổng quan: Thông báo gần nhất": 5,
+  "Theo dõi nút YB_NOW_I6: Thông báo của nút": 0,
+  "Theo dõi nút YB_REPLAY_I6: Thông báo của nút": 0,
+  "Theo dõi nút SIM13C_9956: Thông báo của nút": 17,
+  "Theo dõi nút SIM13C_9970: Thông báo của nút": 64,
+  "Thông báo (đoạn lịch sử tắt): bảng sự kiện": 98,
+  "Thông báo (đoạn lịch sử bật): bảng sự kiện": 112
+ },
+ "n_historical_messages": 14,
+ "historical_checkbox": "TESTED",
+ "n_extra_diff": 1,
+ "rows": [
+  {
+   "page": "Tổng quan",
+   "field": "Nút có dữ liệu",
+   "source": "plan",
+   "equal": true,
+   "ops": "2 / 4",
+   "web": "2 / 4"
+  },
+  {
+   "page": "Tổng quan",
+   "field": "Mức cao nhất",
+   "source": "plan",
+   "equal": true,
+   "ops": "22/12/2026 14:30 | WATCH | Cảnh giác | YB_REPLAY_I6",
+   "web": "22/12/2026 14:30 | WATCH | Cảnh giác | YB_REPLAY_I6"
+  },
+  {
+   "page": "Tổng quan",
+   "field": "Mất tín hiệu ≥ 1 h",
+   "source": "plan",
+   "equal": true,
+   "ops": "0",
+   "web": "0"
+  },
+  {
+   "page": "Tổng quan",
+   "field": "bảng nút",
+   "source": "plan",
+   "equal": true,
+   "n_ops": 4,
+   "n_web": 4
+  },
+  {
+   "page": "Tổng quan",
+   "field": "Thông báo gần nhất",
+   "source": "extra",
+   "equal": false,
+   "n_ops": 5,
+   "n_web": 5,
+   "first_diffs": [
+    {
+     "row": 1,
+     "ops": {
+      "mới": "",
+      "thời điểm dữ liệu (giờ VN)": "13/08/2017 10:50",
+      "nút": "SIM13C_9970",
+      "mức": "WARNING",
+      "trạng thái": "trong cooldown, không gửi",
+      "kênh": ""
+     },
+     "web": {
+      "mới": "",
+      "thời điểm dữ liệu (giờ VN)": "13/08/2017 10:50",
+      "nút": "SIM13C_9970",
+      "mức": "WARNING",
+      "trạng thái": "trong cooldown, không gửi",
+      "kênh": "–"
+     }
+    },
+    {
+     "row": 2,
+     "ops": {
+      "mới": "",
+      "thời điểm dữ liệu (giờ VN)": "13/08/2017 09:20",
+      "nút": "SIM13C_9970",
+      "mức": "WARNING",
+      "trạng thái": "trong cooldown, không gửi",
+      "kênh": ""
+     },
+     "web": {
+      "mới": "",
+      "thời điểm dữ liệu (giờ VN)": "13/08/2017 09:20",
+      "nút": "SIM13C_9970",
+      "mức": "WARNING",
+      "trạng thái": "trong cooldown, không gửi",
+      "kênh": "–"
+     }
+    },
+    {
+     "row": 3,
+     "ops": {
+      "mới": "",
+      "thời điểm dữ liệu (giờ VN)": "13/08/2017 08:20",
+      "nút": "SIM13C_9970",
+      "mức": "WARNING",
+      "trạng thái": "trong cooldown, không gửi",
+      "kênh": ""
+     },
+     "web": {
+      "mới": "",
+      "thời điểm dữ liệu (giờ VN)": "13/08/2017 08:20",
+      "nút": "SIM13C_9970",
+      "mức": "WARNING",
+      "trạng thái": "trong cooldown, không gửi",
+      "kênh": "–"
+     }
+    },
+    {
+     "row": 4,
+     "ops": {
+      "mới": "",
+      "thời điểm dữ liệu (giờ VN)": "13/08/2017 07:00",
+      "nút": "SIM13C_9970",
+      "mức": "WARNING",
+      "trạng thái": "trong cooldown, không gửi",
+      "kênh": ""
+     },
+     "web": {
+      "mới": "",
+      "thời điểm dữ liệu (giờ VN)": "13/08/2017 07:00",
+      "nút": "SIM13C_9970",
+      "mức": "WARNING",
+      "trạng thái": "trong cooldown, không gửi",
+      "kênh": "–"
+     }
+    }
+   ]
+  },
+  {
+   "page": "Theo dõi nút YB_NOW_I6",
+   "field": "Mô tả nút",
+   "source": "plan",
+   "equal": true,
+   "ops": "YB_NOW_I6 | High | đang nhận dữ liệu | CALIBRATED_THIRD_PARTY_M12_30",
+   "web": "YB_NOW_I6 | High | đang nhận dữ liệu | CALIBRATED_THIRD_PARTY_M12_30"
+  },
+  {
+   "page": "Theo dõi nút YB_NOW_I6",
+   "field": "Mức",
+   "source": "plan",
+   "equal": true,
+   "ops": "22/12/2026 11:50 | NODE_DEGRADED | Node suy giảm",
+   "web": "22/12/2026 11:50 | NODE_DEGRADED | Node suy giảm"
+  },
+  {
+   "page": "Theo dõi nút YB_NOW_I6",
+   "field": "Độ ẩm 60 cm",
+   "source": "plan",
+   "equal": true,
+   "ops": "37.0",
+   "web": "37.0"
+  },
+  {
+   "page": "Theo dõi nút YB_NOW_I6",
+   "field": "Luật và cảm biến",
+   "source": "plan",
+   "equal": true,
+   "ops": "tắt | tắt | không OK",
+   "web": "tắt | tắt | không OK"
+  },
+  {
+   "page": "Theo dõi nút YB_NOW_I6",
+   "field": "Mưa 72 h",
+   "source": "plan",
+   "equal": true,
+   "ops": "–",
+   "web": "–"
+  },
+  {
+   "page": "Theo dõi nút YB_NOW_I6",
+   "field": "Gói nhận / mất",
+   "source": "plan",
+   "equal": true,
+   "ops": "3806 / 544",
+   "web": "3806 / 544"
+  },
+  {
+   "page": "Theo dõi nút YB_NOW_I6",
+   "field": "Mất tín hiệu nút",
+   "source": "extra",
+   "equal": true,
+   "ops": null,
+   "web": null
+  },
+  {
+   "page": "Theo dõi nút YB_NOW_I6",
+   "field": "Thông báo của nút",
+   "source": "user",
+   "equal": true,
+   "n_ops": 0,
+   "n_web": 0
+  },
+  {
+   "page": "Theo dõi nút YB_REPLAY_I6",
+   "field": "Mô tả nút",
+   "source": "plan",
+   "equal": true,
+   "ops": "YB_REPLAY_I6 | High | đang nhận dữ liệu | CALIBRATED_THIRD_PARTY_M12_30",
+   "web": "YB_REPLAY_I6 | High | đang nhận dữ liệu | CALIBRATED_THIRD_PARTY_M12_30"
+  },
+  {
+   "page": "Theo dõi nút YB_REPLAY_I6",
+   "field": "Mức",
+   "source": "plan",
+   "equal": true,
+   "ops": "22/12/2026 14:30 | WATCH | Cảnh giác",
+   "web": "22/12/2026 14:30 | WATCH | Cảnh giác"
+  },
+  {
+   "page": "Theo dõi nút YB_REPLAY_I6",
+   "field": "Độ ẩm 60 cm",
+   "source": "plan",
+   "equal": true,
+   "ops": "31.0",
+   "web": "31.0"
+  },
+  {
+   "page": "Theo dõi nút YB_REPLAY_I6",
+   "field": "Luật và cảm biến",
+   "source": "plan",
+   "equal": true,
+   "ops": "tắt | tắt | OK",
+   "web": "tắt | tắt | OK"
+  },
+  {
+   "page": "Theo dõi nút YB_REPLAY_I6",
+   "field": "Mưa 72 h",
+   "source": "plan",
+   "equal": true,
+   "ops": "16",
+   "web": "16"
+  },
+  {
+   "page": "Theo dõi nút YB_REPLAY_I6",
+   "field": "Gói nhận / mất",
+   "source": "plan",
+   "equal": true,
+   "ops": "3822 / 544",
+   "web": "3822 / 544"
+  },
+  {
+   "page": "Theo dõi nút YB_REPLAY_I6",
+   "field": "Mất tín hiệu nút",
+   "source": "extra",
+   "equal": true,
+   "ops": null,
+   "web": null
+  },
+  {
+   "page": "Theo dõi nút YB_REPLAY_I6",
+   "field": "Thông báo của nút",
+   "source": "user",
+   "equal": true,
+   "n_ops": 0,
+   "n_web": 0
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9956",
+   "field": "Mô tả nút",
+   "source": "plan",
+   "equal": true,
+   "ops": "SIM13C_9956 | High | ngừng nhận dữ liệu | CALIBRATED_THIRD_PARTY_M12_30",
+   "web": "SIM13C_9956 | High | ngừng nhận dữ liệu | CALIBRATED_THIRD_PARTY_M12_30"
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9956",
+   "field": "Mức",
+   "source": "plan",
+   "equal": true,
+   "ops": "14/08/2017 06:50 | NODE_DEGRADED | Node suy giảm",
+   "web": "14/08/2017 06:50 | NODE_DEGRADED | Node suy giảm"
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9956",
+   "field": "Độ ẩm 60 cm",
+   "source": "plan",
+   "equal": true,
+   "ops": "–",
+   "web": "–"
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9956",
+   "field": "Luật và cảm biến",
+   "source": "plan",
+   "equal": true,
+   "ops": "tắt | bật | không OK",
+   "web": "tắt | bật | không OK"
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9956",
+   "field": "Mưa 72 h",
+   "source": "plan",
+   "equal": true,
+   "ops": "37",
+   "web": "37"
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9956",
+   "field": "Gói nhận / mất",
+   "source": "plan",
+   "equal": true,
+   "ops": "6532 / 2108",
+   "web": "6532 / 2108"
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9956",
+   "field": "Mất tín hiệu nút",
+   "source": "extra",
+   "equal": true,
+   "ops": null,
+   "web": null
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9956",
+   "field": "Thông báo của nút",
+   "source": "user",
+   "equal": true,
+   "n_ops": 17,
+   "n_web": 17
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9970",
+   "field": "Mô tả nút",
+   "source": "plan",
+   "equal": true,
+   "ops": "SIM13C_9970 | Medium | ngừng nhận dữ liệu | CALIBRATED_THIRD_PARTY_M12_30",
+   "web": "SIM13C_9970 | Medium | ngừng nhận dữ liệu | CALIBRATED_THIRD_PARTY_M12_30"
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9970",
+   "field": "Mức",
+   "source": "plan",
+   "equal": true,
+   "ops": "14/08/2017 06:50 | NODE_DEGRADED | Node suy giảm",
+   "web": "14/08/2017 06:50 | NODE_DEGRADED | Node suy giảm"
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9970",
+   "field": "Độ ẩm 60 cm",
+   "source": "plan",
+   "equal": true,
+   "ops": "–",
+   "web": "–"
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9970",
+   "field": "Luật và cảm biến",
+   "source": "plan",
+   "equal": true,
+   "ops": "tắt | bật | không OK",
+   "web": "tắt | bật | không OK"
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9970",
+   "field": "Mưa 72 h",
+   "source": "plan",
+   "equal": true,
+   "ops": "37",
+   "web": "37"
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9970",
+   "field": "Gói nhận / mất",
+   "source": "plan",
+   "equal": true,
+   "ops": "7344 / 1296",
+   "web": "7344 / 1296"
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9970",
+   "field": "Mất tín hiệu nút",
+   "source": "extra",
+   "equal": true,
+   "ops": null,
+   "web": null
+  },
+  {
+   "page": "Theo dõi nút SIM13C_9970",
+   "field": "Thông báo của nút",
+   "source": "user",
+   "equal": true,
+   "n_ops": 64,
+   "n_web": 64
+  },
+  {
+   "page": "Thông báo (đoạn lịch sử tắt)",
+   "field": "số sự kiện",
+   "source": "plan",
+   "equal": true,
+   "ops": "98",
+   "web": "98"
+  },
+  {
+   "page": "Thông báo (đoạn lịch sử tắt)",
+   "field": "bảng sự kiện",
+   "source": "extra",
+   "equal": true,
+   "n_ops": 98,
+   "n_web": 98
+  },
+  {
+   "page": "Thông báo (đoạn lịch sử bật)",
+   "field": "số sự kiện",
+   "source": "plan",
+   "equal": true,
+   "ops": "112",
+   "web": "112"
+  },
+  {
+   "page": "Thông báo (đoạn lịch sử bật)",
+   "field": "bảng sự kiện",
+   "source": "extra",
+   "equal": true,
+   "n_ops": 112,
+   "n_web": 112
+  }
+ ],
+ "how": {
+  "database": "SQLite made by lews.live.check.drive (DEMO_I6 twice, FAULTS_I20) and now_check.start_running (NOW_OPENMETEO, NOW_REPLAY2017): simulator + worker code, no row inserted by hand",
+  "web": "npm run build of the same commit, served by vite preview (not nginx)",
+  "api": "lews.api with the SQLAlchemy pool of the SQLite engine replaced by NullPool: the unchanged API crashed (0xC0000005) under parallel requests, see m17_1_deviations.md"
+ }
+}

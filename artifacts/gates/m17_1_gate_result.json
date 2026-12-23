@@ -1,0 +1,69 @@
+{
+ "task": "m17_1",
+ "overall_status": "PASS",
+ "lews_app_sha": "2747d72cdc4d4b1d0b2f69e34c2ccddbdc21754e",
+ "measured_at": "2026-12-23T08:56:06+00:00",
+ "plan": "artifacts/decisions/m17_1_fe_be_plan.md",
+ "deviations": "artifacts/decisions/m17_1_deviations.md",
+ "gates": {
+  "G1a": {
+   "status": "PASS",
+   "evidence": "pytest trong G2 (frontend/tests, Windows và Linux CI)"
+  },
+  "G1b": {
+   "status": "PASS",
+   "n_compared": 20,
+   "n_diff": 0,
+   "stack_hours": 2.076,
+   "evidence": "g1b.json; ô 'Hiện cả đoạn lịch sử': g1b_test_db.json (D11)"
+  },
+  "G2": {
+   "status": "PASS",
+   "evidence": "g2.json (Windows, 7c57e01); CI của PR #11 trên 2747d72: lint, backend-linux, frontend, docker-build đều đạt (run 51002872456)"
+  },
+  "G3": {
+   "status": "PASS",
+   "lews_app_sha": "bbcac43",
+   "evidence": "chỉ có ghi nhận trong commit bbcac43 của lews-app (bước 8); không đo lại trên 2747d72 và không có file số đo"
+  },
+  "G4": {
+   "status": "PASS",
+   "evidence": "g4_run2.json; lặp lại sau 2 giờ trong g5.json (G4_running_stack); g4_run1.json là lần trượt (D7)"
+  },
+  "G5": {
+   "status": "PASS",
+   "stack_hours": 2.049,
+   "api_p95_ms": {
+    "/api/status": 33.3,
+    "/api/nodes": 21.6,
+    "/api/alerts?limit=50": 12.1,
+    "/api/nodes/YB_NOW_I6/states?days=14": 53.0,
+    "/api/nodes/YB_NOW_I6/states?days=60": 156.7
+   },
+   "pages_median_ms": {
+    "/tong-quan": {
+     "dcl_ms": 139,
+     "data_ms": 348
+    },
+    "/theo-doi-nut": {
+     "dcl_ms": 146,
+     "data_ms": 322
+    },
+    "/ban-do": {
+     "dcl_ms": 141,
+     "data_ms": 370
+    },
+    "/thong-bao": {
+     "dcl_ms": 140,
+     "data_ms": 313
+    },
+    "/gioi-thieu": {
+     "dcl_ms": 141,
+     "data_ms": 294
+    }
+   },
+   "js_gzip_kb": 312.0,
+   "evidence": "g5.json"
+  }
+ }
+}
