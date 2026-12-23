@@ -133,6 +133,116 @@
    "worktree_clean": true,
    "run_utc": "2026-12-22T10:40:27+00:00"
   },
+  "L4": {
+   "pass": true,
+   "stack": {
+    "services": {
+     "ai": {
+      "state": "running",
+      "health": "healthy",
+      "exit": 0,
+      "ok": true
+     },
+     "ai_shadow": {
+      "state": "running",
+      "health": "",
+      "exit": 0,
+      "ok": true
+     },
+     "api": {
+      "state": "running",
+      "health": "healthy",
+      "exit": 0,
+      "ok": true
+     },
+     "db": {
+      "state": "running",
+      "health": "healthy",
+      "exit": 0,
+      "ok": true
+     },
+     "loader": {
+      "state": "exited",
+      "health": "",
+      "exit": 0,
+      "ok": true
+     },
+     "ops": {
+      "state": "running",
+      "health": "",
+      "exit": 0,
+      "ok": true
+     },
+     "rainfeed": {
+      "state": "running",
+      "health": "",
+      "exit": 0,
+      "ok": true
+     },
+     "simulator": {
+      "state": "running",
+      "health": "",
+      "exit": 0,
+      "ok": true
+     },
+     "web": {
+      "state": "running",
+      "health": "healthy",
+      "exit": 0,
+      "ok": true
+     },
+     "worker": {
+      "state": "running",
+      "health": "",
+      "exit": 0,
+      "ok": true
+     }
+    },
+    "pass": true
+   },
+   "api": {
+    "/api/health": 200,
+    "/api/status": 200,
+    "/api/nodes": 200,
+    "/api/alerts?limit=50": 200
+   },
+   "old_pages": {
+    "/tong-quan": {
+     "pass": true,
+     "page_errors": [],
+     "lab_calls": []
+    },
+    "/theo-doi-nut": {
+     "pass": true,
+     "page_errors": [],
+     "lab_calls": []
+    },
+    "/ban-do": {
+     "pass": true,
+     "page_errors": [],
+     "lab_calls": []
+    },
+    "/thong-bao": {
+     "pass": true,
+     "page_errors": [],
+     "lab_calls": []
+    },
+    "/gioi-thieu": {
+     "pass": true,
+     "page_errors": [],
+     "lab_calls": []
+    }
+   },
+   "new_page": {
+    "pass": true,
+    "page_errors": [],
+    "levels": []
+   },
+   "lab_api_get": 502,
+   "lews_app": "720694d3346fde4cc38df9442589eb844c572970",
+   "worktree_clean": true,
+   "run_utc": "2026-12-23T09:28:26+00:00"
+  },
   "L5": {
    "pass": true,
    "vitest": [
@@ -144,5 +254,5 @@
    "run_utc": "2026-12-23T06:57:12+00:00"
   }
  },
- "label": "INCOMPLETE"
+ "label": "M17_2_REPLAY_ONLY"
 }

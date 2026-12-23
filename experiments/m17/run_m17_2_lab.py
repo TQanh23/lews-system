@@ -3,7 +3,7 @@ temporary SQLite file, fed with the three measured CSVs of Hoàng Khắc Anh Nh�
 
   python experiments/m17/run_m17_2_lab.py --app D:/lews-app-lab --live-db <a live.sqlite to copy> [--only L1 L2 L3]
 The lab tables are put into a COPY of a live database, so L3 can count the six live_* tables before and after.
-L4 (Docker) and L6 (real node) are run by hand later; their entries in the gate file are kept by a rerun of this script.
+L4 (Docker) is run_m17_2_l4.py, L6 (real node) comes later; their entries in the gate file are kept by a rerun.
 """
 import argparse
 import csv
@@ -128,6 +128,21 @@ def gate_l5(app):
     return {"pass": code == 0, "vitest": [x.strip() for x in text.splitlines() if re.match(r"\s*(Test Files|Tests)\s", x)]}
 
 
+def save(gates, app):
+    """Put these gates into the gate file, keep the others, recompute the label."""
+    _, sha = run(["git", "rev-parse", "HEAD"], app)
+    _, dirty = run(["git", "status", "--porcelain"], app)
+    stamp = {"lews_app": sha, "worktree_clean": not dirty, "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"milestone": "m17_2", "gates": {}}
+    old["gates"].update({k: {**g, **stamp} for k, g in gates.items()})
+    g = old["gates"] = dict(sorted(old["gates"].items()))
+    done = {k for k in g if g[k]["pass"]}
+    old["label"] = ("M17_2_FAIL" if len(done) < len(g) else "M17_2_PASS" if done == {f"L{i}" for i in range(1, 7)}
+                    else "M17_2_REPLAY_ONLY" if done >= {f"L{i}" for i in range(1, 6)} else "INCOMPLETE")
+    OUT.write_text(json.dumps(old, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps(old, ensure_ascii=False, indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--app", type=Path, required=True)
@@ -170,17 +185,7 @@ def main():
             gates["L3"] = gate_l3(app, before, counts(db, LIVE))
     if "L5" in a.only:
         gates["L5"] = gate_l5(app)
-    _, sha = run(["git", "rev-parse", "HEAD"], app)
-    _, dirty = run(["git", "status", "--porcelain"], app)
-    stamp = {"lews_app": sha, "worktree_clean": not dirty, "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"milestone": "m17_2", "gates": {}}
-    old["gates"].update({k: {**g, **stamp} for k, g in gates.items() if k in a.only})
-    g = old["gates"] = dict(sorted(old["gates"].items()))
-    done = {k for k in g if g[k]["pass"]}
-    old["label"] = ("M17_2_FAIL" if len(done) < len(g) else "M17_2_PASS" if done == {f"L{i}" for i in range(1, 7)}
-                    else "M17_2_REPLAY_ONLY" if done >= {f"L{i}" for i in range(1, 6)} else "INCOMPLETE")
-    OUT.write_text(json.dumps(old, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    print(json.dumps(old, ensure_ascii=False, indent=1))
+    save({k: g for k, g in gates.items() if k in a.only}, app)
 
 
 if __name__ == "__main__":
