@@ -33,6 +33,14 @@ Bảng của `lab` được tạo trong một bản sao của `live.sqlite` có 
 
 Dùng 008. Plan m17_1 cũng dành 008 cho index nếu G5 trượt. Nếu bước 10 dùng số đó thì file của `lab` đổi thành 009 trước khi merge; chưa CSDL nào của stack áp file này.
 
+## D7. Tin đã hiện sẵn khi chuyển trang (2026-12-23)
+
+D4 chỉ chặn tin mới. Tin của nút mô phỏng đã bật lên trước khi chuyển sang `/nut-that` vẫn nằm lại vài giây, nên WARNING/DANGER còn thấy trên trang nút thật (trái L5). Test L5 trước đó không bắt được lỗi này, nên kết quả L5 ngày 22/12 trên `8827cfd` được thay bằng lần đo dưới đây.
+
+Sửa ở lews-app `fd2be5a`: tắt mọi tin bật lên khi vào trang. Có thêm một test trong `LabPage.test.tsx`, đỏ khi chưa có bản sửa. L5 chạy lại trên `fd2be5a`: đạt, 122 test. Backend không đổi so với `8827cfd` nên L1, L2, L3 giữ kết quả cũ.
+
+PR #15 của lews-app đã vào `main` trước khi có bản sửa, nên bản sửa nằm ở PR #16.
+
 ## Lưu ý cho L6
 
 p95 lấy hiệu giữa giờ `server.js` nhận và giờ service lưu. Nếu hai chương trình chạy trên hai máy, lệch đồng hồ sẽ lẫn vào số đo: đồng bộ giờ trước khi đo, hoặc chạy cả hai trên một máy.
