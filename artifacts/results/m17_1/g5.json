@@ -1,0 +1,326 @@
+{
+ "dry": false,
+ "at": "2026-12-23T08:53:45+00:00",
+ "code": {
+  "lews_app_sha": "2747d72cdc4d4b1d0b2f69e34c2ccddbdc21754e",
+  "dirty": false,
+  "web_image": "sha256:5a133fc8796f9ffd7dd474be7c79e7880fe425481d7b9f76ddca2f76bbde6c47"
+ },
+ "uptime_h": {
+  "simulator": 2.049,
+  "worker": 2.049,
+  "api": 2.049,
+  "web": 2.047,
+  "db": 2.072
+ },
+ "host_before": {
+  "ram_free_mb": 4823,
+  "cpu_percent": 49.6
+ },
+ "host_after": {
+  "ram_free_mb": 4744,
+  "cpu_percent": 28.6
+ },
+ "G5": {
+  "status": "PASS",
+  "endpoints": [
+   {
+    "path": "/api/status",
+    "n": 200,
+    "p50_ms": 27.4,
+    "p95_ms": 33.3,
+    "max_ms": 47.9,
+    "limit_ms": 200,
+    "bytes": 541,
+    "pass": true
+   },
+   {
+    "path": "/api/nodes",
+    "n": 200,
+    "p50_ms": 17.0,
+    "p95_ms": 21.6,
+    "max_ms": 40.2,
+    "limit_ms": 200,
+    "bytes": 1106,
+    "pass": true
+   },
+   {
+    "path": "/api/alerts?limit=50",
+    "n": 200,
+    "p50_ms": 10.5,
+    "p95_ms": 12.1,
+    "max_ms": 13.4,
+    "limit_ms": 200,
+    "bytes": 19256,
+    "pass": true
+   },
+   {
+    "path": "/api/nodes/YB_NOW_I6/states?days=14",
+    "n": 200,
+    "p50_ms": 41.6,
+    "p95_ms": 53.0,
+    "max_ms": 109.9,
+    "limit_ms": 500,
+    "bytes": 131740,
+    "pass": true
+   },
+   {
+    "path": "/api/nodes/YB_NOW_I6/states?days=60",
+    "n": 200,
+    "p50_ms": 91.8,
+    "p95_ms": 156.7,
+    "max_ms": 174.5,
+    "limit_ms": 1000,
+    "bytes": 328688,
+    "pass": true
+   }
+  ],
+  "pages": {
+   "/tong-quan": {
+    "runs": [
+     {
+      "dcl_ms": 347,
+      "data_ms": 675
+     },
+     {
+      "dcl_ms": 139,
+      "data_ms": 348
+     },
+     {
+      "dcl_ms": 135,
+      "data_ms": 326
+     },
+     {
+      "dcl_ms": 138,
+      "data_ms": 380
+     },
+     {
+      "dcl_ms": 149,
+      "data_ms": 332
+     }
+    ],
+    "median": {
+     "dcl_ms": 139,
+     "data_ms": 348
+    },
+    "pass": true
+   },
+   "/theo-doi-nut": {
+    "runs": [
+     {
+      "dcl_ms": 146,
+      "data_ms": 322
+     },
+     {
+      "dcl_ms": 147,
+      "data_ms": 316
+     },
+     {
+      "dcl_ms": 160,
+      "data_ms": 346
+     },
+     {
+      "dcl_ms": 142,
+      "data_ms": 341
+     },
+     {
+      "dcl_ms": 143,
+      "data_ms": 322
+     }
+    ],
+    "median": {
+     "dcl_ms": 146,
+     "data_ms": 322
+    },
+    "pass": true
+   },
+   "/ban-do": {
+    "runs": [
+     {
+      "dcl_ms": 143,
+      "data_ms": 368
+     },
+     {
+      "dcl_ms": 158,
+      "data_ms": 388
+     },
+     {
+      "dcl_ms": 141,
+      "data_ms": 366
+     },
+     {
+      "dcl_ms": 140,
+      "data_ms": 370
+     },
+     {
+      "dcl_ms": 137,
+      "data_ms": 435
+     }
+    ],
+    "median": {
+     "dcl_ms": 141,
+     "data_ms": 370
+    },
+    "pass": true
+   },
+   "/thong-bao": {
+    "runs": [
+     {
+      "dcl_ms": 154,
+      "data_ms": 345
+     },
+     {
+      "dcl_ms": 143,
+      "data_ms": 313
+     },
+     {
+      "dcl_ms": 140,
+      "data_ms": 303
+     },
+     {
+      "dcl_ms": 138,
+      "data_ms": 313
+     },
+     {
+      "dcl_ms": 138,
+      "data_ms": 308
+     }
+    ],
+    "median": {
+     "dcl_ms": 140,
+     "data_ms": 313
+    },
+    "pass": true
+   },
+   "/gioi-thieu": {
+    "runs": [
+     {
+      "dcl_ms": 141,
+      "data_ms": 363
+     },
+     {
+      "dcl_ms": 141,
+      "data_ms": 292
+     },
+     {
+      "dcl_ms": 140,
+      "data_ms": 290
+     },
+     {
+      "dcl_ms": 147,
+      "data_ms": 294
+     },
+     {
+      "dcl_ms": 140,
+      "data_ms": 302
+     }
+    ],
+    "median": {
+     "dcl_ms": 141,
+     "data_ms": 294
+    },
+    "pass": true
+   }
+  },
+  "js": {
+   "files": [
+    "/assets/index-CnMBqL2i.js"
+   ],
+   "sent_by_nginx_kb": 372.1,
+   "gzip9_kb": 312.0,
+   "limit_kb": 450,
+   "pass": true
+  },
+  "page_limits_ms": {
+   "dcl": 1500,
+   "data": 3000
+  }
+ },
+ "G4_running_stack": {
+  "mode": "mixed",
+  "routes": {
+   "/tong-quan": {
+    "forbidden": [],
+    "banner_ok": true,
+    "live_label": true,
+    "weather_model": true
+   },
+   "/theo-doi-nut": {
+    "forbidden": [],
+    "banner_ok": true,
+    "live_label": true,
+    "weather_model": true
+   },
+   "/ban-do": {
+    "forbidden": [],
+    "banner_ok": true,
+    "live_label": true,
+    "weather_model": true
+   },
+   "/thong-bao": {
+    "forbidden": [],
+    "banner_ok": true,
+    "live_label": true,
+    "weather_model": true
+   },
+   "/gioi-thieu": {
+    "forbidden": [],
+    "banner_ok": true,
+    "live_label": true,
+    "weather_model": true
+   }
+  },
+  "routes_pass": true,
+  "served_file_hits": {
+   "/": [],
+   "/assets/index-CnMBqL2i.js": [
+    {
+     "word": "r7",
+     "context": "})}return e}function n7(e,t,n){return(t=r7(t))in e?Object.defineProperty(e,t,{valu"
+    },
+    {
+     "word": "r7",
+     "context": "able:!0,writable:!0}):e[t]=n,e}function r7(e){var t=i7(e,`string`);return typeof t"
+    },
+    {
+     "word": "r7",
+     "context": "artRatio<=P7&&e.endRatio>=1-P7}function R7(e,t){return Math.abs(e.startRatio-t.sta"
+    },
+    {
+     "word": "r7",
+     "context": ".payload,r=n.dimension,i=z7(n.viewport);R7(e[r],i)||(e[r]=i)},setZoom(e,t){var n=z"
+    },
+    {
+     "word": "r7",
+     "context": "var n=z7(t.payload.x),r=z7(t.payload.y);R7(e.x,n)||(e.x=n),R7(e.y,r)||(e.y=r)},res"
+    },
+    {
+     "word": "r7",
+     "context": "x),r=z7(t.payload.y);R7(e.x,n)||(e.x=n),R7(e.y,r)||(e.y=r)},resetZoom(e){R7(e.x,M7"
+    },
+    {
+     "word": "r7",
+     "context": "e.x=n),R7(e.y,r)||(e.y=r)},resetZoom(e){R7(e.x,M7)||(e.x=M7),R7(e.y,M7)||(e.y=M7)}"
+    },
+    {
+     "word": "r7",
+     "context": "y=r)},resetZoom(e){R7(e.x,M7)||(e.x=M7),R7(e.y,M7)||(e.y=M7)}}}),qG=KG.actions;qG."
+    },
+    {
+     "word": "r7",
+     "context": "e.value_60[n]:null,rain:e.rain_10min[n],r72:e.rain_72h[n],tilt:e.value_tilt[n]}));"
+    },
+    {
+     "word": "r7",
+     "context": "asharray:`4 4`}),(0,G.jsx)(gU,{dataKey:`r72`,name:`Mưa 72 h`,stroke:`#053061`,dot:"
+    }
+   ],
+   "/assets/index-BnFBO-JZ.css": [
+    {
+     "word": "r7",
+     "context": "D3ykPtL5tHno4n0d/h3+xfuWHGLX81cn7r0iTNzjr7LrlxCqPtkbTQEHeqOrTy4Yyt3VCi/IOB0v7rVC7q"
+    }
+   ]
+  }
+ }
+}

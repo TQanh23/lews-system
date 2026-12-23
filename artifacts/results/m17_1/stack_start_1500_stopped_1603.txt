@@ -1,0 +1,11 @@
+# stack start used for G4 run 2, G5, G1b: lews-app 2747d72cdc4d4b1d0b2f69e34c2ccddbdc21754e
+ai started=2026-12-22T07:58:58.105652897Z restarts=0 image=e56549fbddfa
+ai_shadow started=2026-12-22T08:00:10.419483957Z restarts=0 image=cc9e1c8346b5
+api started=2026-12-22T08:00:10.417501531Z restarts=0 image=cc9e1c8346b5
+db started=2026-12-22T07:58:58.110394385Z restarts=0 image=f9a7b9ebf6f5
+loader started=2026-12-22T07:59:04.071805256Z restarts=0 image=cc9e1c8346b5
+ops started=2026-12-22T08:00:10.416250937Z restarts=0 image=00e7c04b92ef
+rainfeed started=2026-12-22T07:58:57.837881325Z restarts=0 image=cc9e1c8346b5
+simulator started=2026-12-22T08:00:10.414644865Z restarts=0 image=cc9e1c8346b5
+web started=2026-12-22T08:00:16.413804104Z restarts=0 image=5a133fc8796f
+worker started=2026-12-22T08:00:10.415528981Z restarts=0 image=cc9e1c8346b5

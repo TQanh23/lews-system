@@ -1,0 +1,35 @@
+{
+ "gate": "G2",
+ "status": "PASS",
+ "windows": {
+  "lews_app_sha": "7c57e01",
+  "at": "2026-12-22",
+  "passed": 376,
+  "failed": 0,
+  "skipped": 67,
+  "skip_reasons": {
+   "LEWS_DB_URL is not set": 57,
+   "m16_5 pack not mirrored yet": 10
+  },
+  "by_folder": {
+   "ai": 14,
+   "api": 29,
+   "architecture": 14,
+   "db": 2,
+   "fusion": 83,
+   "iot": 118,
+   "live": 17,
+   "notify": 32,
+   "packs": 12,
+   "temporal": 9,
+   "frontend/tests": 46
+  }
+ },
+ "linux_ci": {
+  "lews_app_sha": "2301b7a (same tree)",
+  "run": 50972671916,
+  "backend-linux": "success",
+  "postgres": true
+ },
+ "note": "after the G4 fix (2747d72, frontend only) vitest: 128 passed; CI of PR #11 decides the Linux side"
+}
