@@ -50,4 +50,42 @@ Volume mới nên phần này chạy với dữ liệu mô phỏng vừa nạp, 
 - **Tab bị ẩn:** Chrome có thể giảm nhịp của tab ẩn quá 5 phút xuống mỗi phút một lần hỏi, nên âm báo có thể trễ. Khi đo A6, giữ tab hiện trên màn hình.
 - **Không có đăng nhập:** ai mở được trang đều xác nhận được. Cổng vẫn chỉ mở ở 127.0.0.1.
 - **Danh sách 50 cảnh báo:** một cảnh báo chưa xác nhận sẽ rơi khỏi dải đỏ nếu có hơn 50 cảnh báo mới hơn nó.
-- **Khoảng cách từ lúc tưới tới lúc báo:** giờ mở nước không được ghi trong lần đo nào. Suy từ độ rung (gói đầu tiên có `dynamic_rms_g` ≥ 0,01), cảnh báo ở run3–run7 đến sau khoảng 10–50 s. Con số "20–44 s" trong đề bài nằm trong khoảng này nhưng chưa kiểm được chính xác; bước 5 của A6 sẽ ghi giờ mở nước.
+- **Khoảng cách từ lúc tưới tới lúc báo:** xem D6.
+
+## D6. Bổ sung ngày 2026-12-24, sau khi ba PR đã merge
+
+Không số đo gate hay ngưỡng nào đổi.
+
+**Giờ mở nước.** Bản trước của file này ghi rằng không lần đo nào có giờ mở nước. Quynh, người chạy thí nghiệm, sau đó xác nhận ở cả 5 lần đo đáy 40° nước bật đúng lúc bắt đầu quay video. Lấy giờ bắt đầu video làm giờ mở nước:
+
+| Lần đo | Mở nước | Cảnh báo đầu tiên | Cách nhau |
+|---|---|---|---|
+| run3 | 16:28:29 | 16:28:56 | 27 s |
+| run4 | 17:01:23 | 17:01:43 | 20 s |
+| run5 | 17:25:46 | 17:26:30 | 44 s |
+| run6 | 14:44:24 | 14:44:58 | 34 s |
+| run7 | 15:19:56 | 15:20:16 | 20 s |
+
+- Khoảng cách là 20–44 s, sai số vài giây vì giờ mở nước lấy theo điện thoại, giờ báo lấy theo log.
+- run4 kém chắc hơn: độ rung vượt 0,01 g từ 17:01:03, tức 20 s trước giờ mở nước đã xác nhận. Chưa rõ vì sao.
+- Độ rung (`dynamic_rms_g` ≥ 0,01) vì vậy không dùng để suy giờ mở nước.
+- Cảnh báo bật ngay sau khi tưới ở cả 5 lần, nên càng cần lần đối chứng tưới mà không trượt (mục 5, bước 6 của plan).
+
+**Câu dùng trong ĐATN.** Plan không chép phần này của đề bài:
+
+- Được, khi A6 đạt: "Nút cảm biến thật trong máng gửi số đo về server; hệ thống bật cảnh báo thử nghiệm khi góc nghiêng đổi ít nhất 0,3° trong 20 s và giữ tới khi người trực xác nhận."
+- Phải viết kèm: "Ở cả 5 lần đo với đáy 40°, cảnh báo đầu tiên bật 20–44 s sau khi bắt đầu tưới. Chưa có đối chứng tưới mà không trượt, nên chưa kết luận được cảnh báo do đất trượt hay do nước tưới." Có kết quả đối chứng thì sửa theo kết quả đó.
+- Không được: "dự báo sạt lở", "cảnh báo sớm N phút", "đã kiểm chứng thực địa".
+
+**Kiểm thêm với `server.js` thật, ngoài gate.** A3 dùng server thay thế. Khi review, cùng tình huống được chạy trên Linux với `server.js` `891528c`, MongoDB 9.0.9, và mã `lews.lab` của `89ff9f5` trên SQLite. Gói do chương trình gửi thay nút, cách nhau 10 s như thật:
+
+| Tình huống | `server.js` nguyên bản | Đã sửa theo mục 5 của plan |
+|---|---|---|
+| MongoDB đang có 35 gói run7 cũ, rồi bật bridge | 35 gói, 0 cảnh báo | 35 gói, 0 cảnh báo |
+| Nút bật lại, gửi 13 gói đầu của run6 | bỏ cả 13 gói, **0 cảnh báo** | nhận 13 gói, 1 cảnh báo ở gói 7, 1 tin thử |
+| Gửi lại gói 7 | báo trùng | báo trùng |
+| Bridge dừng 30 s giữa lúc trượt | không áp dụng | không mất gói, không báo lặp |
+
+Vì vậy phải sửa `server.js` (hoặc dùng CSDL mới cho mỗi lần bật nút) trước A6.
+
+**SMS khi không dùng Docker.** `lews.lab` đọc `LEWS_LAB_CHANNEL`, `LEWS_NOTIFY_SEND` và khóa của cổng tin từ biến môi trường, không tự đọc `.env`. Docker nạp `.env` nên chạy đúng như README. Chạy `python -m lews.lab serve` trực tiếp thì phải tự đặt các biến đó.
