@@ -1,0 +1,535 @@
+{
+ "milestone": "m17_3",
+ "gates": {
+  "A1": {
+   "pass": true,
+   "files": [
+    {
+     "file": "run1_2112.csv",
+     "pass": true,
+     "expected": null,
+     "answers": {
+      "ok": 62
+     },
+     "sessions": 2,
+     "max_alerts_per_session": 0,
+     "alerts": []
+    },
+    {
+     "file": "run2_2212.csv",
+     "pass": true,
+     "expected": [
+      52,
+      "15:51:52"
+     ],
+     "answers": {
+      "ok": 89
+     },
+     "sessions": 1,
+     "max_alerts_per_session": 1,
+     "alerts": [
+      {
+       "alert_id": 1,
+       "session_id": 3,
+       "mode": "REPLAY",
+       "packet": 52,
+       "time_vn": "15:51:52.214",
+       "change_deg": 0.322,
+       "message": "OFF",
+       "acked": false
+      }
+     ]
+    },
+    {
+     "file": "run3_2212.csv",
+     "pass": true,
+     "expected": [
+      13,
+      "16:28:56"
+     ],
+     "answers": {
+      "ok": 31
+     },
+     "sessions": 1,
+     "max_alerts_per_session": 1,
+     "alerts": [
+      {
+       "alert_id": 2,
+       "session_id": 4,
+       "mode": "REPLAY",
+       "packet": 13,
+       "time_vn": "16:28:56.572",
+       "change_deg": 0.584,
+       "message": "OFF",
+       "acked": false
+      }
+     ]
+    },
+    {
+     "file": "run4_2312.csv",
+     "pass": true,
+     "expected": [
+      10,
+      "17:01:43"
+     ],
+     "answers": {
+      "ok": 46
+     },
+     "sessions": 1,
+     "max_alerts_per_session": 1,
+     "alerts": [
+      {
+       "alert_id": 3,
+       "session_id": 5,
+       "mode": "REPLAY",
+       "packet": 10,
+       "time_vn": "17:01:43.567",
+       "change_deg": 0.363,
+       "message": "OFF",
+       "acked": false
+      }
+     ]
+    },
+    {
+     "file": "run5_2312.csv",
+     "pass": true,
+     "expected": [
+      17,
+      "17:26:30"
+     ],
+     "answers": {
+      "ok": 43
+     },
+     "sessions": 1,
+     "max_alerts_per_session": 1,
+     "alerts": [
+      {
+       "alert_id": 4,
+       "session_id": 6,
+       "mode": "REPLAY",
+       "packet": 17,
+       "time_vn": "17:26:30.869",
+       "change_deg": 0.308,
+       "message": "OFF",
+       "acked": false
+      }
+     ]
+    },
+    {
+     "file": "run6_2412.csv",
+     "pass": true,
+     "expected": [
+      7,
+      "14:44:58"
+     ],
+     "answers": {
+      "ok": 41
+     },
+     "sessions": 1,
+     "max_alerts_per_session": 1,
+     "alerts": [
+      {
+       "alert_id": 5,
+       "session_id": 7,
+       "mode": "REPLAY",
+       "packet": 7,
+       "time_vn": "14:44:58.957",
+       "change_deg": 0.522,
+       "message": "OFF",
+       "acked": false
+      }
+     ]
+    },
+    {
+     "file": "run7_2412.csv",
+     "pass": true,
+     "expected": [
+      7,
+      "15:20:16"
+     ],
+     "answers": {
+      "ok": 35
+     },
+     "sessions": 1,
+     "max_alerts_per_session": 1,
+     "alerts": [
+      {
+       "alert_id": 6,
+       "session_id": 8,
+       "mode": "REPLAY",
+       "packet": 7,
+       "time_vn": "15:20:16.821",
+       "change_deg": 0.436,
+       "message": "OFF",
+       "acked": false
+      }
+     ]
+    }
+   ],
+   "lews_app": "89ff9f5a79527fee7b358e97aa5c68db9e995ac1",
+   "worktree_clean": true,
+   "run_utc": "2026-12-24T10:53:11+00:00"
+  },
+  "A2": {
+   "pass": true,
+   "message_channel": "None",
+   "rounds": [
+    {
+     "answers": {
+      "ok": 41
+     },
+     "new_alerts": [
+      {
+       "alert_id": 1,
+       "session_id": 1,
+       "mode": "REPLAY",
+       "packet": 7,
+       "time_vn": "14:44:58.957",
+       "change_deg": 0.522,
+       "message": "OFF",
+       "acked": false
+      }
+     ],
+     "last_tilt_deg": 3.73,
+     "last_change_deg": 0.051,
+     "state_on_page": "Đứng yên",
+     "bar_after_the_run": "Cảnh báo thử nghiệm (phát lại dữ liệu đo): đất trong máng dịch chuyển nhanh. Góc đổi 0,52° trong 20 s, lúc 14:44:58 (gói 7).\nXác nhận",
+     "levels_on_page": [],
+     "beeps_while_open": [
+      "start"
+     ],
+     "sound_state": "running",
+     "bar_gone_after_ack_s": 0.1,
+     "acked_in_service": true,
+     "beeps_after_ack": [
+      "start",
+      "stop"
+     ],
+     "bar_stays_gone": true,
+     "pass": true
+    },
+    {
+     "answers": {
+      "ok": 41
+     },
+     "new_alerts": [
+      {
+       "alert_id": 2,
+       "session_id": 2,
+       "mode": "REPLAY",
+       "packet": 7,
+       "time_vn": "14:44:58.957",
+       "change_deg": 0.522,
+       "message": "OFF",
+       "acked": false
+      }
+     ],
+     "last_tilt_deg": 3.73,
+     "last_change_deg": 0.051,
+     "state_on_page": "Đứng yên",
+     "bar_after_the_run": "Cảnh báo thử nghiệm (phát lại dữ liệu đo): đất trong máng dịch chuyển nhanh. Góc đổi 0,52° trong 20 s, lúc 14:44:58 (gói 7).\nXác nhận",
+     "levels_on_page": [],
+     "beeps_while_open": [
+      "start",
+      "stop",
+      "start"
+     ],
+     "sound_state": "running",
+     "bar_gone_after_ack_s": 0.03,
+     "acked_in_service": true,
+     "beeps_after_ack": [
+      "start",
+      "stop",
+      "start",
+      "stop"
+     ],
+     "bar_stays_gone": true,
+     "pass": true
+    }
+   ],
+   "bar_before": 0,
+   "other_writes_through_nginx": {
+    "POST /lab-api/sessions": 403,
+    "POST /lab-api/alerts": 403,
+    "POST /lab-api/alerts/x/ack": 403,
+    "DELETE /lab-api/alerts/1/ack": 403,
+    "PUT /lab-api/alerts/1/ack": 403,
+    "GET /lab-api/alerts/1/ack": 403
+   },
+   "page_errors": [],
+   "lews_app": "89ff9f5a79527fee7b358e97aa5c68db9e995ac1",
+   "worktree_clean": true,
+   "run_utc": "2026-12-24T10:58:56+00:00"
+  },
+  "A3": {
+   "pass": true,
+   "server_js": "stand-in (plan, section 4)",
+   "age_of_newest_packet_s": 8862,
+   "old_packets": {
+    "packets_in_server_js": 35,
+    "packets_stored": 35,
+    "sessions": 1,
+    "episodes": 2,
+    "alerts": [],
+    "messages": 0
+   },
+   "control_same_packets_now": {
+    "packets_in_server_js": 13,
+    "packets_stored": 13,
+    "sessions": 1,
+    "episodes": 2,
+    "alerts": [
+     {
+      "alert_id": 1,
+      "session_id": 1,
+      "mode": "LIVE",
+      "packet": 7,
+      "time_vn": "17:51:38.523",
+      "change_deg": 0.436,
+      "message": "DRY_RUN",
+      "acked": false
+     }
+    ],
+    "messages": 1
+   },
+   "lews_app": "89ff9f5a79527fee7b358e97aa5c68db9e995ac1",
+   "worktree_clean": true,
+   "run_utc": "2026-12-24T10:53:11+00:00"
+  },
+  "A4": {
+   "pass": true,
+   "configurations": {
+    "dry_run": {
+     "live_alerts": [
+      {
+       "alert_id": 1,
+       "session_id": 1,
+       "mode": "LIVE",
+       "packet": 7,
+       "time_vn": "14:44:58.957",
+       "change_deg": 0.522,
+       "message": "DRY_RUN",
+       "acked": false
+      }
+     ],
+     "messages_after_live": 1,
+     "replay_alerts": [
+      {
+       "alert_id": 2,
+       "session_id": 2,
+       "mode": "REPLAY",
+       "packet": 7,
+       "time_vn": "14:44:58.957",
+       "change_deg": 0.522,
+       "message": "OFF",
+       "acked": false
+      }
+     ],
+     "messages_after_replay": 1
+    },
+    "sms_without_LEWS_NOTIFY_SEND": {
+     "live_alerts": [
+      {
+       "alert_id": 1,
+       "session_id": 1,
+       "mode": "LIVE",
+       "packet": 7,
+       "time_vn": "14:44:58.957",
+       "change_deg": 0.522,
+       "message": "DRY_RUN",
+       "acked": false
+      }
+     ],
+     "messages_after_live": 1,
+     "replay_alerts": [
+      {
+       "alert_id": 2,
+       "session_id": 2,
+       "mode": "REPLAY",
+       "packet": 7,
+       "time_vn": "14:44:58.957",
+       "change_deg": 0.522,
+       "message": "OFF",
+       "acked": false
+      }
+     ],
+     "messages_after_replay": 1
+    },
+    "LEWS_NOTIFY_SEND_without_channel": {
+     "live_alerts": [
+      {
+       "alert_id": 1,
+       "session_id": 1,
+       "mode": "LIVE",
+       "packet": 7,
+       "time_vn": "14:44:58.957",
+       "change_deg": 0.522,
+       "message": "OFF",
+       "acked": false
+      }
+     ],
+     "messages_after_live": 0,
+     "replay_alerts": [
+      {
+       "alert_id": 2,
+       "session_id": 2,
+       "mode": "REPLAY",
+       "packet": 7,
+       "time_vn": "14:44:58.957",
+       "change_deg": 0.522,
+       "message": "OFF",
+       "acked": false
+      }
+     ],
+     "messages_after_replay": 0
+    }
+   },
+   "requests_to_the_sms_gateway": 0,
+   "lews_app": "89ff9f5a79527fee7b358e97aa5c68db9e995ac1",
+   "worktree_clean": true,
+   "run_utc": "2026-12-24T10:53:11+00:00"
+  },
+  "A5": {
+   "pass": true,
+   "apart": {
+    "pass": true,
+    "architecture_tests": "19 passed in 2.34s",
+    "lab_imports_outside_lab": [
+     "backend/lews/lab/message.py: lews.notify.notifier",
+     "backend/lews/lab/store.py: lews.db.migrate"
+    ],
+    "forbidden_files_changed": [],
+    "live_rows_before": {
+     "live_run": 3,
+     "live_packet": 12750,
+     "live_rain": 15792,
+     "live_state": 15782,
+     "live_alert": 18,
+     "live_service": 2
+    },
+    "live_rows_after": {
+     "live_run": 3,
+     "live_packet": 12750,
+     "live_rain": 15792,
+     "live_state": 15782,
+     "live_alert": 18,
+     "live_service": 2
+    },
+    "lews_app": "89ff9f5a79527fee7b358e97aa5c68db9e995ac1",
+    "worktree_clean": true,
+    "run_utc": "2026-12-24T10:53:11+00:00"
+   },
+   "docker": {
+    "pass": true,
+    "stack": {
+     "services": {
+      "ai": {
+       "state": "running",
+       "health": "healthy",
+       "exit": 0,
+       "ok": true
+      },
+      "ai_shadow": {
+       "state": "running",
+       "health": "",
+       "exit": 0,
+       "ok": true
+      },
+      "api": {
+       "state": "running",
+       "health": "healthy",
+       "exit": 0,
+       "ok": true
+      },
+      "db": {
+       "state": "running",
+       "health": "healthy",
+       "exit": 0,
+       "ok": true
+      },
+      "loader": {
+       "state": "exited",
+       "health": "",
+       "exit": 0,
+       "ok": true
+      },
+      "ops": {
+       "state": "running",
+       "health": "",
+       "exit": 0,
+       "ok": true
+      },
+      "rainfeed": {
+       "state": "running",
+       "health": "",
+       "exit": 0,
+       "ok": true
+      },
+      "simulator": {
+       "state": "running",
+       "health": "",
+       "exit": 0,
+       "ok": true
+      },
+      "web": {
+       "state": "running",
+       "health": "healthy",
+       "exit": 0,
+       "ok": true
+      },
+      "worker": {
+       "state": "running",
+       "health": "",
+       "exit": 0,
+       "ok": true
+      }
+     },
+     "pass": true
+    },
+    "api": {
+     "/api/health": 200,
+     "/api/status": 200,
+     "/api/nodes": 200,
+     "/api/alerts?limit=50": 200
+    },
+    "old_pages": {
+     "/tong-quan": {
+      "pass": true,
+      "page_errors": [],
+      "lab_calls": []
+     },
+     "/theo-doi-nut": {
+      "pass": true,
+      "page_errors": [],
+      "lab_calls": []
+     },
+     "/ban-do": {
+      "pass": true,
+      "page_errors": [],
+      "lab_calls": []
+     },
+     "/thong-bao": {
+      "pass": true,
+      "page_errors": [],
+      "lab_calls": []
+     },
+     "/gioi-thieu": {
+      "pass": true,
+      "page_errors": [],
+      "lab_calls": []
+     }
+    },
+    "new_page": {
+     "pass": true,
+     "page_errors": [],
+     "levels": []
+    },
+    "lab_api_get": 502,
+    "lews_app": "89ff9f5a79527fee7b358e97aa5c68db9e995ac1",
+    "worktree_clean": true,
+    "run_utc": "2026-12-24T10:58:56+00:00"
+   }
+  }
+ },
+ "label": "M17_3_REPLAY_ONLY"
+}
