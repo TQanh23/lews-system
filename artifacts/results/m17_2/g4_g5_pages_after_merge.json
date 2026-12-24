@@ -1,0 +1,330 @@
+{
+ "dry": true,
+ "at": "2026-12-23T09:21:42+00:00",
+ "code": {
+  "lews_app_sha": "2fd46cce3d272815cf0ad5e896f8175636011d0b",
+  "dirty": false,
+  "web_image": "sha256:b57cafcbd3170d990ae769ff2c9588915b02186b0ba974873a7ce77f77a11046"
+ },
+ "uptime_h": {
+  "simulator": 0.026,
+  "worker": 0.026,
+  "api": 0.026,
+  "web": 0.025,
+  "db": 0.046
+ },
+ "host_before": {
+  "ram_free_mb": 2849,
+  "cpu_percent": 20.9
+ },
+ "host_after": {
+  "ram_free_mb": 2776,
+  "cpu_percent": 29.5
+ },
+ "G5": {
+  "status": "DRY",
+  "endpoints": [
+   {
+    "path": "/api/status",
+    "n": 200,
+    "p50_ms": 30.0,
+    "p95_ms": 37.3,
+    "max_ms": 52.8,
+    "limit_ms": 200,
+    "bytes": 542,
+    "pass": true
+   },
+   {
+    "path": "/api/nodes",
+    "n": 200,
+    "p50_ms": 17.1,
+    "p95_ms": 21.0,
+    "max_ms": 48.2,
+    "limit_ms": 200,
+    "bytes": 1104,
+    "pass": true
+   },
+   {
+    "path": "/api/alerts?limit=50",
+    "n": 200,
+    "p50_ms": 11.3,
+    "p95_ms": 13.3,
+    "max_ms": 16.2,
+    "limit_ms": 200,
+    "bytes": 19537,
+    "pass": true
+   },
+   {
+    "path": "/api/nodes/YB_NOW_I6/states?days=14",
+    "n": 200,
+    "p50_ms": 42.9,
+    "p95_ms": 54.8,
+    "max_ms": 141.8,
+    "limit_ms": 500,
+    "bytes": 131691,
+    "pass": true
+   },
+   {
+    "path": "/api/nodes/YB_NOW_I6/states?days=60",
+    "n": 200,
+    "p50_ms": 93.5,
+    "p95_ms": 168.1,
+    "max_ms": 188.8,
+    "limit_ms": 1000,
+    "bytes": 329017,
+    "pass": true
+   }
+  ],
+  "pages": {
+   "/tong-quan": {
+    "runs": [
+     {
+      "dcl_ms": 179,
+      "data_ms": 356
+     },
+     {
+      "dcl_ms": 142,
+      "data_ms": 333
+     },
+     {
+      "dcl_ms": 142,
+      "data_ms": 319
+     },
+     {
+      "dcl_ms": 145,
+      "data_ms": 320
+     },
+     {
+      "dcl_ms": 191,
+      "data_ms": 376
+     }
+    ],
+    "median": {
+     "dcl_ms": 145,
+     "data_ms": 333
+    },
+    "pass": true
+   },
+   "/theo-doi-nut": {
+    "runs": [
+     {
+      "dcl_ms": 145,
+      "data_ms": 314
+     },
+     {
+      "dcl_ms": 144,
+      "data_ms": 308
+     },
+     {
+      "dcl_ms": 156,
+      "data_ms": 348
+     },
+     {
+      "dcl_ms": 147,
+      "data_ms": 324
+     },
+     {
+      "dcl_ms": 149,
+      "data_ms": 312
+     }
+    ],
+    "median": {
+     "dcl_ms": 147,
+     "data_ms": 314
+    },
+    "pass": true
+   },
+   "/ban-do": {
+    "runs": [
+     {
+      "dcl_ms": 151,
+      "data_ms": 390
+     },
+     {
+      "dcl_ms": 153,
+      "data_ms": 409
+     },
+     {
+      "dcl_ms": 148,
+      "data_ms": 384
+     },
+     {
+      "dcl_ms": 135,
+      "data_ms": 375
+     },
+     {
+      "dcl_ms": 159,
+      "data_ms": 478
+     }
+    ],
+    "median": {
+     "dcl_ms": 151,
+     "data_ms": 390
+    },
+    "pass": true
+   },
+   "/thong-bao": {
+    "runs": [
+     {
+      "dcl_ms": 148,
+      "data_ms": 336
+     },
+     {
+      "dcl_ms": 147,
+      "data_ms": 309
+     },
+     {
+      "dcl_ms": 157,
+      "data_ms": 335
+     },
+     {
+      "dcl_ms": 146,
+      "data_ms": 314
+     },
+     {
+      "dcl_ms": 142,
+      "data_ms": 307
+     }
+    ],
+    "median": {
+     "dcl_ms": 147,
+     "data_ms": 314
+    },
+    "pass": true
+   },
+   "/gioi-thieu": {
+    "runs": [
+     {
+      "dcl_ms": 150,
+      "data_ms": 377
+     },
+     {
+      "dcl_ms": 150,
+      "data_ms": 309
+     },
+     {
+      "dcl_ms": 151,
+      "data_ms": 355
+     },
+     {
+      "dcl_ms": 142,
+      "data_ms": 310
+     },
+     {
+      "dcl_ms": 156,
+      "data_ms": 306
+     }
+    ],
+    "median": {
+     "dcl_ms": 150,
+     "data_ms": 310
+    },
+    "pass": true
+   }
+  },
+  "js": {
+   "files": [
+    "/assets/index-B3p-Pk7U.js"
+   ],
+   "sent_by_nginx_kb": 374.4,
+   "gzip9_kb": 314.2,
+   "limit_kb": 450,
+   "pass": true
+  },
+  "page_limits_ms": {
+   "dcl": 1500,
+   "data": 3000
+  }
+ },
+ "G4_running_stack": {
+  "mode": "mixed",
+  "routes": {
+   "/tong-quan": {
+    "forbidden": [],
+    "banner_ok": true,
+    "live_label": true,
+    "weather_model": true
+   },
+   "/theo-doi-nut": {
+    "forbidden": [],
+    "banner_ok": true,
+    "live_label": true,
+    "weather_model": true
+   },
+   "/ban-do": {
+    "forbidden": [],
+    "banner_ok": true,
+    "live_label": true,
+    "weather_model": true
+   },
+   "/thong-bao": {
+    "forbidden": [],
+    "banner_ok": true,
+    "live_label": true,
+    "weather_model": true
+   },
+   "/gioi-thieu": {
+    "forbidden": [],
+    "banner_ok": true,
+    "live_label": true,
+    "weather_model": true
+   }
+  },
+  "routes_pass": true,
+  "served_file_hits": {
+   "/": [],
+   "/assets/index-B3p-Pk7U.js": [
+    {
+     "word": "r7",
+     "context": "/n,o=i-t.startRatio*a;return[o,o+a]}var r7=(e,t)=>{if(t!=null){if(e===`linear`){if"
+    },
+    {
+     "word": "r7",
+     "context": "turn n}function F7(){}var I7=.7,L7=1/I7,R7=`\\\\s*([+-]?\\\\d+)\\\\s*`,z7=`\\\\s*([+-]?(?:"
+    },
+    {
+     "word": "r7",
+     "context": "^#([0-9a-f]{3,8})$/,H7=RegExp(`^rgb\\\\(${R7},${R7},${R7}\\\\)$`),U7=RegExp(`^rgb\\\\(${"
+    },
+    {
+     "word": "r7",
+     "context": "9a-f]{3,8})$/,H7=RegExp(`^rgb\\\\(${R7},${R7},${R7}\\\\)$`),U7=RegExp(`^rgb\\\\(${B7},${"
+    },
+    {
+     "word": "r7",
+     "context": "3,8})$/,H7=RegExp(`^rgb\\\\(${R7},${R7},${R7}\\\\)$`),U7=RegExp(`^rgb\\\\(${B7},${B7},${"
+    },
+    {
+     "word": "r7",
+     "context": ",${B7},${B7}\\\\)$`),W7=RegExp(`^rgba\\\\(${R7},${R7},${R7},${z7}\\\\)$`),G7=RegExp(`^rg"
+    },
+    {
+     "word": "r7",
+     "context": ",${B7}\\\\)$`),W7=RegExp(`^rgba\\\\(${R7},${R7},${R7},${z7}\\\\)$`),G7=RegExp(`^rgba\\\\($"
+    },
+    {
+     "word": "r7",
+     "context": "\\\\)$`),W7=RegExp(`^rgba\\\\(${R7},${R7},${R7},${z7}\\\\)$`),G7=RegExp(`^rgba\\\\(${B7},$"
+    },
+    {
+     "word": "r7",
+     "context": ":return}},wO=$([$E,CO],Hx),TO=$([dO,hO],r7),EO=(e,t)=>t===`xAxis`?e.zoom.x:t===`yA"
+    },
+    {
+     "word": "r7",
+     "context": "e.value_60[n]:null,rain:e.rain_10min[n],r72:e.rain_72h[n],tilt:e.value_tilt[n]}));"
+    },
+    {
+     "word": "r7",
+     "context": "asharray:`4 4`}),(0,W.jsx)(MH,{dataKey:`r72`,name:`Mưa 72 h`,stroke:`#053061`,dot:"
+    }
+   ],
+   "/assets/index-CfQr5ryQ.css": [
+    {
+     "word": "r7",
+     "context": "D3ykPtL5tHno4n0d/h3+xfuWHGLX81cn7r0iTNzjr7LrlxCqPtkbTQEHeqOrTy4Yyt3VCi/IOB0v7rVC7q"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "gate": "G3",
+ "status": "PASS",
+ "at": "2026-12-23T09:30:29+00:00",
+ "lews_app_sha": "720694d3346fde4cc38df9442589eb844c572970",
+ "dirty": false,
+ "up_exit": 0,
+ "first_ok_s": {
+  "db_healthy": 22.3,
+  "ai_200_or_503": 22.3,
+  "loader_exit_0": 88.6,
+  "nodes_through_nginx": 88.6,
+  "heartbeats": 88.6,
+  "rainfeed_ai_shadow_running": 88.6,
+  "api_health_200": 92.5,
+  "web_index_200": 92.5
+ },
+ "last_check": {
+  "db_healthy": true,
+  "loader_exit_0": true,
+  "api_health_200": true,
+  "web_index_200": true,
+  "nodes_through_nginx": true,
+  "heartbeats": true,
+  "ai_200_or_503": true,
+  "rainfeed_ai_shadow_running": true
+ },
+ "heartbeat_age_s": {
+  "simulator": -0.0009719999999999729,
+  "worker": 0.468968
+ },
+ "ai_http": 200,
+ "limits_s": {
+  "all": 180,
+  "nodes": 120
+ }
+}
