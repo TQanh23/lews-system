@@ -14,7 +14,7 @@ A1–A5 đạt, nhãn là `M17_3_REPLAY_ONLY`. A6 chờ buổi đo với nút th
 | A4 | đạt | `dry_run`: trực tiếp 1 cảnh báo và 1 dòng tin, phát lại 0 tin. Thiếu một khóa: cổng SMS giả nhận 0 yêu cầu |
 | A5 | đạt | Sáu bảng `live_*` không đổi (12 750 gói, 15 782 trạng thái, 18 thông báo); 19 test kiến trúc đạt; không file cấm nào đổi. Tắt `lab`: 10 service và 5 trang cũ chạy, không trang nào gọi `/lab-api` |
 
-A1–A5 cho thấy code chạy đúng luật trên dữ liệu đã đo. Chúng không cho thấy luật phân biệt được trượt với không trượt: 6 trong 7 lần đo có trượt, và lần không trượt (run1) không tưới ở 40°.
+A1–A5 cho thấy code chạy đúng luật trên dữ liệu đã đo. Chúng không cho thấy luật phân biệt được trượt với không trượt: 6 trong 7 lần đo đều có trượt hoặc sụt, và lần không trượt duy nhất (run1) có đáy phẳng. Chưa có lần nào tưới ở 40° mà không trượt.
 
 ## D1. Bốn CSV mới
 
