@@ -1,0 +1,45 @@
+{
+ "at": "2026-12-25T09:06:59+00:00",
+ "lews_app_sha": "fbd44853f525c07c212adbb2f52a9707db1753fa",
+ "web_image": "sha256:c2f683a397f3f695bb39b1c45ece33a5fb500a56dfe7993acc2aa7b0e898ad93",
+ "services": [
+  "ai",
+  "ai_shadow",
+  "api",
+  "area",
+  "db",
+  "lab",
+  "ops",
+  "rainfeed",
+  "simulator",
+  "web",
+  "worker"
+ ],
+ "gate": "S8",
+ "lab": "on",
+ "limit_ms": 3000,
+ "runs": [
+  {
+   "dcl_ms": 197,
+   "data_ms": 970
+  },
+  {
+   "dcl_ms": 153,
+   "data_ms": 476
+  },
+  {
+   "dcl_ms": 141,
+   "data_ms": 440
+  },
+  {
+   "dcl_ms": 151,
+   "data_ms": 431
+  },
+  {
+   "dcl_ms": 167,
+   "data_ms": 458
+  }
+ ],
+ "median_ms": 458,
+ "pass": true
+}

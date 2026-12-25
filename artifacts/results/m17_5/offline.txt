@@ -1,0 +1,6 @@
+before: 1aacd6891e1ec1cc 18a00d7c8c7fe455
+urllib.error.URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
+exit 1
+after:  1aacd6891e1ec1cc 18a00d7c8c7fe455
+area_week_now.json
+area_week_replay.json

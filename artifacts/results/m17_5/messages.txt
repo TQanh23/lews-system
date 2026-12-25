@@ -1,0 +1,7 @@
+DEMO_I6 High old 5 {'DANGER': 4, 'WARNING': 1}
+DEMO_I6 High new 5 {'DANGER': 4, 'WARNING': 1}
+FAULTS_I20 Medium old 15 {'WARNING': 15}
+FAULTS_I20 Medium new 23 {'DANGER': 15, 'WARNING': 8}
+MARKOV_I3 High old 1 {'DANGER': 1}
+MARKOV_I3 High new 1 {'DANGER': 1}
+exit 0
