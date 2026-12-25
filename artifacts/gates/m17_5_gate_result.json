@@ -1,0 +1,146 @@
+{
+ "milestone": "m17_5",
+ "label": "M17_5_PASS",
+ "lews_app": "fbd44853f525c07c212adbb2f52a9707db1753fa",
+ "lews_app_pr": 20,
+ "measured_utc": "2026-12-25",
+ "gates": {
+  "S1": {
+   "pass": true,
+   "evidence": [
+    "backend/tests/fusion/test_m17_5_sensor_level.py::test_the_lsa_class_changes_nothing (FAULTS_I20, 60 days, 3 LSA classes)",
+    "backend/tests/architecture (20 passed; area and the sensor chain do not import each other)"
+   ],
+   "note": "forecast rain -> live_*: shown by the import rule and by `area` having no database setting, not by a separate run"
+  },
+  "S2": {
+   "pass": true,
+   "first_warning_utc": "2017-07-03 08:10",
+   "live_run_id": 61,
+   "levels_in_new_runs": [
+    "NORMAL",
+    "WARNING",
+    "DANGER",
+    "NODE_DEGRADED"
+   ],
+   "live_equals_batch": "backend/tests/live (17 passed, 1 skipped)",
+   "live_run_61_messages_until_2017_08_04_21_10_utc": {
+    "WARNING": 1,
+    "DANGER": 4,
+    "status": "DRY_RUN"
+   }
+  },
+  "S3": {
+   "pass": true,
+   "evidence": "backend/tests/area: 79.9 mm no, 80.0 mm yes, missing rain -> null"
+  },
+  "S4": {
+   "pass": true,
+   "limit_percent": 1.0,
+   "max_abs_diff_percent": 0.182,
+   "districts_over_100_km2": 7
+  },
+  "S5": {
+   "pass": true,
+   "feed_without_network": {
+    "exit": 1,
+    "error": "URLError: Temporary failure in name resolution",
+    "old_bulletins_sha256_unchanged": true
+   },
+   "pages_with_outside_requests_refused": {
+    "pages": 5,
+    "requests_outside": 0,
+    "page_errors": []
+   },
+   "see": "D7"
+  },
+  "S6": {
+   "pass": true,
+   "backend": {
+    "passed": 394,
+    "skipped": 68
+   },
+   "frontend_tests": 46,
+   "vitest": 157,
+   "lint_errors": 0,
+   "build": "ok",
+   "js_gzip9_bytes": 321548,
+   "ci_run": 51759663142
+  },
+  "S7": {
+   "pass": true,
+   "services": [
+    "ai",
+    "ai_shadow",
+    "api",
+    "area",
+    "db",
+    "lab",
+    "ops",
+    "rainfeed",
+    "simulator",
+    "web",
+    "worker"
+   ],
+   "districts": {
+    "now": {
+     "n": 9,
+     "alert_null": 0,
+     "alerted": 0,
+     "issued_utc": "2026-12-25T09:00:00Z"
+    },
+    "replay": {
+     "n": 9,
+     "alert_null": 0,
+     "alerted": 9,
+     "issued_utc": "2024-09-07T00:00:00Z"
+    }
+   },
+   "by_hand": {
+    "district": "Mù Cang Chải",
+    "bulletin_mm": 396.9,
+    "by_hand_mm": 396.9,
+    "limit_mm": 0.1,
+    "see": "D4: 443.9 with the request of the brief, which asked for other grid cells"
+   }
+  },
+  "S8": {
+   "pass": true,
+   "limit_ms": 3000,
+   "median_ms": {
+    "lab_off": 470,
+    "lab_on": 458
+   },
+   "runs_ms": {
+    "lab_off": [
+     735,
+     526,
+     417,
+     427,
+     470
+    ],
+    "lab_on": [
+     970,
+     476,
+     440,
+     431,
+     458
+    ]
+   }
+  }
+ },
+ "messages_60_days": {
+  "DEMO_I6": {
+   "old": 5,
+   "new": 5
+  },
+  "FAULTS_I20": {
+   "old": 15,
+   "new": 23
+  },
+  "MARKOV_I3": {
+   "old": 1,
+   "new": 1
+  }
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "at": "2026-12-25T09:04:24+00:00",
+ "lews_app_sha": "fbd44853f525c07c212adbb2f52a9707db1753fa",
+ "web_image": "sha256:c2f683a397f3f695bb39b1c45ece33a5fb500a56dfe7993acc2aa7b0e898ad93",
+ "services": [
+  "ai",
+  "ai_shadow",
+  "api",
+  "area",
+  "db",
+  "ops",
+  "rainfeed",
+  "simulator",
+  "web",
+  "worker"
+ ],
+ "/tong-quan": {
+  "chars": 3495
+ },
+ "/theo-doi-nut": {
+  "chars": 1969
+ },
+ "/ban-do": {
+  "chars": 3068
+ },
+ "/thong-bao": {
+  "chars": 11250
+ },
+ "/gioi-thieu": {
+  "chars": 3797
+ },
+ "n_sim_rows": 2,
+ "lab_row_off": true,
+ "alert_bar": {
+  "/tong-quan": 0,
+  "/thong-bao": 0
+ },
+ "replay/tong-quan": {
+  "note": true,
+  "rows": 9,
+  "alerted_rows": 9,
+  "blue_now": 0,
+  "blue_replay": 9
+ },
+ "replay/ban-do": {
+  "note": true,
+  "rows": 9,
+  "alerted_rows": 9,
+  "blue_now": 0,
+  "blue_replay": 9
+ },
+ "page_errors": []
+}
