@@ -1,6 +1,8 @@
 # m17_5 plan: hai cảnh báo tách riêng, khu vực theo tuần (LSA) và sensor
 
-Ngày 2026-12-25. Viết trước khi có code. Code ở `TQanh23/lews-app` (nhánh `claude/project-thread-yh9864`), plan và chỗ lệch ở repo này. Thay plan m17_4. Chỉ để chạy demo ĐATN.
+Ngày 2026-12-25. Code làm và đo trên máy Quynh, ở `TQanh23/lews-app` nhánh `m17_5_separate_alerts`; gate và chỗ lệch ghi ở repo này. Chỉ để chạy demo ĐATN.
+
+Luật, ngưỡng và phép kiểm dưới đây viết trước khi có code. Một bản code thử đã chạy ở môi trường đám mây (lews-app PR #19, đóng, không merge); không ngưỡng nào đổi sau lần thử đó. Kết quả của nó không tính là gate.
 
 ## 1. Yêu cầu
 
@@ -41,12 +43,12 @@ Hai bên không đọc kết quả của nhau. Không còn mức chung.
 | High: W3 (nghiêng) bật | DANGER | WARNING | **DANGER** |
 | UNKNOWN: sensor không đủ tin cậy | NODE_DEGRADED | NODE_DEGRADED | **NODE_DEGRADED** |
 
-Chọn cách này vì WSR là luật cảnh báo chính của đồ án, và nó giữ nguyên thời điểm WARNING/DANGER của nút lớp High (`DEMO_I6`). Nút lớp Medium và Low nay cũng báo khi WSR bật, nên số tin của chúng tăng; ghi số thật ở mục 6. `ADVISORY`, `WATCH`, `SPATIAL_UNKNOWN` không còn được tạo mới, chỉ còn trong dữ liệu cũ.
+Chọn cách này vì WSR là luật cảnh báo chính của đồ án, và nó giữ nguyên thời điểm WARNING/DANGER của nút lớp High (`DEMO_I6`). Nút lớp Medium và Low nay cũng báo khi WSR bật, nên số tin của chúng tăng; đo khi chạy và ghi vào báo cáo. `ADVISORY`, `WATCH`, `SPATIAL_UNKNOWN` không còn được tạo mới, chỉ còn trong dữ liệu cũ.
 
 - Tin nhắn bỏ phần "vị trí SITE_HIGH", vì đó là lớp LSA. Do đó `event_id` đổi. Ngưỡng gửi, thời gian chờ và kênh giữ nguyên.
 - `fuse()`, ma trận 3 × 3 và test của nó **giữ lại** trong code, vì pack m16_1 và các gate cũ được tính bằng nó.
 
-**Nút thật.** Vào chung phần "Cảnh báo sensor" ở Tổng quan và Thông báo, với tên trạng thái và cảnh báo thử nghiệm riêng của m17_3. Không gán NORMAL..DANGER: luật 0,3° / 20 s chưa phân biệt được đất trượt với rung do bắt đầu tưới. Không gán vị trí trên bản đồ, không WSR, không R7. `lews.lab`, bảng, ngưỡng và tin nhắn của nó không đổi, nên **A1–A5 của m17_3 còn giá trị và buổi đo A6 không bị ảnh hưởng**. Dịch vụ tắt thì chỉ hiện một dòng, các phần khác vẫn chạy.
+**Nút thật.** Vào chung phần "Cảnh báo sensor" ở Tổng quan và Thông báo, với tên trạng thái và cảnh báo thử nghiệm riêng của m17_3. Không gán NORMAL..DANGER: luật 0,3° / 20 s chưa phân biệt được đất trượt với rung do bắt đầu tưới. Không gán vị trí trên bản đồ, không WSR, không R7. `lews.lab`, bảng, ngưỡng và tin nhắn của nó không đổi, nên **A1–A4 của m17_3 còn giá trị và buổi đo A6 không bị ảnh hưởng**. Riêng A5 có câu "không trang cũ nào gọi `/lab-api`": từ nay Tổng quan và Thông báo gọi, theo thiết kế, ba trang còn lại vẫn không. Dịch vụ tắt thì chỉ hiện một dòng, các phần khác vẫn chạy.
 
 ## 4. Giao diện (React)
 
@@ -66,36 +68,16 @@ Chọn cách này vì WSR là luật cảnh báo chính của đồ án, và nó
 | S3 LUẬT MƯA | Chuỗi tự đặt: 79,9 mm không báo, 80 mm báo; mưa rơi hết trước khi ra bản tin và cửa sổ đã qua thì không báo; ô thiếu dữ liệu không thành "không báo" |
 | S4 DIỆN TÍCH | Tổng km² High theo huyện lệch dưới 1 % so với `share_top10 × valid_area_km2` của lsa2_8 (huyện trên 100 km²) |
 | S5 MẤT MẠNG | API trả lỗi: giữ bản tin cũ, đánh dấu cũ; chưa có bản tin nào: trang nói rõ, không hiện "an toàn" |
-| S6 | Toàn bộ test cũ (trừ phần luật đã đổi), lint, build, CI đạt |
-| S7 MÁY QUYNH | Gọi Open-Meteo thật một lần `now`, một lần `replay`; Docker lên đủ service. Môi trường đám mây không gọi được Open-Meteo nên không đo ở đó |
+| S6 TEST | Toàn bộ test cũ (trừ phần luật đã đổi), lint, build, CI đạt |
+| S7 CHẠY THẬT | Docker lên đủ service. Gọi Open-Meteo thật một lần `now`, một lần `replay --date 2024-09-07`: đủ 9 huyện, không huyện nào thiếu mưa; mưa 72 h của một ô tính tay từ JSON lệch dưới 0,1 mm |
+| S8 TỐC ĐỘ | Trang Tổng quan có dòng nút đầu tiên trong ≤ 3 s (trung vị 5 lần tải, ngưỡng G5 của m17_1), đo cả khi tắt và khi bật service `lab` |
+
+Nhãn: `M17_5_PASS` (S1–S8), `M17_5_FAIL`. Kết quả `replay` có báo huyện nào hay không **không phải điều kiện đạt**: ghi lại đúng như ra, không đổi ngưỡng hay chọn tuần khác để có huyện được báo.
 
 ## 6. Ảnh hưởng tới phần đã có
 
 - **Gate cũ:** sys_split2 G5 (lews-app = lews-system từng ô) từ nay lệch ở cột `level`, theo thiết kế; các cột khác phải còn bằng. m17_1 G1/G4 và số đo tin nhắn m16_10/m16_12 thuộc bản trước. m14 (WSR, R7) và m12 (W3) không liên quan.
 - **Đồ án:** đoạn mô tả ghép mức 3 × 3, sơ đồ kiến trúc và ảnh màn hình phải viết lại. Số thời lượng mức, số tin theo lớp vị trí của pack m16_1 chỉ được trích là "thiết kế ghép trước đó".
+- **`run_m17_1_g5.py`:** điều kiện "đã có số liệu" của Tổng quan là dòng bảng đầu tiên, nay có thể là dòng của bảng huyện. S8 phải chờ đường dẫn tới một nút.
 - **Nâng cấp máy đang chạy:** dừng các lượt đang chạy (`python -m lews.live status`, rồi `python -m lews.live stop <RUN_ID>` cho từng lượt) trước khi build lại, để một lượt không chứa cả mức cũ lẫn mức mới.
 - **CLAUDE.md của lews-app** sửa trong cùng PR: nút thật có mặt ở Tổng quan và Thông báo nhưng vẫn không vào mức NORMAL..DANGER.
-
-## 7. Kết quả ở môi trường đám mây và chỗ lệch (thêm sau khi có code)
-
-**Số tin, 60 ngày, luật gửi giữ nguyên** (cùng chuỗi trạng thái, đổi mỗi cách ra mức):
-
-| Preset | Trước | Nay |
-|---|---|---|
-| `DEMO_I6` (lớp High) | 5 tin | 5 tin, cùng thời điểm và mức |
-| `FAULTS_I20` (lớp Medium) | 15 tin, đều WARNING | 23 tin: 8 WARNING, 15 DANGER |
-| `MARKOV_I3` (lớp High) | 1 tin | 1 tin |
-
-Đếm trên cả 60 ngày; vòng live không gửi 17 ngày lịch sử đầu. `FAULTS_I20` vượt trần 20 tin mỗi lượt nếu bật gửi thật cho cả chuỗi, trần giữ nguyên.
-
-| Mã | Kết quả |
-|---|---|
-| S1 | PASS. `process()` không còn nhận lớp LSA; `area` và chuỗi sensor không import nhau (test kiến trúc) |
-| S2 | PASS. `DEMO_I6` WARNING 2017-07-03 08:10 UTC, live = batch |
-| S3 | PASS |
-| S4 | PASS. Lệch tối đa 0,2 % ở các huyện lớn. TX Nghĩa Lộ và TP Yên Bái có dưới 0,1 km² lớp High mà vẫn có thể được báo, trang ghi "< 0,1" |
-| S5 | PASS, với phần thay thế cho Open-Meteo |
-| S6 | PASS trên SQLite. Test PostgreSQL (`pg`) bị bỏ qua ở đây, chạy trên CI |
-| S7 | CHƯA ĐO. Môi trường đám mây không gọi được Open-Meteo và không build Docker; đo trên máy Quynh |
-
-**Lệch so với mục 4.** D1: "Không có phần khu vực" ở app Streamlit như dự kiến, nhưng chú giải bản đồ của nó vẫn liệt kê cả các mức cũ. D2: tên hàng "Mức ghép" trên đồ thị đổi thành "Mức của nút" ở cả hai app.
