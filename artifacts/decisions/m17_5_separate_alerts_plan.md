@@ -73,5 +73,29 @@ Chọn cách này vì WSR là luật cảnh báo chính của đồ án, và nó
 
 - **Gate cũ:** sys_split2 G5 (lews-app = lews-system từng ô) từ nay lệch ở cột `level`, theo thiết kế; các cột khác phải còn bằng. m17_1 G1/G4 và số đo tin nhắn m16_10/m16_12 thuộc bản trước. m14 (WSR, R7) và m12 (W3) không liên quan.
 - **Đồ án:** đoạn mô tả ghép mức 3 × 3, sơ đồ kiến trúc và ảnh màn hình phải viết lại. Số thời lượng mức, số tin theo lớp vị trí của pack m16_1 chỉ được trích là "thiết kế ghép trước đó".
-- **Nâng cấp máy đang chạy:** dừng các lượt đang chạy (`python -m lews.live stop`) trước khi build lại, để một lượt không chứa cả mức cũ lẫn mức mới.
+- **Nâng cấp máy đang chạy:** dừng các lượt đang chạy (`python -m lews.live status`, rồi `python -m lews.live stop <RUN_ID>` cho từng lượt) trước khi build lại, để một lượt không chứa cả mức cũ lẫn mức mới.
 - **CLAUDE.md của lews-app** sửa trong cùng PR: nút thật có mặt ở Tổng quan và Thông báo nhưng vẫn không vào mức NORMAL..DANGER.
+
+## 7. Kết quả ở môi trường đám mây và chỗ lệch (thêm sau khi có code)
+
+**Số tin, 60 ngày, luật gửi giữ nguyên** (cùng chuỗi trạng thái, đổi mỗi cách ra mức):
+
+| Preset | Trước | Nay |
+|---|---|---|
+| `DEMO_I6` (lớp High) | 5 tin | 5 tin, cùng thời điểm và mức |
+| `FAULTS_I20` (lớp Medium) | 15 tin, đều WARNING | 23 tin: 8 WARNING, 15 DANGER |
+| `MARKOV_I3` (lớp High) | 1 tin | 1 tin |
+
+Đếm trên cả 60 ngày; vòng live không gửi 17 ngày lịch sử đầu. `FAULTS_I20` vượt trần 20 tin mỗi lượt nếu bật gửi thật cho cả chuỗi, trần giữ nguyên.
+
+| Mã | Kết quả |
+|---|---|
+| S1 | PASS. `process()` không còn nhận lớp LSA; `area` và chuỗi sensor không import nhau (test kiến trúc) |
+| S2 | PASS. `DEMO_I6` WARNING 2017-07-03 08:10 UTC, live = batch |
+| S3 | PASS |
+| S4 | PASS. Lệch tối đa 0,2 % ở các huyện lớn. TX Nghĩa Lộ và TP Yên Bái có dưới 0,1 km² lớp High mà vẫn có thể được báo, trang ghi "< 0,1" |
+| S5 | PASS, với phần thay thế cho Open-Meteo |
+| S6 | PASS trên SQLite. Test PostgreSQL (`pg`) bị bỏ qua ở đây, chạy trên CI |
+| S7 | CHƯA ĐO. Môi trường đám mây không gọi được Open-Meteo và không build Docker; đo trên máy Quynh |
+
+**Lệch so với mục 4.** D1: "Không có phần khu vực" ở app Streamlit như dự kiến, nhưng chú giải bản đồ của nó vẫn liệt kê cả các mức cũ. D2: tên hàng "Mức ghép" trên đồ thị đổi thành "Mức của nút" ở cả hai app.
