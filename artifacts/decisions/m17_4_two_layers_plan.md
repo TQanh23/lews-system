@@ -1,5 +1,7 @@
 # m17_4 plan: hiện hai lớp cảnh báo (sensor và LSA) tách riêng trên app vận hành
 
+> **Đã thay bằng m17_5** (`m17_5_separate_alerts_plan.md`, cùng ngày): Quynh làm rõ là hai cảnh báo tách hẳn, không có mức ghép. Phần code của plan này được gỡ trước khi merge; giữ file làm hồ sơ.
+
 Ngày 2026-12-25. Viết trước khi có code. Code ở `TQanh23/lews-app` (nhánh `claude/project-thread-yh9864`), plan và chỗ lệch ở repo này. Yêu cầu của Quynh: "2 lớp cảnh báo, 1 là từ sensor, 2 là lsa". Chỉ để chạy demo ĐATN.
 
 ## 1. Hiện trạng (lews-app main `0604d6b`)
