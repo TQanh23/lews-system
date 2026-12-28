@@ -9,14 +9,16 @@ Ngày 2026-12-28. Quynh quyết định: "mình vẫn muốn chạy ai làm dự
 | Nút | Dự báo chính | AI trả lời câu gì | Dự phòng |
 |---|---|---|---|
 | Nút mô phỏng mới `HYD_AI_2025` | R7 (rừng ngẫu nhiên, m14_7) | khả năng mất ổn định trong 24 giờ tới | WSR |
-| Nút thật trong máng | Mô hình nhỏ `m17_7_flume_logistic_v1` (chờ Quynh chọn, mục 6) | khả năng sạt trong 2 phút tới | luật nghiêng 0,3° / 20 s |
+| Nút thật trong máng | Mô hình nhỏ + AI2 + tăng cường dữ liệu, `m17_7_flume_logistic_ai2_aug_v1` (Quynh chọn, A2) | khả năng sạt trong 2 phút tới | luật nghiêng 0,3° / 20 s |
 | Nút bể chứa đang có (`DEMO_I6`, `NOW_*`) | WSR, như cũ | | |
 
 **Vì sao thêm nút mô phỏng mới.** R7 học trên cảm biến ảo của HYDRUS. Chạy thử R7 thật trên 16 nút bể chứa (i = 0–15, GPM 2017): p lớn nhất 0,066, bắt 0/3 lần hỏng (WSR cũng 0/3). Các nút đó ở ngoài miền học của R7, nên cho R7 làm chính ở đó là sai chỗ. Nút mới là đoạn 15/8–13/10/2025 của lần chạy m16_7 (`TT_ROSETTA3_Ks1_B2p_150_ET0_2025`, k = 0): trong miền học, năm 2025 không dùng để học hay chọn τ, và lần chạy đã được chọn từ m16_7 chỉ theo sự thật.
 
-**Vì sao không dùng AI2 làm chính trên máng.** AI2 báo 1–20 s sau khi mở nước ở 7/7 lần và báo 28/62 gói ở lần không sạt (m17_6). AI2 vẫn chạy song song như hiện nay.
+**Vì sao không dùng riêng AI2 làm chính trên máng.** AI2 báo 1–20 s sau khi mở nước ở 7/7 lần và báo 28/62 gói ở lần không sạt (m17_6). Xác suất của nó là 2 trong 7 đầu vào của mô hình chính (A2).
 
 ## 2. Mô hình máng: số đã biết trước khi viết plan
+
+(Mục này nói về mô hình 5 đặc trưng ban đầu, nay là mốc so sánh. Bản chính, dự đoán và cách chấm kịch bản 1: A2.)
 
 Script `experiments/live/m17_7/m17_7_flume_model.py`. Đặc trưng, nhãn, cách chấm lấy từ `flume_lr_plan.md` (23/12), không dò siêu tham số. **Thăm dò, n = 8 lần đo**, làm sau khi đã xem dữ liệu. Mỗi lần đo được chấm bởi mô hình học từ 7 lần còn lại:
 
@@ -53,8 +55,8 @@ Bản khóa: `m17_7_flume_model.json` (chỉ có hệ số, SHA256 `5a0643bebacf
 - WSR vẫn được tính và lưu ở mọi ô để so sánh. AI không báo mà WSR báo thì mức theo AI, và trang phải hiện chỗ hai bên khác nhau.
 
 **Nút thật**
-- `lews/lab/forecast.py`: đọc file hệ số, tính p bằng numpy ngay trong service `lab`. Không cần scikit-learn, không thêm service.
-- AI bật cảnh báo khi p ≥ 0,5. Khi chưa có đủ 6 gói trước đó hoặc mất gói trong cửa sổ, gói đó dùng luật nghiêng. Cách giữ, xác nhận và gửi tin của m17_3 giữ nguyên.
+- `lews/lab/forecast.py`: đọc file hệ số, lấy xác suất của AI2 từ service `lab_ai2` đang có, tính p bằng numpy. Chi tiết: A2 mục 4.
+- AI bật cảnh báo khi p ≥ 0,5. Khi AI2 không trả lời, chưa có đủ 6 gói trước đó hoặc mất gói trong cửa sổ, gói đó dùng luật nghiêng. Cách giữ, xác nhận và gửi tin của m17_3 giữ nguyên.
 - `lab_alert` ghi thêm nguồn (`AI` hoặc `RULE`) và p. Trang hiện cả lúc luật báo mà AI chưa báo.
 - `config/lab_node.yaml` có `forecast: ai | rule`; `rule` cho lại đúng m17_3.
 - Quy trình đo: bật nút ít nhất 70 s trước khi mở nước. Mô hình lấy 6 gói đầu làm mốc đứng yên; ở lần 6–9 mốc này đã dính vài gói lúc tưới.
@@ -78,22 +80,20 @@ Bản khóa: `m17_7_flume_model.json` (chỉ có hệ số, SHA256 `5a0643bebacf
 | P2 | Service AI bật suốt: 8 640 ô có đúng 7 659 `NORMAL`, 837 `NODE_DEGRADED`, 144 `WARNING`; lần báo đầu sau 25/9 là 29/9/2025 05:50 UTC |
 | P3 | Tắt service AI cả lần chạy: mức bằng WSR từng ô (7 424 / 837 / 379), không ô nào thiếu. Tắt rồi bật lại giữa chừng: chỉ các giờ bị tắt mang `WSR_FALLBACK`, không tin nào gửi hai lần |
 | P4 | `DEMO_I6` và `NOW_REPLAY2017`: mức và tin y như trước m17_7 |
-| P5 | Phát lại 9 file máng và file 28/12 qua service: p bằng script, sai số ≤ 1e−9; `forecast: rule` cho lại đúng các cảnh báo của m17_3 |
+| P5 | Phát lại 9 file máng và file 28/12 qua service, có và không có AI2: xem A2 mục 5 |
 | P6 | Docker: nút AI chạy tới 29/9, tin thử (dry-run) có chữ mô phỏng; dừng `ai` thì hệ thống vẫn chạy; độ trễ từ gói cuối giờ tới lúc ghi mức, trung vị và p95 |
 | P7 | Nút thật chạy trực tiếp một lần có tưới (làm chung với A6 của m17_3 và B5 của m17_6) |
 
 P2 và P3 kiểm code trên số đã biết trước (tính thử trên cloud 28/12), không phải bằng chứng mới về AI. Nhãn: `M17_7_PASS` (P1–P7), `M17_7_REPLAY_ONLY` (P1–P6), `M17_7_INCOMPLETE`, `M17_7_FAIL`. Trượt thì ghi số, dừng, báo Quynh.
 
-## 6. Còn chờ Quynh
+## 6. Lựa chọn của Quynh cho nút thật
 
-(A1, 28/12: đã thử kết hợp mô hình nhỏ với AI2 và tăng cường dữ liệu, không biến thể nào hơn mô hình đã khóa; xem `m17_7_plan_amendment_A1.md`.)
-
-Mô hình làm chính trên nút thật: mô hình nhỏ (đề xuất), AI2, hoặc giữ luật. Chọn khác đề xuất thì sửa plan bằng amendment trước PR 2. PR 1 không phụ thuộc câu này.
+28/12: "mô hình nhỏ + AI2 + tăng cường dl". A1 đã thử và không biến thể nào hơn mô hình ban đầu; A2 khóa lựa chọn này. PR 1 không phụ thuộc câu này.
 
 ## 7. Được viết và không được viết trong ĐATN
 
 - **Được:** "Hệ thống dùng AI làm nguồn dự báo chính theo dạng PoC, có luật dự phòng khi AI không dùng được." "Trên đoạn trình diễn, R7 và WSR báo trong cùng một ô 10 phút, 2 giờ trước khi FS của mô hình xuống dưới 1."
-- **Được, phải kèm n:** "Mô hình học từ 8 lần đo máng, thử bỏ từng lần, bắt 6/7 lần sạt và báo sớm hoặc sai ở 2/8 lần; luật nghiêng bắt 7/7 và báo sớm hoặc sai ở 3/8 lần."
+- **Được, phải kèm n:** câu ở A2 mục 6 về mô hình trên nút thật, đi cùng số của luật nghiêng.
 - **Không:** "AI cảnh báo sớm hơn luật", "AI tốt hơn luật", nêu đợt 29/9 như bằng chứng về hiệu năng của R7, bỏ kết quả của đồng hồ và luật nghiêng khỏi bảng, gọi hệ thống sẵn sàng vận hành.
 - Số so sánh chính thức giữa R7 và WSR vẫn là của m14_7 và m14_11.
 - Giới hạn phải ghi: sự thật của R7 là FS < 1 trong mô hình; đoạn trình diễn là một nút, một mùa; máng là thí nghiệm trong phòng, có 1 lần không sạt trong tập học và dữ liệu là của Hoàng Khắc Anh Nhật và Quynh.

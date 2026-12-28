@@ -145,7 +145,7 @@ def main():
         res = {n: j.result() for n, j in jobs.items()}
     out, frozen = [x for n in res for x in res[n][0]], {n: res[n][1] for n in res}
     T = pd.DataFrame(out)
-    T.to_csv(HERE / "m17_7_a1_per_run.csv", index=False, lineterminator="\n")
+    T.to_parquet(HERE / "m17_7_a1_per_run.parquet", index=False)
     g = T.groupby(["variant", "seed"]).agg(hit=("hit", "sum"), false_alarm=("false_alarm", "sum"),
                                            median_lead_s=("lead_s", "median"), still_probe=("still_probe_alarm", "sum"),
                                            hit_120=("hit_120", "sum"), false_alarm_120=("false_alarm_120", "sum"))
