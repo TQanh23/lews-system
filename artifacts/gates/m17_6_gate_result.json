@@ -1,0 +1,315 @@
+{
+ "label": "M17_6_REPLAY_ONLY",
+ "gates": {
+  "B4": {
+   "pass": true,
+   "steps": {
+    "lab_ai2_healthy": true,
+    "run8": true,
+    "ai2_off": true,
+    "without_profile": true
+   },
+   "services": {
+    "ai": "healthy",
+    "ai_shadow": "running 0",
+    "api": "healthy",
+    "area": "running 0",
+    "db": "healthy",
+    "lab": "healthy",
+    "lab_ai2": "healthy",
+    "loader": "exited 0",
+    "ops": "running 0",
+    "rainfeed": "running 0",
+    "simulator": "running 0",
+    "web": "healthy",
+    "worker": "running 0"
+   },
+   "run8": {
+    "source": "replay:e3f5a3ca:2026-12-28T04:54:18.283129Z",
+    "ok": 36
+   },
+   "run8_alerts": [
+    {
+     "packet": 8,
+     "change_deg": 2.242,
+     "mode": "REPLAY",
+     "message": "OFF",
+     "alert_id": 1
+    }
+   ],
+   "ai2_counts": [
+    "Normal: 14 gói",
+    "Warning: 15 gói",
+    "Critical: 7 gói"
+   ],
+   "ai2_last": "Gói cuối: Normal (xác suất 0,96, lúc 16:10:41). 36/36 gói nằm ngoài miền dữ liệu huấn luyện.",
+   "red_bar": "Cảnh báo thử nghiệm (phát lại dữ liệu đo): đất trong máng dịch chuyển nhanh. Góc đổi 2,24° trong 20 s, lúc 16:06:11 (gói 8).\nXác nhận",
+   "stop_command_s": 2.8,
+   "off_text_after_stop_s": 0.0,
+   "red_bar_with_ai2_off": true,
+   "ack_s": 0.04,
+   "run6": {
+    "source": "replay:735c08d5:2026-12-28T04:54:45.286110Z",
+    "ok": 41
+   },
+   "run6_alerts": [
+    {
+     "packet": 7,
+     "change_deg": 0.522,
+     "mode": "REPLAY",
+     "message": "OFF",
+     "alert_id": 2
+    }
+   ],
+   "ack_run6_s": 0.04,
+   "old_pages": {
+    "/tong-quan": {
+     "first_data_s": 0.43,
+     "banner": true
+    },
+    "/theo-doi-nut": {
+     "first_data_s": 0.59,
+     "banner": true
+    },
+    "/ban-do": {
+     "first_data_s": 0.66,
+     "banner": true
+    },
+    "/thong-bao": {
+     "first_data_s": 0.57,
+     "banner": true
+    },
+    "/gioi-thieu": {
+     "first_data_s": 0.57,
+     "banner": true
+    }
+   },
+   "services_without_profile": {
+    "ai": "healthy",
+    "ai_shadow": "running 0",
+    "api": "healthy",
+    "area": "running 0",
+    "db": "healthy",
+    "loader": "exited 0",
+    "ops": "running 0",
+    "rainfeed": "running 0",
+    "simulator": "running 0",
+    "web": "healthy",
+    "worker": "running 0"
+   },
+   "page_errors": [],
+   "lews_app": "743b076580e4fa2cc642309a96143f99df885c5c",
+   "worktree_dirty": "",
+   "run_utc": "2026-12-28T04:55:02+00:00"
+  },
+  "B1": {
+   "pass": true,
+   "got": {
+    "n": 415,
+    "classes": {
+     "Normal": 214,
+     "Warning": 193,
+     "Critical": 8
+    },
+    "sim_test_macro_f1": 0.9975,
+    "vibration_threshold_g": 0.006368,
+    "agree_real": 1.0,
+    "agree_sim": 1.0,
+    "in_domain": 0
+   },
+   "expected": {
+    "n": 415,
+    "classes": {
+     "Normal": 214,
+     "Warning": 193,
+     "Critical": 8
+    },
+    "sim_test_macro_f1": 0.9975,
+    "vibration_threshold_g": 0.006368,
+    "agree_real": 1.0,
+    "agree_sim": 1.0,
+    "in_domain": 0
+   }
+  },
+  "B2": {
+   "pass": true
+  },
+  "B3": {
+   "pass": true,
+   "alerts": {
+    "run1_2112": [],
+    "run2_2212": [
+     [
+      52,
+      0.321638
+     ]
+    ],
+    "run3_2212": [
+     [
+      13,
+      0.584011
+     ]
+    ],
+    "run4_2312": [
+     [
+      10,
+      0.363179
+     ]
+    ],
+    "run5_2312": [
+     [
+      17,
+      0.308286
+     ]
+    ],
+    "run6_2412": [
+     [
+      7,
+      0.522024
+     ]
+    ],
+    "run7_2412": [
+     [
+      7,
+      0.436015
+     ]
+    ],
+    "run8_2512": [
+     [
+      8,
+      2.241754
+     ]
+    ],
+    "run9_2512": [
+     [
+      10,
+      0.509342
+     ]
+    ]
+   }
+  }
+ },
+ "phases": {
+  "không ghi giờ nước": {
+   "Normal": 83,
+   "Warning": 68,
+   "Critical": 0
+  },
+  "sau khi sụt": {
+   "Normal": 77,
+   "Warning": 22,
+   "Critical": 1
+  },
+  "trước khi tưới": {
+   "Normal": 49,
+   "Warning": 3,
+   "Critical": 0
+  },
+  "tưới tới lúc sụt": {
+   "Normal": 5,
+   "Warning": 100,
+   "Critical": 7
+  }
+ },
+ "per_run": [
+  {
+   "run": "run1_2112",
+   "n": 62,
+   "Normal": 34,
+   "Warning": 28,
+   "Critical": 0,
+   "warning_after_water_s": null,
+   "critical_vs_slide_s": null,
+   "rule_after_water_s": null,
+   "rule_vs_slide_s": null
+  },
+  {
+   "run": "run2_2212",
+   "n": 89,
+   "Normal": 49,
+   "Warning": 40,
+   "Critical": 0,
+   "warning_after_water_s": null,
+   "critical_vs_slide_s": null,
+   "rule_after_water_s": null,
+   "rule_vs_slide_s": 52.0
+  },
+  {
+   "run": "run3_2212",
+   "n": 31,
+   "Normal": 14,
+   "Warning": 17,
+   "Critical": 0,
+   "warning_after_water_s": 7.0,
+   "critical_vs_slide_s": null,
+   "rule_after_water_s": 27.0,
+   "rule_vs_slide_s": -123.0
+  },
+  {
+   "run": "run4_2312",
+   "n": 46,
+   "Normal": 14,
+   "Warning": 32,
+   "Critical": 0,
+   "warning_after_water_s": 20.0,
+   "critical_vs_slide_s": null,
+   "rule_after_water_s": 20.0,
+   "rule_vs_slide_s": -240.0
+  },
+  {
+   "run": "run5_2312",
+   "n": 43,
+   "Normal": 23,
+   "Warning": 20,
+   "Critical": 0,
+   "warning_after_water_s": 4.0,
+   "critical_vs_slide_s": null,
+   "rule_after_water_s": 44.0,
+   "rule_vs_slide_s": -81.0
+  },
+  {
+   "run": "run6_2412",
+   "n": 41,
+   "Normal": 18,
+   "Warning": 23,
+   "Critical": 0,
+   "warning_after_water_s": 14.0,
+   "critical_vs_slide_s": null,
+   "rule_after_water_s": 34.0,
+   "rule_vs_slide_s": -190.0
+  },
+  {
+   "run": "run7_2412",
+   "n": 35,
+   "Normal": 25,
+   "Warning": 9,
+   "Critical": 1,
+   "warning_after_water_s": 10.0,
+   "critical_vs_slide_s": 24.0,
+   "rule_after_water_s": 20.0,
+   "rule_vs_slide_s": -56.0
+  },
+  {
+   "run": "run8_2512",
+   "n": 36,
+   "Normal": 14,
+   "Warning": 15,
+   "Critical": 7,
+   "warning_after_water_s": 16.0,
+   "critical_vs_slide_s": -72.0,
+   "rule_after_water_s": 26.0,
+   "rule_vs_slide_s": -182.0
+  },
+  {
+   "run": "run9_2512",
+   "n": 32,
+   "Normal": 23,
+   "Warning": 9,
+   "Critical": 0,
+   "warning_after_water_s": 1.0,
+   "critical_vs_slide_s": null,
+   "rule_after_water_s": 41.0,
+   "rule_vs_slide_s": -22.0
+  }
+ ]
+}
