@@ -45,3 +45,11 @@ V4 và V0 là `EQUAL` theo quy tắc của A1. Chọn V4 là quyết định c�
 ## 6. Được viết
 
 "Dự báo chính trên nút thật là hồi quy logistic nhận 5 đặc trưng nghiêng, rung và xác suất từ mô hình của Hoàng Khắc Anh Nhật, học từ 8 lần đo có tăng cường. Bỏ từng lần đo: bắt 6/7 lần sạt, báo quá sớm hoặc sai 3/8 lần khi chấm đúng 2 phút." Phải kèm luật nghiêng (7/7, 4/8) và câu "AI2 và tăng cường không cải thiện so với mô hình 5 đặc trưng". Không đếm bản tăng cường như lần đo, không nêu 1/8 mà bỏ 3/8.
+
+## 7. Lần đo tới sau khi khóa
+
+| Lần đo | SHA256 | Gói AI chấm | p lớn nhất, V4 | p lớn nhất, V0 | Báo (V4 / V0 / luật) |
+|---|---|---|---|---|---|
+| Kịch bản 2 lần 2, không tưới, 28/12 15:15–15:25 | `7f198d67…` | 55/61 | 0,088 | 0,095 | 0 / 0 / 0 |
+
+Bản khóa V4 được commit lúc 15:20 giờ VN, file tới lúc 15:26. Chấm bằng `m17_7_score_run.py`, không học lại. Các biến thể khác của A1 cũng không báo (p lớn nhất 0,16). Đây là ca dễ: không nước thì rung nằm ở mức nền. Nó không trả lời được câu "tưới mà không sạt" của kịch bản 1.
