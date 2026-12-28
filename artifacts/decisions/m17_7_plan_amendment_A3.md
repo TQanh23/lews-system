@@ -32,6 +32,22 @@ Ngày 2026-12-28. Quynh: "do mình muốn dùng data này để finetune mô hì
 - run10–run13 không còn là lần kiểm độc lập cho V4b. Với V4 thì run10, run11, run13 vẫn là lần đo ngoài tập học.
 - Lần đo sau (cảm biến trên tấm cứng, có tưới) chấm bằng cả V4 và V4b trước khi dùng để học.
 
-## 5. Kết quả
+## 5. Kết quả (28/12, 16:49 giờ VN): `EQUAL`, giữ V4
 
-(chưa chạy)
+Bỏ từng nhóm trên 11 lần đo, trung vị 5 seed (cả 5 seed cho cùng số ở cửa sổ 120 s):
+
+| | Bắt được | Quá sớm hoặc sai, 120 s | Quá sớm hoặc sai, 180 s | Báo khi giữ góc đứng yên | Báo trước, trung vị (s) |
+|---|---|---|---|---|---|
+| V4 (giữ) | 6/7 | 3/11 | 1/11 | 6/7 | 86,5 |
+| V4b, học thêm run10, 11, 13 | 6/7 | 3/11 | 3/11 | 7/7 | 111,5 |
+| S2, thêm 14 gói đầu run12 (thăm dò) | 6/7 | 3/11 | 3/11 | 7/7 | 111,5 |
+| Luật nghiêng 0,3° | 7/7 | 4/11 | 3/11 | 0/7 theo định nghĩa | |
+
+- Gộp run8 và run9 thành một nhóm: kết luận như trên.
+- Bốn lần không sạt: cả V4 lẫn V4b không báo lần nào khi giữ lại.
+- **V4b dựa vào rung và AI2 nhiều hơn.** Hệ số của rung tăng từ 0,30 lên 0,63, của P(Warning) từ 0,33 lên 1,58; hệ số của góc giảm từ 3,30 xuống 2,76. Trên run12, V4b báo từ gói 8 (p = 0,696), lúc góc mới lệch 0,27° và luật chưa báo; V4 báo từ gói 14. Nhãn run12 không biết, nên đây là mô tả cách mô hình đổi, không tính là đúng hay sai.
+- Lý do hợp lý nhất: mọi lần không tưới đều có nhãn 0, còn gần như mọi lần tưới trong tập học đều kết thúc bằng sạt. Thêm ca khô làm "có nước rung" thành dấu hiệu mạnh hơn, đúng lối tắt đang lo. Phần báo sớm hơn của V4b ở run3 và run5 cũng nên hiểu theo hướng này.
+
+**Kết luận:** V4 vẫn là mô hình chính, prompt cho `lews-app` không đổi. Hệ số V4b khóa trong `m17_7_a3_result.json` để chấm kèm ở lần đo sau. Dữ liệu cần thêm là ca **có tưới, cảm biến đứng yên, không sạt**, không phải thêm ca khô.
+
+**Được viết:** "Học lại với 3 lần đo không tưới không cải thiện mô hình khi bỏ từng nhóm trên 11 lần đo, và làm mô hình phụ thuộc vào rung nhiều hơn." Không viết là đã finetune thành công.
