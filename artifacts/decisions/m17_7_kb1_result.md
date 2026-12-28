@@ -22,6 +22,8 @@ p của V4 ở gói 7–13: 0,196; 0,384; 0,285; 0,244; 0,343; 0,317; 0,371. T�
 - Plan không có quy tắc cho trường hợp này. Nhãn ở mục 1 vì vậy **giữ nguyên**, kèm ghi chú: tên nhãn nói về lối tắt "có nước thì báo", mà lần đo này không chứng minh được lối tắt đó. Mô hình bắt đầu báo cùng gói với luật nghiêng, khi góc đã đổi khoảng 1°.
 - Kịch bản 1 coi như **chưa trả lời được** câu "tưới mà đất đứng yên thì mô hình có báo không".
 
+**Bổ sung sau khi có điểm AI (ảnh Quynh chụp 28/12 lúc 16:51:31, sau khi kéo nilon xuống, SHA256 `09decaf9…`, không đưa vào git).** Có một vết nứt chạy gần hết bề ngang khối đất, đi qua đúng chỗ cảm biến nghiêng. Khối đất phía dưới chưa trượt hẳn. Ảnh ủng hộ việc đất đã dịch chuyển thật, tức cảm biến nghiêng không chỉ do nước hay nilon kéo. Chưa biết vết nứt mở lúc nào: ảnh chụp 46 phút sau khi file run12 kết thúc, sau cả run13 và sau khi gỡ nilon. Vì vậy kết quả ở mục 1, nhãn và việc không đưa run12 vào học đều **không đổi**.
+
 ## 3. Đọc thêm (mô tả, làm sau khi thấy số)
 
 - Trong 7 gói đầu khi tưới (70 giây), rung cao gấp khoảng 5–9 lần mức nền mà V4 không báo. Đây là một lần đo, các gói liền nhau, góc đã trôi tới 0,5°.
@@ -38,4 +40,4 @@ p của V4 ở gói 7–13: 0,196; 0,384; 0,285; 0,244; 0,343; 0,317; 0,371. T�
 
 ## 5. Được viết
 
-"Ở lần phủ nilon có tưới, cả mô hình lẫn luật nghiêng đều báo khi cảm biến nghiêng dần tới 12° dù không quan sát thấy sạt. Lần đo này không giữ được cảm biến đứng yên nên chưa dùng làm đối chứng cho rung do tưới." Không viết là mô hình đã vượt qua kịch bản 1, và không bỏ lần đo này khỏi báo cáo.
+"Ở lần phủ nilon có tưới, cả mô hình lẫn luật nghiêng đều báo khi cảm biến nghiêng dần tới 12° dù video không cho thấy sạt. Lần đo này không giữ được cảm biến đứng yên nên chưa dùng làm đối chứng cho rung do tưới. Sau khi gỡ nilon thấy một vết nứt ngang qua chỗ đặt cảm biến, không rõ nứt lúc nào." Không viết là mô hình đã vượt qua kịch bản 1, và không bỏ lần đo này khỏi báo cáo.

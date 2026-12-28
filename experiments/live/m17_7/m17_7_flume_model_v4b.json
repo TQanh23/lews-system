@@ -1,0 +1,23 @@
+{
+"model_id": "m17_7_flume_logistic_ai2_aug_v1b",
+"variant": "V4b",
+"features": ["dtilt20", "dtilt60", "tilt_abs", "vib_log", "gyro_ex", "ai2_warning", "ai2_critical"],
+"mean": [0.7182978928696804, 1.545860447347009, 2.120346907317104, 0.35346087757026895, 0.05595315229941144, 0.28466392199609436, 0.08219075445917091],
+"scale": [2.0905167309039343, 4.2368738064679485, 5.658977287122686, 0.413331166357993, 0.13812101929199516, 0.2739696075161303, 0.12792445178263787],
+"coef": [-0.9286516066209478, 1.0173032843599243, 2.763797855025795, 0.6330301442519328, 1.8675925422351944, 1.583474700735134, 0.49490734351499055],
+"intercept": -1.0753171544488331,
+"tau": 0.5,
+"n_rows": 3033,
+"seed": 17,
+"horizon_s": 120,
+"n_base_packets": 6,
+"n_rows_note": "11 measured runs plus 10 altered copies of each; the copies are not runs",
+"ai2_sha256": "77f9dbf2719519e29d47ef125d0e760381800b1eb65a521a114917fa1f2d6a82",
+"ai2_input_order": ["P(Warning)", "P(Critical)"],
+"training": {"old_runs": "m17_7_flume_model_manifest.json", "new_runs_sha256": {"run10": "95ca8eb14d49d23215951e008a596544d217467e8e3e3f868aad65d57257ff67", "run11": "7f198d67ad9e1125788e2ddaf95dbe8b05ee7d1668c2d991a0cd7934c5dd344a", "run13": "db28ec4ca5307d6030abe78476159dee29aac1048d57212149847e6f75b258fb"}},
+"fitted_by": "m17_7_a3_retrain.py",
+"threshold_selection": "fixed at 0.5 in flume_lr_plan.md section 4, not searched",
+"provenance": "PHYSICAL_SENSOR_LAB",
+"status": "COMPARISON_ONLY",
+"runs": ["run1", "run3", "run4", "run5", "run6", "run7", "run8", "run9", "run10", "run11", "run13"]
+}

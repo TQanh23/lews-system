@@ -48,6 +48,6 @@ Bỏ từng nhóm trên 11 lần đo, trung vị 5 seed (cả 5 seed cho cùng s
 - **V4b dựa vào rung và AI2 nhiều hơn.** Hệ số của rung tăng từ 0,30 lên 0,63, của P(Warning) từ 0,33 lên 1,58; hệ số của góc giảm từ 3,30 xuống 2,76. Trên run12, V4b báo từ gói 8 (p = 0,696), lúc góc mới lệch 0,27° và luật chưa báo; V4 báo từ gói 14. Nhãn run12 không biết, nên đây là mô tả cách mô hình đổi, không tính là đúng hay sai.
 - Lý do hợp lý nhất: mọi lần không tưới đều có nhãn 0, còn gần như mọi lần tưới trong tập học đều kết thúc bằng sạt. Thêm ca khô làm "có nước rung" thành dấu hiệu mạnh hơn, đúng lối tắt đang lo. Phần báo sớm hơn của V4b ở run3 và run5 cũng nên hiểu theo hướng này.
 
-**Kết luận:** V4 vẫn là mô hình chính, prompt cho `lews-app` không đổi. Hệ số V4b khóa trong `m17_7_a3_result.json` để chấm kèm ở lần đo sau. Dữ liệu cần thêm là ca **có tưới, cảm biến đứng yên, không sạt**, không phải thêm ca khô.
+**Kết luận:** V4 vẫn là mô hình chính, prompt cho `lews-app` không đổi. V4b khóa trong `m17_7_flume_model_v4b.json`; `m17_7_score_run.py` in kèm điểm của nó ở lần đo sau. Dữ liệu cần thêm là ca **có tưới, cảm biến đứng yên, không sạt**, không phải thêm ca khô.
 
 **Được viết:** "Học lại với 3 lần đo không tưới không cải thiện mô hình khi bỏ từng nhóm trên 11 lần đo, và làm mô hình phụ thuộc vào rung nhiều hơn." Không viết là đã finetune thành công.

@@ -98,10 +98,15 @@ def main():
     locked = json.loads((HERE / "m17_7_flume_model_ai2.json").read_text(encoding="utf-8"))
     print(f"V4 here against the locked file: {base.gap(locked, models['V4']):.1e}; V4b against V4: {label}")
     out = {"verdict": {"label": label, "keep": "V4b" if label == "BETTER" else "V4"},
-           "median_of_seeds": {f"{g}/{n}": r.to_dict() for (g, n), r in M.iterrows()}, "V4b": models["V4b"],
+           "median_of_seeds": {f"{g}/{n}": r.to_dict() for (g, n), r in M.iterrows()},
            "S2_kb1_first14": models["S2_kb1_first14"], "new_runs_sha256": {**NEW, **KB1}}
-    text = ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in out.items())
-    (HERE / "m17_7_a3_result.json").write_text("{\n" + text + "\n}\n", encoding="utf-8", newline="\n")
+    v4b = {**locked, **models["V4b"], "model_id": "m17_7_flume_logistic_ai2_aug_v1b", "variant": "V4b",
+           "n_rows_note": "11 measured runs plus 10 altered copies of each; the copies are not runs",
+           "training": {"old_runs": locked["training"], "new_runs_sha256": NEW}, "fitted_by": "m17_7_a3_retrain.py",
+           "status": "COMPARISON_ONLY"}
+    for name, x in {"m17_7_a3_result.json": out, "m17_7_flume_model_v4b.json": v4b}.items():  # read by m17_7_score_run.py
+        text = ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in x.items())
+        (HERE / name).write_text("{\n" + text + "\n}\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
