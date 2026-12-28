@@ -1,6 +1,6 @@
 # m17_7: kết quả kịch bản 1 (phủ nilon, có tưới), 28/12/2026 16:00–16:05
 
-File SHA256 `cca6408d490cdbaa3003f151b1fbac5c5100ba85fac270094760961096804159`, 31 gói, không mất gói. Chấm bằng `m17_7_score_run.py` với bản V4 đã khóa (`1493dff5…`, A2). Không học lại, không chỉnh ngưỡng.
+File đo `landslideds_sensors_data10.csv` (của Hoàng Khắc Anh Nhật, không đưa vào git), SHA256 `cca6408d490cdbaa3003f151b1fbac5c5100ba85fac270094760961096804159`, 31 gói, không mất gói. Chấm bằng `m17_7_score_run.py` với bản V4 đã khóa (`m17_7_flume_model_ai2.json`, SHA256 `1493dff5d77626451440110f3be0edf3dec71ea6e11d7949bd80952ef3f8b35a`, A2). Không học lại, không chỉnh ngưỡng.
 
 ## 1. Theo đúng quy tắc đã khóa
 
