@@ -84,6 +84,8 @@ P2 và P3 kiểm code trên số đã biết trước (tính thử trên cloud 2
 
 ## 6. Còn chờ Quynh
 
+(A1, 28/12: đã thử kết hợp mô hình nhỏ với AI2 và tăng cường dữ liệu, không biến thể nào hơn mô hình đã khóa; xem `m17_7_plan_amendment_A1.md`.)
+
 Mô hình làm chính trên nút thật: mô hình nhỏ (đề xuất), AI2, hoặc giữ luật. Chọn khác đề xuất thì sửa plan bằng amendment trước PR 2. PR 1 không phụ thuộc câu này.
 
 ## 7. Được viết và không được viết trong ĐATN

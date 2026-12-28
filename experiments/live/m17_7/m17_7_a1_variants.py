@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -70,16 +71,21 @@ def still(d: pd.DataFrame, rng) -> pd.DataFrame:
     return e
 
 
-def rows(d: pd.DataFrame, ts: float, run: str, model) -> pd.DataFrame:
-    F = base.features(d.rename(columns={"tilt": RAW["tilt"], "rms": RAW["rms"], "gyro": RAW["gyro"]}))
+def add_ai2(F: pd.DataFrame, model) -> pd.DataFrame:
+    """AI2 probabilities, one call for all rows (AI2 scores each packet on its own, so batching changes nothing)."""
     cols = {"moist": "feature_soil_moisture_percent", "acc": "acc_magnitude_mean_g", "rms": "dynamic_rms_g",
             "var": "dynamic_variance_m_s4", "gyro": "gyro_rms_deg_s", "tilt": "tilt_reference_mean_deg"}
-    p = model.score(d.rename(columns=cols)[list(cols.values())].to_dict("records"))["proba"]
-    F["ai2_warning"], F["ai2_critical"] = p["Warning"], p["Critical"]
-    F = F.assign(run=run, t=d["t"].to_numpy(), ts=ts)
+    p = model.score(F[list(cols)].rename(columns=cols).to_dict("records"))["proba"]
+    return F.assign(ai2_warning=np.asarray(p["Warning"]), ai2_critical=np.asarray(p["Critical"]))
+
+
+def rows(d: pd.DataFrame, ts: float, run: str, model=None) -> pd.DataFrame:
+    F = base.features(d.rename(columns={"tilt": RAW["tilt"], "rms": RAW["rms"], "gyro": RAW["gyro"]}))
+    F = F.assign(**{k: d[k].to_numpy() for k in RAW}, run=run, t=d["t"].to_numpy(), ts=ts)
     F = F[F["t"] <= ts]
     F = F[F[base.FE].notna().all(axis=1)]
-    return F.assign(y=(F["ts"] - F["t"] <= base.HORIZON_S).astype(int))
+    F = F.assign(y=(F["ts"] - F["t"] <= base.HORIZON_S).astype(int)).reset_index(drop=True)
+    return F if model is None else add_ai2(F, model)
 
 
 def training(runs: dict, names, aug: bool, with_still: bool, seed: int, model) -> pd.DataFrame:
@@ -87,12 +93,13 @@ def training(runs: dict, names, aug: bool, with_still: bool, seed: int, model) -
     out = []
     for r in names:
         d, ts = runs[r]
-        out.append(rows(d, ts, r, model))
+        out.append(rows(d, ts, r))
         if aug:
-            out += [rows(*augment(d, ts, rng), r, model) for _ in range(N_COPIES)]
+            out += [rows(*augment(d, ts, rng), r) for _ in range(N_COPIES)]
         if with_still and np.isfinite(ts):
-            out += [rows(still(d[d["t"] <= ts], rng), np.inf, r, model) for _ in range(N_STILL)]
-    return pd.concat(out, ignore_index=True)
+            out += [rows(still(d[d["t"] <= ts], rng), np.inf, r) for _ in range(N_STILL)]
+    out = pd.concat(out, ignore_index=True)
+    return out if model is None else add_ai2(out, model)
 
 
 def judge(on: np.ndarray, t: np.ndarray, ts: float) -> tuple:
@@ -101,6 +108,35 @@ def judge(on: np.ndarray, t: np.ndarray, ts: float) -> tuple:
         return False, bool(on.any()), np.nan
     win = on & (t >= ts - 180) & (t <= ts - 20)
     return bool(win.any()), bool((on & (t < ts - 180)).any()), ts - t[win][0] if win.any() else np.nan
+
+
+def run_variant(name: str, csv_dir: Path, app: Path, ai2_dir: Path) -> tuple:
+    """Leave-one-run-out of one variant, then its fit on all runs; returns (rows, frozen model)."""
+    sys.path.insert(0, str(app / "backend"))
+    from lews.lab.ai2 import Model
+    ai2, runs, out = Model(ai2_dir), raw_runs(csv_dir), []
+    aug, st, use_ai2 = VARIANTS[name]
+    fe, mod = base.FE + (AI2_FE if use_ai2 else []), ai2 if use_ai2 else None
+    for seed in SEEDS if aug else SEEDS[:1]:
+        for r, (d, ts) in runs.items():
+            T = training(runs, [x for x in runs if x != r], aug, st, seed, mod)
+            m = base.logistic().fit(T[fe], T["y"])
+            E = rows(d, ts, r, ai2)
+            S = rows(still(d[d["t"] <= ts], np.random.default_rng(1000 + seed)), np.inf, r, ai2)
+            on, ps = (m.predict_proba(x[fe])[:, 1] >= base.TAU for x in (E, S))
+            sets = {name: (on, ps)}
+            if name == "V0_locked":
+                sets["V2_v0_and_ai2"] = tuple(x & ((f["ai2_warning"] + f["ai2_critical"]) > 0.5).to_numpy()
+                                              for x, f in ((on, E), (ps, S)))
+            for v, (x, s) in sets.items():
+                hit, fa, lead = judge(x, E["t"].to_numpy(), ts)
+                out.append({"variant": v, "seed": seed, "run": r, "hit": hit, "false_alarm": fa, "lead_s": lead,
+                            "still_probe_alarm": float(s.any()) if np.isfinite(ts) else np.nan})
+    T = training(runs, list(runs), aug, st, SEEDS[0], mod)
+    m = base.logistic().fit(T[fe], T["y"])
+    return out, {"features": fe, "mean": m[0].mean_.tolist(), "scale": m[0].scale_.tolist(),
+                 "coef": m[1].coef_[0].tolist(), "intercept": float(m[1].intercept_[0]), "tau": base.TAU,
+                 "n_rows": len(T), "seed": SEEDS[0]}
 
 
 def main():
@@ -112,34 +148,10 @@ def main():
     sys.path.insert(0, str(a.app / "backend"))
     from lews.lab.ai2 import Model
     ai2 = Model(a.ai2_dir)
-    runs = raw_runs(a.csv_dir)
-    out, frozen = [], {}
-    for name, (aug, st, use_ai2) in VARIANTS.items():
-        fe = base.FE + (AI2_FE if use_ai2 else [])
-        for seed in SEEDS if aug else SEEDS[:1]:
-            for r, (d, ts) in runs.items():
-                T = training(runs, [x for x in runs if x != r], aug, st, seed, ai2)
-                m = base.logistic().fit(T[fe], T["y"])
-                E = rows(d, ts, r, ai2)
-                on = m.predict_proba(E[fe])[:, 1] >= base.TAU
-                S = rows(still(d[d["t"] <= ts], np.random.default_rng(1000 + seed)), np.inf, r, ai2)
-                probe = bool((m.predict_proba(S[fe])[:, 1] >= base.TAU).any()) if np.isfinite(ts) else np.nan
-                t = E["t"].to_numpy()
-                hit, fa, lead = judge(on, t, ts)
-                out.append({"variant": name, "seed": seed, "run": r, "hit": hit, "false_alarm": fa, "lead_s": lead,
-                            "still_probe_alarm": probe})
-                if name == "V0_locked":
-                    both = on & ((E["ai2_warning"] + E["ai2_critical"]) > 0.5).to_numpy()
-                    hit, fa, lead = judge(both, t, ts)
-                    ps = m.predict_proba(S[fe])[:, 1] >= base.TAU
-                    probe = bool((ps & ((S["ai2_warning"] + S["ai2_critical"]) > 0.5)).any()) if np.isfinite(ts) else np.nan
-                    out.append({"variant": "V2_v0_and_ai2", "seed": seed, "run": r, "hit": hit, "false_alarm": fa,
-                                "lead_s": lead, "still_probe_alarm": probe})
-        T = training(runs, list(runs), aug, st, SEEDS[0], ai2)
-        m = base.logistic().fit(T[fe], T["y"])
-        frozen[name] = {"features": fe, "mean": m[0].mean_.tolist(), "scale": m[0].scale_.tolist(),
-                        "coef": m[1].coef_[0].tolist(), "intercept": float(m[1].intercept_[0]), "tau": base.TAU,
-                        "n_rows": len(T), "seed": SEEDS[0]}
+    with ProcessPoolExecutor() as ex:
+        jobs = {n: ex.submit(run_variant, n, a.csv_dir, a.app, a.ai2_dir) for n in VARIANTS}
+        res = {n: j.result() for n, j in jobs.items()}
+    out, frozen = [x for n in res for x in res[n][0]], {n: res[n][1] for n in res}
     T = pd.DataFrame(out)
     T.to_csv(HERE / "m17_7_a1_per_run.csv", index=False, lineterminator="\n")
     g = T.groupby(["variant", "seed"]).agg(hit=("hit", "sum"), false_alarm=("false_alarm", "sum"),
