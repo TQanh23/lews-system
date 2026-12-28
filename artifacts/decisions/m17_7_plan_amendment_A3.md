@@ -56,6 +56,6 @@ Bỏ từng nhóm trên 11 lần đo, trung vị 5 seed (cả 5 seed cho cùng s
 
 | Lần đo | SHA256 | Gói AI chấm | p lớn nhất V4 / V4b / V0 | Báo |
 |---|---|---|---|---|
-| run14, 28/12 15:28–15:38 (đo giữa run11 và run12), rung ở mức nền; chưa có xác nhận là không tưới | `bc0384e7…` | 55/61 | 0,095 / 0,017 / 0,099 | không; luật cũng không |
+| run14, 28/12 15:28–15:38 (đo giữa run11 và run12), không tưới, giữ nguyên đất (Quynh đã xác nhận) | `bc0384e7…` | 55/61 | 0,095 / 0,017 / 0,099 | không; luật cũng không |
 
 Chấm bằng các bản đã khóa, không dùng để học lại. Cùng khối đất với run10, run11 và run13 nên không tính là một điều kiện mới.
