@@ -1,0 +1,56 @@
+{
+ "model_id": "m17_7_flume_logistic_v1",
+ "model_file": "m17_7_flume_model.json",
+ "model_sha256": "5a0643bebacf8d3c5329299929cdb301307cce91714700190abe359624e30d5a",
+ "dataset": "measured flume CSVs of Hoang Khac Anh Nhat (PHYSICAL_SENSOR_LAB), not in git; in lews-app: backend/results/lab/",
+ "columns_used": [
+  "packetSeq",
+  "windowEndMillis",
+  "measurementTime",
+  "tilt_reference_mean_deg",
+  "dynamic_rms_g",
+  "gyro_rms_deg_s"
+ ],
+ "features": [
+  "dtilt20",
+  "dtilt60",
+  "tilt_abs",
+  "vib_log",
+  "gyro_ex"
+ ],
+ "threshold_selection": "fixed at 0.5 in flume_lr_plan.md section 4, not searched",
+ "training": {
+  "run1": {
+   "sha256": "6f8b1457009b15bea7a044cf639a7db69a7f8e61c153857ddb9209d1ecba4907",
+   "rows": 62
+  },
+  "run3": {
+   "sha256": "ef0dff0576d99d38bf9ba73e249cebd758f8c1d8bb053674ed27e7b9637d11dd",
+   "rows": 31
+  },
+  "run4": {
+   "sha256": "8eb5c9bc5bc1acc27cc5dd90933de638f0f72e754a859d58819f76ff111ce6d7",
+   "rows": 46
+  },
+  "run5": {
+   "sha256": "1e9da75fad5d08189c263361415bc44469de1ccff4e1354197bc785baaaffe34",
+   "rows": 43
+  },
+  "run6": {
+   "sha256": "735c08d5e0e527625818eb7d934d6565a2d0aae5a8a6707ed997b7af84bf93ab",
+   "rows": 41
+  },
+  "run7": {
+   "sha256": "e958ca05e3cac11f6d2b34aae992f6c4b41f160011e1986b283648d44af87d7e",
+   "rows": 35
+  },
+  "run8": {
+   "sha256": "e3f5a3ca8efcceeca2d6c73e29a7f07a0e7cb98d3f07e668b9871f5afd2f9509",
+   "rows": 36
+  },
+  "run9": {
+   "sha256": "42348932d8b101edb70d406d4289fa9f032c2f39ac0f895c162be9bee35ec9fe",
+   "rows": 32
+  }
+ }
+}

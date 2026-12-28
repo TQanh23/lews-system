@@ -30,9 +30,11 @@ Script `experiments/live/m17_7/m17_7_flume_model.py`. Đặc trưng, nhãn, các
 
 "Bắt được" = có báo trong khoảng 180 s tới 20 s trước vách sụt. "Báo sai" = báo sớm hơn 180 s, hoặc có báo ở lần không sạt.
 
+Cửa sổ 180 s lấy từ `flume_lr_plan.md`, rộng hơn nhãn học (120 s), nên bảng trên chấm nhẹ hơn câu "sạt trong 2 phút tới". Chấm lại với 120 s (thêm sau góp ý trên PR, không thay bảng chính): số bắt được giữ nguyên, số báo quá sớm hoặc sai là logistic 3, rừng 3, chỉ rung 3, luật 4, đồng hồ 2. Khi viết "2 phút tới" thì phải kèm số 3/8 này.
+
 Đọc bảng này: mô hình **không hơn** luật nghiêng, và ở lần 3, 5, 6, 7 nó báo muộn hơn luật khoảng 10–60 s. Một cái đồng hồ cũng bắt được 5/7, nên dữ liệu chưa tách được "sắp sạt" khỏi "đã tưới được một lúc". Độ ẩm không dùng làm đặc trưng: ở lần đo không tưới 28/12 nó vẫn tăng 41 → 79 %.
 
-Bản khóa: `m17_7_flume_model.json` (chỉ có hệ số, SHA256 `5a0643bebacf8d3c5329299929cdb301307cce91714700190abe359624e30d5a`), học trên cả 8 lần, τ = 0,5.
+Bản khóa: `m17_7_flume_model.json` (chỉ có hệ số, SHA256 `5a0643bebacf8d3c5329299929cdb301307cce91714700190abe359624e30d5a`), học trên cả 8 lần, τ = 0,5. SHA256 đầy đủ của 8 file CSV, các cột và thứ tự đặc trưng nằm ở `m17_7_flume_model_manifest.json`; script kiểm trước khi học.
 
 **Lần đo mới đầu tiên** (kịch bản 2, không tưới, 28/12 14:46, SHA256 `95ca8eb1…`): 56 gói chấm được, p lớn nhất 0,15, không gói nào báo; luật cũng không báo. Bản khóa được tính sau khi file này về và sau khi biết tóm tắt của nó, nhưng file không nằm trong tập học.
 

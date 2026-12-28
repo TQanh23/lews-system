@@ -21,8 +21,11 @@ from sklearn.preprocessing import StandardScaler
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "m17_7_flume_model.json"
+MANIFEST = HERE / "m17_7_flume_model_manifest.json"  # full SHA256 of the CSVs, columns, model file
 FE = ["dtilt20", "dtilt60", "tilt_abs", "vib_log", "gyro_ex"]
 TAU, HORIZON_S, N_BASE = 0.5, 120, 6
+EARLY_S, LATE_S = 180, 20  # hit window of flume_lr_plan.md; wider than HORIZON_S, so 120 s is reported beside it
+COLUMNS = ["packetSeq", "windowEndMillis", "measurementTime", "tilt_reference_mean_deg", "dynamic_rms_g", "gyro_rms_deg_s"]
 # run: (first 10 hex of the SHA256, water on = video start, slide = first frame of the scarp); local time, labels +-5-10 s
 RUNS = {
     "run1": ("6f8b145700", None, None),  # 21/12, no slide, flat base; longest part with continuous packetSeq
@@ -49,12 +52,35 @@ def read(p) -> pd.DataFrame:
     return pd.read_csv(p, encoding="utf-8-sig", index_col=False)
 
 
-def load(csv_dir: Path) -> pd.DataFrame:
-    by_sha = {hashlib.sha256(p.read_bytes()).hexdigest()[:10]: p for p in csv_dir.iterdir()
+def find_runs(csv_dir: Path) -> dict:
+    """{run: path} of the training CSVs, by full SHA256 (manifest), with their columns checked."""
+    want = json.loads(MANIFEST.read_text(encoding="utf-8"))["training"]
+    by_sha = {hashlib.sha256(p.read_bytes()).hexdigest(): p for p in csv_dir.iterdir()
               if p.is_file() and p.stat().st_size < 200_000}
+    out = {}
+    for run, (sha10, _, _) in RUNS.items():
+        full = want[run]["sha256"]
+        if not full.startswith(sha10) or full not in by_sha:
+            raise ValueError(f"{run}: no CSV with SHA256 {full}")
+        out[run] = by_sha[full]
+        if missing := set(COLUMNS) - set(read(out[run]).columns):
+            raise ValueError(f"{run}: columns missing {sorted(missing)}")
+    return out
+
+
+def judge(on: np.ndarray, t: np.ndarray, ts: float, early: float = EARLY_S) -> tuple:
+    """(hit, false alarm, lead) of one run: hit = an alarm from `early` to LATE_S seconds before the slide."""
+    if not np.isfinite(ts):
+        return False, bool(on.any()), np.nan
+    win = on & (t >= ts - early) & (t <= ts - LATE_S)
+    return bool(win.any()), bool((on & (t < ts - early)).any()), ts - t[win][0] if win.any() else np.nan
+
+
+def load(csv_dir: Path) -> pd.DataFrame:
+    paths = find_runs(csv_dir)
     parts = []
-    for run, (sha, on, slide) in RUNS.items():
-        d = read(by_sha[sha])
+    for run, (_, on, slide) in RUNS.items():
+        d = read(paths[run])
         if slide is None:
             seg = (d["packetSeq"].diff().fillna(1) != 1).cumsum()
             d = d[seg == d.groupby(seg).size().idxmax()].reset_index(drop=True)
@@ -93,10 +119,9 @@ def loro(A: pd.DataFrame) -> pd.DataFrame:
             i = A["run"] == r
             t, ts, x = A.loc[i, "t"].to_numpy(), A.loc[i, "ts"].iloc[0], a[i].to_numpy()
             slide = np.isfinite(ts)
-            win = x & (t >= ts - 180) & (t <= ts - 20) if slide else np.zeros(len(t), bool)
-            rows.append({"detector": name, "run": r, "slide": slide, "hit": bool(win.any()),
-                         "false_alarm": bool((x & (t < ts - 180)).any()) if slide else bool(x.any()),
-                         "lead_s": ts - t[win][0] if win.any() else np.nan,
+            (hit, false, lead), (hit_h, false_h, _) = judge(x, t, ts), judge(x, t, ts, HORIZON_S)
+            rows.append({"detector": name, "run": r, "slide": slide, "hit": hit, "false_alarm": false, "lead_s": lead,
+                         "hit_120": hit_h, "false_alarm_120": false_h,
                          "first_alarm_before_slide_s": ts - t[x][0] if slide and x.any() else np.nan})
     return pd.DataFrame(rows)
 
@@ -113,6 +138,14 @@ def freeze(A: pd.DataFrame) -> dict:
             "provenance": "PHYSICAL_SENSOR_LAB", "status": "EXPLORATORY_N8"}
 
 
+def gap(a: dict, b: dict) -> float:
+    """Largest difference of the numbers that decide the score; the ordered feature names must be the same."""
+    if a["features"] != b["features"]:
+        raise ValueError(f"features differ: {a['features']} / {b['features']}")
+    v = [np.r_[m["mean"], m["scale"], m["coef"], m["intercept"], m["tau"]] for m in (a, b)]
+    return float(np.abs(v[0] - v[1]).max())
+
+
 def score(model: dict, F: pd.DataFrame) -> np.ndarray:
     z = (F[model["features"]] - model["mean"]) / model["scale"]
     return 1 / (1 + np.exp(-(z.to_numpy() @ np.array(model["coef"]) + model["intercept"])))
@@ -126,7 +159,8 @@ if __name__ == "__main__":
     A = load(a.csv_dir)
     T = loro(A)
     print(T.groupby("detector", sort=False).agg(hit=("hit", "sum"), false_alarm=("false_alarm", "sum"),
-                                                median_lead_s=("lead_s", "median")))
+                                                median_lead_s=("lead_s", "median"), hit_120=("hit_120", "sum"),
+                                                false_alarm_120=("false_alarm_120", "sum")).to_string())
     print(T.pivot(index="detector", columns="run", values="first_alarm_before_slide_s"))
     model = freeze(A)
     W = A[(A["t"] > 0) & np.isfinite(A["ts"])].copy()  # watering only: tilt held still, vibration as measured
@@ -135,8 +169,7 @@ if __name__ == "__main__":
     text = json.dumps(model, indent=1, ensure_ascii=False) + "\n"
     if OUT.exists():
         old = json.loads(OUT.read_text(encoding="utf-8"))
-        gap = max(abs(x - y) for x, y in zip(old["coef"] + [old["intercept"]], model["coef"] + [model["intercept"]]))
-        print(f"frozen file kept; largest coefficient difference of this refit: {gap:.2e}")
+        print(f"frozen file kept; largest parameter difference of this refit: {gap(old, model):.2e}")
         model = old
     else:
         OUT.write_text(text, encoding="utf-8", newline="\n")

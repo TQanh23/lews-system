@@ -52,7 +52,10 @@ Bảy lần có sạt, một lần không sạt. Biến thể có tăng cường
 - **Tăng cường thường (V3, V4) không hơn**, và ở phép thử phụ còn báo khi góc giữ yên nhiều hơn (6/7 so với 3/7).
 - **V5, V6 đổi lấy:** lần đo 4 hết báo quá sớm, lần đo 9 (sạt nhanh) bị bỏ lỡ. 0/7 ở phép thử phụ là do cách dạy, không phải bằng chứng. Hệ số cho thấy mô hình dồn trọng số sang góc nghiêng (4,56 so với 2,14).
 - Không biến thể nào báo ở lần không tưới 28/12 (p lớn nhất 0,14–0,20).
-- Kiểm tra: V0 tính lại trong script này có hệ số bằng file đã khóa (sai số ≤ 1e−9).
+- Kiểm tra: V0 tính lại trong script này có hệ số bằng file đã khóa (lệch lớn nhất của mean, scale, coef, intercept, τ là 0).
+
+- **Chấm lại với cửa sổ 120 s** (bằng nhãn học; thêm sau góp ý trên PR): số bắt được không đổi, báo quá sớm hoặc sai là 3/8 cho V0–V4 và 2/8 cho V5, V6. Lợi thế 1/8 của V4 biến mất. Không biến thể nào hơn V0 từ 2 lần đo.
+- V2 ban đầu tính bằng P(Warning) + P(Critical) > 0,5; đã sửa thành nhãn AI2 khác Normal như mục 1. Kết quả từng lần đo không đổi.
 
 **Kết luận:** V0 giữ nguyên là mô hình chính. Hệ số của 6 mô hình học trên cả 8 lần đo đã khóa trong `m17_7_a1_models.json` để chấm kèm ở kịch bản 1. V5 là biến thể đáng xem nhất ở kịch bản 1: nếu đo thật mà V0 báo sai còn V5 thì không, đó là lý do để mở một amendment mới, không phải để đổi ngay.
 

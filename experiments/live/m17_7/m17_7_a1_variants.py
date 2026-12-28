@@ -5,7 +5,6 @@ training part. The variants, the ranges and the verdict rule are fixed in the am
 Run (venv of lews-app): python experiments/live/m17_7/m17_7_a1_variants.py --csv-dir <CSVs> --app <lews-app> --ai2-dir <dir>
 """
 import argparse
-import hashlib
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -31,11 +30,9 @@ VARIANTS = {  # name: (augmented copies, still copies, AI2 probabilities as feat
 
 
 def raw_runs(csv_dir: Path) -> dict:
-    by_sha = {hashlib.sha256(p.read_bytes()).hexdigest()[:10]: p for p in csv_dir.iterdir()
-              if p.is_file() and p.stat().st_size < 200_000}
-    out = {}
-    for run, (sha, on, slide) in base.RUNS.items():
-        d = base.read(by_sha[sha])
+    paths, out = base.find_runs(csv_dir), {}
+    for run, (_, on, slide) in base.RUNS.items():
+        d = base.read(paths[run])
         if slide is None:
             seg = (d["packetSeq"].diff().fillna(1) != 1).cumsum()
             d = d[seg == d.groupby(seg).size().idxmax()].reset_index(drop=True)
@@ -75,8 +72,9 @@ def add_ai2(F: pd.DataFrame, model) -> pd.DataFrame:
     """AI2 probabilities, one call for all rows (AI2 scores each packet on its own, so batching changes nothing)."""
     cols = {"moist": "feature_soil_moisture_percent", "acc": "acc_magnitude_mean_g", "rms": "dynamic_rms_g",
             "var": "dynamic_variance_m_s4", "gyro": "gyro_rms_deg_s", "tilt": "tilt_reference_mean_deg"}
-    p = model.score(F[list(cols)].rename(columns=cols).to_dict("records"))["proba"]
-    return F.assign(ai2_warning=np.asarray(p["Warning"]), ai2_critical=np.asarray(p["Critical"]))
+    s = model.score(F[list(cols)].rename(columns=cols).to_dict("records"))
+    return F.assign(ai2_warning=np.asarray(s["proba"]["Warning"]), ai2_critical=np.asarray(s["proba"]["Critical"]),
+                    ai2_label=s["label"])
 
 
 def rows(d: pd.DataFrame, ts: float, run: str, model=None) -> pd.DataFrame:
@@ -102,14 +100,6 @@ def training(runs: dict, names, aug: bool, with_still: bool, seed: int, model) -
     return out if model is None else add_ai2(out, model)
 
 
-def judge(on: np.ndarray, t: np.ndarray, ts: float) -> tuple:
-    """(hit, false alarm, lead) of one run, as m17_7_flume_model.loro."""
-    if not np.isfinite(ts):
-        return False, bool(on.any()), np.nan
-    win = on & (t >= ts - 180) & (t <= ts - 20)
-    return bool(win.any()), bool((on & (t < ts - 180)).any()), ts - t[win][0] if win.any() else np.nan
-
-
 def run_variant(name: str, csv_dir: Path, app: Path, ai2_dir: Path) -> tuple:
     """Leave-one-run-out of one variant, then its fit on all runs; returns (rows, frozen model)."""
     sys.path.insert(0, str(app / "backend"))
@@ -126,11 +116,13 @@ def run_variant(name: str, csv_dir: Path, app: Path, ai2_dir: Path) -> tuple:
             on, ps = (m.predict_proba(x[fe])[:, 1] >= base.TAU for x in (E, S))
             sets = {name: (on, ps)}
             if name == "V0_locked":
-                sets["V2_v0_and_ai2"] = tuple(x & ((f["ai2_warning"] + f["ai2_critical"]) > 0.5).to_numpy()
+                sets["V2_v0_and_ai2"] = tuple(x & (f["ai2_label"] != "Normal").to_numpy()
                                               for x, f in ((on, E), (ps, S)))
             for v, (x, s) in sets.items():
-                hit, fa, lead = judge(x, E["t"].to_numpy(), ts)
+                t = E["t"].to_numpy()
+                (hit, fa, lead), (hit_h, fa_h, _) = base.judge(x, t, ts), base.judge(x, t, ts, base.HORIZON_S)
                 out.append({"variant": v, "seed": seed, "run": r, "hit": hit, "false_alarm": fa, "lead_s": lead,
+                            "hit_120": hit_h, "false_alarm_120": fa_h,
                             "still_probe_alarm": float(s.any()) if np.isfinite(ts) else np.nan})
     T = training(runs, list(runs), aug, st, SEEDS[0], mod)
     m = base.logistic().fit(T[fe], T["y"])
@@ -155,7 +147,8 @@ def main():
     T = pd.DataFrame(out)
     T.to_csv(HERE / "m17_7_a1_per_run.csv", index=False, lineterminator="\n")
     g = T.groupby(["variant", "seed"]).agg(hit=("hit", "sum"), false_alarm=("false_alarm", "sum"),
-                                           median_lead_s=("lead_s", "median"), still_probe=("still_probe_alarm", "sum"))
+                                           median_lead_s=("lead_s", "median"), still_probe=("still_probe_alarm", "sum"),
+                                           hit_120=("hit_120", "sum"), false_alarm_120=("false_alarm_120", "sum"))
     print(g.to_string())
     v0 = g.loc[("V0_locked", SEEDS[0])]
     verdict = {}
@@ -163,7 +156,7 @@ def main():
         m = g.loc[name].median()
         dh, df = m["hit"] - v0["hit"], v0["false_alarm"] - m["false_alarm"]
         verdict[name] = {"hit": m["hit"], "false_alarm": m["false_alarm"], "median_lead_s": m["median_lead_s"],
-                         "still_probe": m["still_probe"],
+                         "still_probe": m["still_probe"], "hit_120": m["hit_120"], "false_alarm_120": m["false_alarm_120"],
                          "label": "REFERENCE" if name == "V0_locked" else
                          "BETTER" if min(dh, df) >= 0 and max(dh, df) >= 2 else
                          "WORSE" if max(dh, df) <= 0 and min(dh, df) <= -2 else "EQUAL"}
@@ -171,8 +164,8 @@ def main():
     for name, x in {"m17_7_a1_verdict.json": verdict, "m17_7_a1_models.json": frozen}.items():
         lines = ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in x.items())
         (HERE / name).write_text("{\n" + lines + "\n}\n", encoding="utf-8", newline="\n")
-    print("V0 equals the locked file:", np.allclose(frozen["V0_locked"]["coef"], json.loads(
-        base.OUT.read_text(encoding="utf-8"))["coef"], atol=1e-9))
+    locked = json.loads(base.OUT.read_text(encoding="utf-8"))
+    print(f"V0 against the locked file, largest difference over all scoring parameters: {base.gap(locked, frozen['V0_locked']):.2e}")
     for f in a.new:
         d = base.read(f)
         d = pd.DataFrame({k: d[c].astype(float) for k, c in RAW.items()}).assign(t=np.arange(len(d)) * 10.0)
