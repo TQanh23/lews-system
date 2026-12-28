@@ -40,6 +40,7 @@ def raw_runs(csv_dir: Path) -> dict:
         else:
             t = (pd.to_datetime(d["measurementTime"]) - pd.Timestamp(on)).dt.total_seconds()
             ts = (pd.Timestamp(slide) - pd.Timestamp(on)).total_seconds()
+        base.consecutive(d, run)
         out[run] = (pd.DataFrame({k: d[c].astype(float) for k, c in RAW.items()}).assign(t=t.astype(float)), ts)
     return out
 

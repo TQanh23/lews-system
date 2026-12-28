@@ -68,6 +68,12 @@ def find_runs(csv_dir: Path) -> dict:
     return out
 
 
+def consecutive(d: pd.DataFrame, run: str):
+    """features() counts rows, the scorer of a live session counts packetSeq: the same only when no packet is missing."""
+    if not (d["packetSeq"].diff().dropna() == 1).all():
+        raise ValueError(f"{run}: packets missing, cannot be used for training")
+
+
 def judge(on: np.ndarray, t: np.ndarray, ts: float, early: float = EARLY_S) -> tuple:
     """(hit, false alarm, lead) of one run: hit = an alarm from `early` to LATE_S seconds before the slide."""
     if not np.isfinite(ts):
@@ -88,6 +94,7 @@ def load(csv_dir: Path) -> pd.DataFrame:
         else:
             t = (pd.to_datetime(d["measurementTime"]) - pd.Timestamp(on)).dt.total_seconds()
             ts = (pd.Timestamp(slide) - pd.Timestamp(on)).total_seconds()
+        consecutive(d, run)
         F = features(d).assign(run=run, t=t, ts=ts)
         F = F[F["t"] <= ts]
         parts.append(F.assign(y=(F["ts"] - F["t"] <= HORIZON_S).astype(int)))
