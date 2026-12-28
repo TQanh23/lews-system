@@ -48,7 +48,7 @@ Bảy lần có sạt, một lần không sạt. Biến thể có tăng cường
 | V5 tăng cường + đứng yên giả định | 5/7 | 1/8 | 110,0 | 0/7 | `EQUAL` |
 | V6 = V5 + AI2 | 5/7 | 1/8 | 110,0 | 0/7 | `EQUAL` |
 
-- **AI2 không thêm được gì đo được.** V2 trùng V0 ở cả 8 lần đo: mỗi khi V0 báo đúng thì AI2 đã khác Normal. m17_6 cho thấy ranh giới Normal của AI2 là một ngưỡng rung, mà rung đã là đầu vào của V0.
+- **AI2 không thêm được gì đo được.** V2 cho kết quả trùng V0 ở cả 8 lần đo: lúc V0 bắt đầu báo thì AI2 đã khác Normal. m17_6 cho thấy ranh giới Normal của AI2 là một ngưỡng rung, mà rung đã là đầu vào của V0.
 - **Tăng cường thường (V3, V4) không hơn**, và ở phép thử phụ còn báo khi góc giữ yên nhiều hơn (6/7 so với 3/7).
 - **V5, V6 đổi lấy:** lần đo 4 hết báo quá sớm, lần đo 9 (sạt nhanh) bị bỏ lỡ. 0/7 ở phép thử phụ là do cách dạy, không phải bằng chứng. Hệ số cho thấy mô hình dồn trọng số sang góc nghiêng (4,56 so với 2,14).
 - Không biến thể nào báo ở lần không tưới 28/12 (p lớn nhất 0,14–0,20).

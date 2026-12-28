@@ -169,7 +169,8 @@ def main():
                          "WORSE" if max(dh, df) <= 0 and min(dh, df) <= -2 else "EQUAL"}
     print(pd.DataFrame(verdict).T.to_string())
     for name, x in {"m17_7_a1_verdict.json": verdict, "m17_7_a1_models.json": frozen}.items():
-        (HERE / name).write_text(json.dumps(x, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        lines = ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in x.items())
+        (HERE / name).write_text("{\n" + lines + "\n}\n", encoding="utf-8", newline="\n")
     print("V0 equals the locked file:", np.allclose(frozen["V0_locked"]["coef"], json.loads(
         base.OUT.read_text(encoding="utf-8"))["coef"], atol=1e-9))
     for f in a.new:
