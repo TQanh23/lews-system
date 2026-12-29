@@ -103,30 +103,51 @@
     "normal": {
      "level": "Normal",
      "alert": null,
+     "says_moving": true,
+     "says_was_critical": false,
+     "says_no_sign": false,
      "says_no_critical": false,
-     "sha256": "7e37234b33f6921828b54f9485f0cf3e2d654603f40d79484fb9a8680a23d92e"
+     "sha256": "15f1cdb79391915f77110723fb82a796e200a7c95ab2292758b8e455b7a3ef89"
     },
     "warning": {
      "level": "Warning",
      "alert": "Warning",
+     "says_moving": false,
+     "says_was_critical": false,
+     "says_no_sign": false,
      "says_no_critical": false,
      "sha256": "893ca37e601a9e4a5f3b271505ed79b7c42a8c58955c5566f163ee2199a84970"
     },
     "critical": {
      "level": "Critical",
      "alert": "Critical",
+     "says_moving": false,
+     "says_was_critical": false,
+     "says_no_sign": false,
      "says_no_critical": false,
      "sha256": "d5c1c074af0d76b7c2f7b8ec46deb016887ae8fe828b8e36f96904003ce43bf1"
+    },
+    "back_to_normal": {
+     "level": "Normal",
+     "alert": "Critical",
+     "says_moving": false,
+     "says_was_critical": true,
+     "says_no_sign": false,
+     "says_no_critical": false,
+     "sha256": "1cb70587bbef23b37bb46f6fed30b79ccaa4afe09f5b54298f5173bc856098d3"
     },
     "ai2_off": {
      "level": "Warning",
      "alert": "Warning",
+     "says_moving": false,
+     "says_was_critical": false,
+     "says_no_sign": false,
      "says_no_critical": true,
      "sha256": "e2d8757752607a9d83060e19cfeaf10303357ca89c6ef2b82f5e6ee15854c1ef"
     }
    },
    "shots": "not in git: they show measured curves",
-   "lews_app": "821de64fe43b935282731f1f1d0054dd0eda7554"
+   "lews_app": "e95c9590298e9e167667f6ee15a531aeb1511506"
   }
  },
  "label": "M17_8_REPLAY_ONLY",
