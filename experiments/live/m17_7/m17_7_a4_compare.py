@@ -62,7 +62,7 @@ def fit(name: str, X, y, seed: int):
 
 def fit_normal(name: str, X, seed: int):
     if name == "IF":
-        m = IsolationForest(500, random_state=seed).fit(X)
+        m = IsolationForest(n_estimators=500, random_state=seed).fit(X)
         return lambda x: -m.decision_function(x)
     mu, inv = X.mean().to_numpy(), np.linalg.inv(np.cov(X.to_numpy().T))
     return lambda x: np.einsum("ij,jk,ik->i", x.to_numpy() - mu, inv, x.to_numpy() - mu) - chi2.ppf(0.999, len(mu))

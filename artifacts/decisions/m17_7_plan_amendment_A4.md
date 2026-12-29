@@ -41,6 +41,42 @@ Ngày 2026-12-29. Quynh hỏi: "tại sao lại chọn mô hình đó", "có th�
 - Được đưa cả bảng vào báo cáo, gồm cả mô hình tốt hơn V4 nếu có, luật nghiêng, đồng hồ và n = 8.
 - Không viết "V4 được chọn vì tốt nhất". Lý do chọn là lý do thiết kế: ít tham số so với 8 lần đo, đọc được hệ số, chạy bằng numpy không cần nạp file joblib.
 
-## 5. Kết quả
+## 5. Kết quả (chạy 29/12, sau commit `b78deff`)
 
-Chưa chạy.
+Lần chạy đầu dừng vì lỗi gọi `IsolationForest` (thiếu tên tham số `n_estimators`), chưa in ra số nào. Đã sửa một từ đó, không đổi tham số nào, rồi chạy lại. Kiểm tra: LR cấu hình (a) trùng V4 của A1 và LR cấu hình (b) trùng V0 của A1 ở mọi lần đo.
+
+Trung vị 5 seed. "Báo trúng" trên 7 lần sạt; "báo sớm hoặc sai" trên 8 lần đo; "góc đứng yên" là số lần báo trên 7 lần của phép thử đặt ra; "không tưới" trên 4 lần ngày 28/12.
+
+| Mô hình | Báo trúng | Sớm/sai, 120 s | Sớm/sai, 180 s | Góc đứng yên | Không tưới | AUC gói | F1 gói | So với V4 |
+|---|---|---|---|---|---|---|---|---|
+| **(a) 7 đầu vào, có tăng cường** | | | | | | | | |
+| Logistic (V4, đang dùng) | 6/7 | 3/8 | 1/8 | 6/7 | 0/4 | 0,843 | 0,791 | mốc |
+| Random Forest | 6/7 | 3/8 | 2/8 | 7/7 | 0/4 | 0,852 | 0,787 | EQUAL |
+| Gradient boosting | 6/7 | 4/8 | 2/8 | 7/7 | 4/4 | 0,885 | 0,792 | EQUAL |
+| SVM RBF | 6/7 | 3/8 | 2/8 | 5/7 | 0/4 | 0,830 | 0,806 | EQUAL |
+| kNN | 6/7 | 3/8 | 2/8 | 7/7 | 0/4 | 0,734 | 0,662 | EQUAL |
+| Mạng nơ-ron 8 nút | 6/7 | 3/8 | 2/8 | 7/7 | 0/4 | 0,787 | 0,736 | EQUAL |
+| **(b) 5 đầu vào, không tăng cường** | | | | | | | | |
+| Logistic (V0) | 6/7 | 3/8 | 2/8 | 3/7 | 0/4 | 0,887 | 0,770 | EQUAL |
+| Random Forest | 6/7 | 3/8 | 2/8 | 7/7 | 1/4 | 0,872 | 0,782 | EQUAL |
+| Gradient boosting | 6/7 | 4/8 | 2/8 | 7/7 | 4/4 | 0,863 | 0,800 | EQUAL |
+| SVM RBF | 6/7 | 2/8 | 1/8 | 1/7 | 0/4 | 0,848 | 0,843 | EQUAL |
+| kNN | 6/7 | 3/8 | 2/8 | 5/7 | 0/4 | 0,858 | 0,773 | EQUAL |
+| Mạng nơ-ron 8 nút | 6/7 | 3/8 | 2/8 | 3/7 | 0/4 | 0,879 | 0,775 | EQUAL |
+| **Không nhãn, học từ 4 lần không tưới** | | | | | | | | |
+| Mahalanobis | 7/7 | 6/8 | 4/8 | 7/7 | không tính | 0,918 | 0,741 | EQUAL |
+| Isolation Forest | 7/7 | 6/8 | 5/8 | 7/7 | không tính | 0,841 | 0,714 | EQUAL |
+| **Không học** | | | | | | | | |
+| Luật nghiêng 0,3° | 7/7 | 4/8 | 3/8 | 0/7 | 0/4 | 0,859 | 0,792 | EQUAL |
+| Đồng hồ 90 s sau khi mở nước | 5/7 | 2/8 | 0/8 | không tính | không tính | 0,884 | 0,738 | EQUAL |
+
+Dao động theo seed, theo từng lần đo và lead ở `experiments/live/m17_7/m17_7_a4_result.json` và `m17_7_a4_per_run.parquet`.
+
+Đọc bảng:
+
+- **Không mô hình nào tốt hơn V4 theo quy tắc đã chốt**, và V4 cũng không tốt hơn mô hình nào. Mọi mô hình có nhãn báo trúng 6/7; chỗ báo sớm chỉ hơn kém nhau một lần đo.
+- Các mô hình sai ở gần như cùng những lần đo: bỏ sót run7, báo quá sớm chủ yếu ở run4, run6, run8. Với 8 lần đo, dữ liệu nhiều khả năng là chỗ giới hạn hơn là loại mô hình (suy luận).
+- SVM 5 đầu vào có số đẹp nhất: báo sớm hoặc sai ít hơn V4 một lần, và chỉ báo 1/7 ở phép thử góc đứng yên. Một lần chưa đủ gọi là tốt hơn. Dự đoán ở mục 3 đúng; không đổi mô hình.
+- Gradient boosting báo cả 4 lần không tưới, ở cả hai cấu hình. Đây là điểm yếu rõ nhất trong bảng.
+- Hai cách không nhãn báo trúng cả 7 lần nhưng báo sớm hoặc sai 6/8: chúng nhận ra lúc nước bắt đầu chảy. Nhãn `EQUAL` của chúng là do hơn một lần trúng và kém ba lần báo sớm, tức hai mặt trái nhau, không phải do ngang nhau.
+- AUC theo gói xếp hạng khác hẳn cách đếm theo lần đo (Mahalanobis cao nhất nhưng báo sớm nhiều nhất), nên không dùng AUC để kết luận.
