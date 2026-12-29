@@ -373,7 +373,7 @@ def l6(app: Path, files, tmp: Path, a) -> dict:
 
 
 def l7(a, files) -> dict:
-    """The page from Docker (profile lab), one measured file played in steps; the AI2 container is stopped for the last picture."""
+    """The page from Docker (profile lab), one measured file played to its end in steps, then its start again; the AI2 container is stopped for the last picture."""
     import shlex
 
     from playwright.sync_api import sync_playwright
@@ -390,6 +390,12 @@ def l7(a, files) -> dict:
     def feed(lo, hi, n):
         for p in rows[lo:hi]:
             assert clients.send(a.lab, p, f"replay:{sha(f)[:8]}:{stamp}.{n}") == "ok"
+
+    def ack_all():  # so that a picture shows only its own alert
+        for x in json.load(clients.OPENER.open(a.lab + "/lab-api/alerts")):
+            if not x["acked_at"]:
+                clients.OPENER.open(urllib.request.Request(f"{a.lab}/lab-api/alerts/{x['alert_id']}/ack", method="POST"))
+    ack_all()
     with sync_playwright() as pw:
         b = pw.chromium.launch(channel="msedge")
         pg, errors = b.new_page(viewport={"width": 1280, "height": 1500}), []
@@ -403,6 +409,9 @@ def l7(a, files) -> dict:
             pg.screenshot(path=p)
             bar = pg.get_by_role("alert")
             seen[name] = {"level": pg.get_by_role("status").first.inner_text(), "alert": bar.locator("b").first.inner_text() if bar.count() else None,
+                          "says_moving": pg.get_by_text("Góc đang đổi nhanh, nhưng AI chưa báo có thể sạt").count() == 1,
+                          "says_was_critical": pg.get_by_text("Phiên này đã lên Critical lúc").count() == 1,
+                          "says_no_sign": pg.get_by_text("Chưa thấy dấu hiệu", exact=True).count() > 0,
                           "says_no_critical": pg.get_by_text("Chỉ có luật nghiêng, chưa đánh giá được mức Critical: AI2 không trả lời.").count() == 1, "sha256": sha(p)}
         feed(0, kw, 1)
         shot("normal")
@@ -410,15 +419,19 @@ def l7(a, files) -> dict:
         shot("warning")
         feed(kc, kc + 1, 1)
         shot("critical")
-        for x in json.load(clients.OPENER.open(a.lab + "/lab-api/alerts")):
-            if not x["acked_at"]:  # so that the last picture shows its own alert
-                clients.OPENER.open(urllib.request.Request(f"{a.lab}/lab-api/alerts/{x['alert_id']}/ack", method="POST"))
+        feed(kc + 1, len(rows), 1)  # the whole run while AI2 still answers
+        shot("back_to_normal")
+        ack_all()
         subprocess.run(shlex.split(a.stop_ai2), check=True, capture_output=True)
         feed(0, kc + 1, 2)
         shot("ai2_off")
         b.close()
-    want = {"normal": ("Normal", None, False), "warning": ("Warning", "Warning", False), "critical": ("Critical", "Critical", False), "ai2_off": ("Warning", "Warning", True)}
-    ok = all((seen[k]["level"], seen[k]["alert"], seen[k]["says_no_critical"]) == v for k, v in want.items())
+    # level, alert, tilt rule on while Normal, was Critical before, no Critical without AI2
+    want = {"normal": ("Normal", None, True, False, False), "warning": ("Warning", "Warning", False, False, False),
+            "critical": ("Critical", "Critical", False, False, False), "back_to_normal": ("Normal", "Critical", False, True, False),
+            "ai2_off": ("Warning", "Warning", False, False, True)}
+    keys = ("level", "alert", "says_moving", "says_was_critical", "says_no_critical")
+    ok = all(tuple(seen[k][x] for x in keys) == v and not seen[k]["says_no_sign"] for k, v in want.items())
     return {"L7": {"pass": ok and not errors, "console_errors": len(errors), "pages": seen, "shots": "not in git: they show measured curves"}}
 
 
