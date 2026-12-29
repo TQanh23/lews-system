@@ -71,6 +71,6 @@ S3 học chỉ từ mô phỏng dao động mạnh theo seed: cấu hình (a) tr
 - **Dự đoán sai ở S2.** Mô hình chỉ học mô phỏng, nhãn `Critical`, trúng 5/7 và không báo sớm lần nào ở (a). Xem lại sau khi chạy: nó gần như một ngưỡng "góc đã lệch khoảng 3° so với lúc đầu" (trùng 98 % số gói). Tức nó xác nhận khối đất đang dịch nhiều, và bỏ sót đúng hai lần sạt nhanh (run7, run9). Số 0/8 cũng sát mép: ở run6 nó báo đúng 120 s trước lúc sạt, trong khi mốc sạt sai số 5 đến 10 s.
 - Theo quy tắc đã chốt nó là `EQUAL` (kém một lần trúng, hơn ba lần báo sớm), không phải tốt hơn.
 
-**Chốt cho lần đo mới (P7):** ngoài V4 và V4b, chấm thêm mô hình chỉ học mô phỏng S2 cấu hình (a), hệ số đã đóng băng ở `experiments/live/m17_7/m17_7_a5_sim_only_model.json`. Không dùng nó trong sản phẩm.
+**Chốt cho lần đo mới (P7):** ngoài V4 và V4b, chấm thêm mô hình chỉ học mô phỏng S2 cấu hình (a), hệ số đã đóng băng ở `experiments/live/m17_7/m17_7_a5_sim_only_model.json`. Không dùng nó trong sản phẩm. (Thay ngày 29/12 bởi `m17_8_three_levels_plan.md`: dùng cho mức Critical của nút thật.)
 
 Dữ liệu mô phỏng không ghi chung vào file dữ liệu đo nào; script đọc thẳng từ repo `landside` và gắn `SIMULATED_SENSOR`.
