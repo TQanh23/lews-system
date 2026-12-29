@@ -1,0 +1,446 @@
+{
+ "milestone": "m17_7",
+ "gates": {
+  "P1": {
+   "pass": true,
+   "sha256": {
+    "r7": "b6997766a87ddcf59057d543310439ff69a924ee26f995902a7c7febe1bd60ab",
+    "ai_node": "211c5d20b5fa44efb91c3ed2cc3b164bcc7076ea60c05788f7c6ee0dcbdc92c2",
+    "flume_ai2": "1493dff5d77626451440110f3be0edf3dec71ea6e11d7949bd80952ef3f8b35a"
+   },
+   "p_error_max_live_vs_one_go": 1.3877787807814457e-17,
+   "tau": 0.02758531617629184,
+   "lews_app": "a3a25bd48b661a72ce0fc434d11c7eec636e5a6f"
+  },
+  "P2": {
+   "pass": true,
+   "levels": {
+    "NORMAL": 7659,
+    "NODE_DEGRADED": 837,
+    "WARNING": 144
+   },
+   "first_alert_after_25_09_utc": "2025-09-29 05:50:00+00:00",
+   "live_equals_one_go": true,
+   "alerts_equal": true,
+   "lews_app": "a3a25bd48b661a72ce0fc434d11c7eec636e5a6f"
+  },
+  "P3": {
+   "pass": true,
+   "off_whole_run": {
+    "levels": {
+     "NORMAL": 7424,
+     "NODE_DEGRADED": 837,
+     "WARNING": 379
+    },
+    "bins": 8640,
+    "bins_different_from_wsr": 0,
+    "sources": {
+     "WSR_FALLBACK": 8640
+    }
+   },
+   "off_then_on": {
+    "hours_off": [
+     1050,
+     1099
+    ],
+    "hours_by_the_rule": [
+     1046,
+     1101,
+     56
+    ],
+    "only_the_failed_hours": true,
+    "hours_asked_twice": 0,
+    "messages_twice": 0,
+    "alerts_equal": true
+   },
+   "lews_app": "a3a25bd48b661a72ce0fc434d11c7eec636e5a6f"
+  },
+  "P4": {
+   "pass": true,
+   "before": "2bd229a",
+   "DEMO_I6": {
+    "bins": 8640,
+    "alerts": 17,
+    "messages": 5,
+    "columns_different": [],
+    "sources_now": [
+     "WSR"
+    ]
+   },
+   "NOW_REPLAY2017": {
+    "bins": 4332,
+    "alerts": 1,
+    "messages": 0,
+    "columns_different": [],
+    "sources_now": [
+     "WSR"
+    ]
+   },
+   "lews_app": "a3a25bd48b661a72ce0fc434d11c7eec636e5a6f"
+  },
+  "P5": {
+   "pass": true,
+   "tolerance": 1e-09,
+   "files": {
+    "run1_2112.csv": {
+     "sha256": "6f8b1457009b15bea7a044cf639a7db69a7f8e61c153857ddb9209d1ecba4907",
+     "status": {
+      "201": 62
+     },
+     "packets": 62,
+     "ai": 38,
+     "rule_reasons": {
+      "WARMUP": 12,
+      "GAP": 12
+     },
+     "p_max": 0.137,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 1.942890293094024e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 0,
+     "n_alerts_m17_3": 0
+    },
+    "run2_2212.csv": {
+     "sha256": "ee4269879d175b2bfb8cc81cc9f8682214812687fcb4e31579b047c4af1fb530",
+     "status": {
+      "201": 89
+     },
+     "packets": 89,
+     "ai": 83,
+     "rule_reasons": {
+      "WARMUP": 6
+     },
+     "p_max": 0.847,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 2.220446049250313e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 3,
+     "n_alerts_m17_3": 2
+    },
+    "run3_2212.csv": {
+     "sha256": "ef0dff0576d99d38bf9ba73e249cebd758f8c1d8bb053674ed27e7b9637d11dd",
+     "status": {
+      "201": 31
+     },
+     "packets": 31,
+     "ai": 25,
+     "rule_reasons": {
+      "WARMUP": 6
+     },
+     "p_max": 0.999,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 1.942890293094024e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 1,
+     "n_alerts_m17_3": 1
+    },
+    "run4_2312.csv": {
+     "sha256": "8eb5c9bc5bc1acc27cc5dd90933de638f0f72e754a859d58819f76ff111ce6d7",
+     "status": {
+      "201": 46
+     },
+     "packets": 46,
+     "ai": 40,
+     "rule_reasons": {
+      "WARMUP": 6
+     },
+     "p_max": 1.0,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 1.6653345369377348e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 1,
+     "n_alerts_m17_3": 2
+    },
+    "run5_2312.csv": {
+     "sha256": "1e9da75fad5d08189c263361415bc44469de1ccff4e1354197bc785baaaffe34",
+     "status": {
+      "201": 43
+     },
+     "packets": 43,
+     "ai": 37,
+     "rule_reasons": {
+      "WARMUP": 6
+     },
+     "p_max": 1.0,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 1.1102230246251565e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 2,
+     "n_alerts_m17_3": 1
+    },
+    "run6_2412.csv": {
+     "sha256": "735c08d5e0e527625818eb7d934d6565a2d0aae5a8a6707ed997b7af84bf93ab",
+     "status": {
+      "201": 41
+     },
+     "packets": 41,
+     "ai": 35,
+     "rule_reasons": {
+      "WARMUP": 6
+     },
+     "p_max": 0.976,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 2.220446049250313e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 1,
+     "n_alerts_m17_3": 2
+    },
+    "run7_2412.csv": {
+     "sha256": "e958ca05e3cac11f6d2b34aae992f6c4b41f160011e1986b283648d44af87d7e",
+     "status": {
+      "201": 35
+     },
+     "packets": 35,
+     "ai": 29,
+     "rule_reasons": {
+      "WARMUP": 6
+     },
+     "p_max": 1.0,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 1.1102230246251565e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 1,
+     "n_alerts_m17_3": 2
+    },
+    "run8_2512.csv": {
+     "sha256": "e3f5a3ca8efcceeca2d6c73e29a7f07a0e7cb98d3f07e668b9871f5afd2f9509",
+     "status": {
+      "201": 36
+     },
+     "packets": 36,
+     "ai": 30,
+     "rule_reasons": {
+      "WARMUP": 6
+     },
+     "p_max": 1.0,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 1.1102230246251565e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 1,
+     "n_alerts_m17_3": 1
+    },
+    "run9_2512.csv": {
+     "sha256": "42348932d8b101edb70d406d4289fa9f032c2f39ac0f895c162be9bee35ec9fe",
+     "status": {
+      "201": 32
+     },
+     "packets": 32,
+     "ai": 26,
+     "rule_reasons": {
+      "WARMUP": 6
+     },
+     "p_max": 1.0,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 1.1102230246251565e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 1,
+     "n_alerts_m17_3": 1
+    },
+    "landslideds_sensors_data7.csv": {
+     "sha256": "95ca8eb14d49d23215951e008a596544d217467e8e3e3f868aad65d57257ff67",
+     "status": {
+      "201": 62
+     },
+     "packets": 62,
+     "ai": 56,
+     "rule_reasons": {
+      "WARMUP": 6
+     },
+     "p_max": 0.204,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 1.1796119636642288e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 0,
+     "n_alerts_m17_3": 0
+    },
+    "landslideds_sensors_data8.csv": {
+     "sha256": "7f198d67ad9e1125788e2ddaf95dbe8b05ee7d1668c2d991a0cd7934c5dd344a",
+     "status": {
+      "201": 61
+     },
+     "packets": 61,
+     "ai": 55,
+     "rule_reasons": {
+      "WARMUP": 6
+     },
+     "p_max": 0.088,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 1.5265566588595902e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 0,
+     "n_alerts_m17_3": 0
+    },
+    "landslideds_sensors_data9.csv": {
+     "sha256": "bc0384e72ed3a3957179b403586d60e3e53a6811daaaa82486a1ce8913555a5d",
+     "status": {
+      "201": 61
+     },
+     "packets": 61,
+     "ai": 55,
+     "rule_reasons": {
+      "WARMUP": 6
+     },
+     "p_max": 0.095,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 1.3877787807814457e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 0,
+     "n_alerts_m17_3": 0
+    },
+    "landslideds_sensors_data10.csv": {
+     "sha256": "cca6408d490cdbaa3003f151b1fbac5c5100ba85fac270094760961096804159",
+     "status": {
+      "201": 31
+     },
+     "packets": 31,
+     "ai": 25,
+     "rule_reasons": {
+      "WARMUP": 6
+     },
+     "p_max": 0.996,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 2.220446049250313e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 1,
+     "n_alerts_m17_3": 1
+    },
+    "landslideds_sensors_data11.csv": {
+     "sha256": "db28ec4ca5307d6030abe78476159dee29aac1048d57212149847e6f75b258fb",
+     "status": {
+      "201": 21
+     },
+     "packets": 21,
+     "ai": 15,
+     "rule_reasons": {
+      "WARMUP": 6
+     },
+     "p_max": 0.056,
+     "unmatched": 0,
+     "source_differs": 0,
+     "p_error_max": 1.1796119636642288e-16,
+     "off_all_rule": true,
+     "off_equals_m17_3": true,
+     "rule_equals_m17_3": true,
+     "mid_off_packets": 10,
+     "mid_only_those": true,
+     "pass": true,
+     "n_alerts": 0,
+     "n_alerts_m17_3": 0
+    }
+   },
+   "lews_app": "99f7b19e6b59a19e7472f9264db33ec3f79455e2"
+  },
+  "P6": {
+   "pass": true,
+   "run_id": 135,
+   "first_warning_utc": "2025-09-29T05:50:00+00:00",
+   "live_bins_without_a_gap": 1149,
+   "fallback": {
+    "from_utc": "2025-09-29T12:50:00+00:00",
+    "to_utc": "2025-09-30T15:40:00+00:00",
+    "bins": 162,
+    "contiguous": true
+   },
+   "back_on_the_ai": true,
+   "bins_of_DEMO_I6_written_meanwhile": 164,
+   "dry_run_messages": 4,
+   "messages_say_simulated": true,
+   "latency_last_packet_of_the_hour_to_level": [
+    {
+     "src": "AI",
+     "hours": 159,
+     "median_s": 2.88,
+     "p95_s": 4.11
+    },
+    {
+     "src": "WSR_FALLBACK",
+     "hours": 26,
+     "median_s": 2.78,
+     "p95_s": 3.87
+    }
+   ],
+   "clock": "1 simulated hour per second",
+   "lews_app": "99f7b19e6b59a19e7472f9264db33ec3f79455e2"
+  }
+ },
+ "label": "M17_7_REPLAY_ONLY",
+ "P7": "not run: needs the real node with watering"
+}
