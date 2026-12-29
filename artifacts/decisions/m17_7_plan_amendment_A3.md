@@ -51,3 +51,11 @@ Bỏ từng nhóm trên 11 lần đo, trung vị 5 seed (cả 5 seed cho cùng s
 **Kết luận:** V4 vẫn là mô hình chính, prompt cho `lews-app` không đổi. V4b khóa trong `m17_7_flume_model_v4b.json`; `m17_7_score_run.py` in kèm điểm của nó ở lần đo sau. Dữ liệu cần thêm là ca **có tưới, cảm biến đứng yên, không sạt**, không phải thêm ca khô.
 
 **Được viết:** "Học lại với 3 lần đo không tưới không cải thiện mô hình khi bỏ từng nhóm trên 11 lần đo, và làm mô hình phụ thuộc vào rung nhiều hơn." Không viết là đã finetune thành công.
+
+## 6. Lần đo nhận sau khi học lại
+
+| Lần đo | SHA256 | Gói AI chấm | p lớn nhất V4 / V4b / V0 | Báo |
+|---|---|---|---|---|
+| run14, 28/12 15:28–15:38 (đo giữa run11 và run12), không tưới, giữ nguyên đất (Quynh đã xác nhận) | `bc0384e7…` | 55/61 | 0,095 / 0,017 / 0,099 | không; luật cũng không |
+
+Chấm bằng các bản đã khóa, không dùng để học lại. Cùng khối đất với run10, run11 và run13 nên không tính là một điều kiện mới.
