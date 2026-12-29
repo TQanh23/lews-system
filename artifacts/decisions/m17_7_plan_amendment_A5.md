@@ -41,6 +41,36 @@ Hồi quy logistic C = 1, ngưỡng 0,5, như V4. Trong mỗi nguồn (đo thậ
 - Gộp: phần lớn `EQUAL`. S1 có thể làm mô hình bớt dựa vào rung, vì mô phỏng rung mạnh hàng chục phút mà nhãn vẫn 0.
 - Chỉ mô phỏng: S2 gần như không báo trước lúc sạt, vì gyro đo thật chưa bao giờ tới mức `Critical` của mô phỏng. S3 báo ngay khi nước làm rung nút.
 
-## 6. Kết quả
+## 6. Kết quả (chạy 29/12, sau commit `5268120`)
 
-Chưa chạy.
+Bỏ mô phỏng đi thì ra lại đúng V4 và V0 của A1 ở mọi lần đo. Trung vị 5 seed, chấm trên lần đo thật bị bỏ ra.
+
+| Học từ | Báo trúng | Sớm/sai, 120 s | Sớm/sai, 180 s | Góc đứng yên | Không tưới | So với mốc |
+|---|---|---|---|---|---|---|
+| **(a) 7 đầu vào, có tăng cường** | | | | | | |
+| Chỉ đo thật (V4, đang dùng) | 6/7 | 3/8 | 1/8 | 6/7 | 0/4 | mốc |
+| Gộp S1 | 5/7 | 3/8 | 2/8 | 1/7 | 0/4 | EQUAL |
+| Gộp S2 | 5/7 | 3/8 | 2/8 | 2/7 | 0/4 | EQUAL |
+| Gộp S3 | 6/7 | 3/8 | 2/8 | 3/7 | 0/4 | EQUAL |
+| Chỉ mô phỏng S1 | 5/7 | 2/8 | 1/8 | 0/7 | 0/4 | EQUAL |
+| Chỉ mô phỏng S2 | 5/7 | 0/8 | 0/8 | 0/7 | 0/4 | EQUAL |
+| Chỉ mô phỏng S3 | 7/7 | 3/8 | 2/8 | 3/7 | 0/4 | EQUAL |
+| **(b) 5 đầu vào, không tăng cường** | | | | | | |
+| Chỉ đo thật (V0) | 6/7 | 3/8 | 2/8 | 3/7 | 0/4 | mốc |
+| Gộp S1 | 5/7 | 3/8 | 2/8 | 2/7 | 0/4 | EQUAL |
+| Gộp S2 | 5/7 | 3/8 | 2/8 | 2/7 | 0/4 | EQUAL |
+| Gộp S3 | 6/7 | 3/8 | 2/8 | 3/7 | 0/4 | EQUAL |
+| Chỉ mô phỏng S1 | 5/7 | 2/8 | 1/8 | 0/7 | 0/4 | EQUAL |
+| Chỉ mô phỏng S2 | 5/7 | 1/8 | 1/8 | 0/7 | 0/4 | EQUAL |
+| Chỉ mô phỏng S3 | 7/7 | 4/8 | 3/8 | 5/7 | 0/4 | EQUAL |
+
+S3 học chỉ từ mô phỏng dao động mạnh theo seed: cấu hình (a) trúng 5 đến 7, sớm hoặc sai 3 đến 6.
+
+- **Gộp không cải thiện.** Không cách gộp nào `BETTER`; số lần báo sớm vẫn là 3 và vẫn ở run4, run6, run8. S1 và S2 còn bỏ sót thêm run9. S3 không đổi hai số đếm ở 120 s. Giữ V4, không thử thêm cách gộp hay tỷ lệ khác.
+- Điểm được duy nhất là phép thử góc đứng yên giảm từ 6/7 xuống 1 đến 3/7. Đó là dữ liệu đặt ra, chưa có lần đo thật nào kiểm.
+- **Dự đoán sai ở S2.** Mô hình chỉ học mô phỏng, nhãn `Critical`, trúng 5/7 và không báo sớm lần nào ở (a). Xem lại sau khi chạy: nó gần như một ngưỡng "góc đã lệch khoảng 3° so với lúc đầu" (trùng 98 % số gói). Tức nó xác nhận khối đất đang dịch nhiều, và bỏ sót đúng hai lần sạt nhanh (run7, run9). Số 0/8 cũng sát mép: ở run6 nó báo đúng 120 s trước lúc sạt, trong khi mốc sạt sai số 5 đến 10 s.
+- Theo quy tắc đã chốt nó là `EQUAL` (kém một lần trúng, hơn ba lần báo sớm), không phải tốt hơn.
+
+**Chốt cho lần đo mới (P7):** ngoài V4 và V4b, chấm thêm mô hình chỉ học mô phỏng S2 cấu hình (a), hệ số đã đóng băng ở `experiments/live/m17_7/m17_7_a5_sim_only_model.json`. Không dùng nó trong sản phẩm.
+
+Dữ liệu mô phỏng không ghi chung vào file dữ liệu đo nào; script đọc thẳng từ repo `landside` và gắn `SIMULATED_SENSOR`.
