@@ -1,0 +1,134 @@
+{
+ "milestone": "m17_8",
+ "gates": {
+  "L1": {
+   "pass": true,
+   "files": 14,
+   "sessions": 15,
+   "packets": 651,
+   "critical_packets": 147,
+   "reference_reproduced": true,
+   "levels": {
+    "6f8b145700/0": "0f9d997c51",
+    "6f8b145700/1": "a877319e3b",
+    "ef0dff0576/0": "dea4f39309",
+    "1e9da75fad/0": "cb83752abf",
+    "e958ca05e3/0": "e1e21fc6ed",
+    "42348932d8/0": "2aae9f64aa",
+    "db28ec4ca5/0": "9b4fc6a980",
+    "7f198d67ad/0": "d46ad35bde",
+    "ee4269879d/0": "2aa5c5e71a",
+    "8eb5c9bc5b/0": "a2c889dc91",
+    "735c08d5e0/0": "1d0fcf54e5",
+    "e3f5a3ca8e/0": "de7a5bf8e4",
+    "cca6408d49/0": "b049b637f3",
+    "95ca8eb14d/0": "c30d4a46e2",
+    "bc0384e72e/0": "d46ad35bde"
+   },
+   "lews_app": "821de64fe43b935282731f1f1d0054dd0eda7554"
+  },
+  "L2": {
+   "pass": true,
+   "most_alerts_per_session": 1,
+   "sessions_with_alert": 9,
+   "reached_critical": 8,
+   "lews_app": "821de64fe43b935282731f1f1d0054dd0eda7554"
+  },
+  "L3": {
+   "pass": true,
+   "sessions": 15,
+   "critical_packets": 0,
+   "lews_app": "821de64fe43b935282731f1f1d0054dd0eda7554"
+  },
+  "L4": {
+   "pass": true,
+   "acknowledged": {
+    "sessions": 15,
+    "equal_to_the_plan": 15,
+    "alerts": 13,
+    "critical_right_after_an_acknowledged_warning": 1
+   },
+   "critical_file_broken": true,
+   "main_file_broken": true,
+   "ai2_off_after_critical": true,
+   "older_than_120_s": true,
+   "restart": true,
+   "lews_app": "821de64fe43b935282731f1f1d0054dd0eda7554"
+  },
+  "L5": {
+   "pass": true,
+   "with_ai2": {
+    "pass": true,
+    "checks": 51,
+    "messages": {
+     "warning_ai": 8,
+     "warning_rule": 0,
+     "critical": 8
+    },
+    "longest": 148
+   },
+   "ai2_off": {
+    "pass": true,
+    "checks": 51,
+    "messages": {
+     "warning_ai": 0,
+     "warning_rule": 9,
+     "critical": 0
+    },
+    "longest": 146
+   },
+   "lews_app": "821de64fe43b935282731f1f1d0054dd0eda7554"
+  },
+  "L6": {
+   "pass": true,
+   "postgresql": {
+    "from": "011_lab_forecast.sql",
+    "to": "012_lab_level.sql",
+    "alerts": 2,
+    "rows_unchanged": true,
+    "all_warning": true
+   },
+   "sqlite": {
+    "old_file_had_no_level": true,
+    "alerts": 3,
+    "all_warning": true,
+    "rows_unchanged": true
+   },
+   "lews_app": "821de64fe43b935282731f1f1d0054dd0eda7554"
+  },
+  "L7": {
+   "pass": true,
+   "console_errors": 0,
+   "pages": {
+    "normal": {
+     "level": "Normal",
+     "alert": null,
+     "says_no_critical": false,
+     "sha256": "7e37234b33f6921828b54f9485f0cf3e2d654603f40d79484fb9a8680a23d92e"
+    },
+    "warning": {
+     "level": "Warning",
+     "alert": "Warning",
+     "says_no_critical": false,
+     "sha256": "893ca37e601a9e4a5f3b271505ed79b7c42a8c58955c5566f163ee2199a84970"
+    },
+    "critical": {
+     "level": "Critical",
+     "alert": "Critical",
+     "says_no_critical": false,
+     "sha256": "d5c1c074af0d76b7c2f7b8ec46deb016887ae8fe828b8e36f96904003ce43bf1"
+    },
+    "ai2_off": {
+     "level": "Warning",
+     "alert": "Warning",
+     "says_no_critical": true,
+     "sha256": "e2d8757752607a9d83060e19cfeaf10303357ca89c6ef2b82f5e6ee15854c1ef"
+    }
+   },
+   "shots": "not in git: they show measured curves",
+   "lews_app": "821de64fe43b935282731f1f1d0054dd0eda7554"
+  }
+ },
+ "label": "M17_8_REPLAY_ONLY",
+ "real_node_with_watering": "not run: with P7 of m17_7"
+}
