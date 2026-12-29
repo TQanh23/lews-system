@@ -1,5 +1,5 @@
 """m17_7 gate P5: the measured CSVs through the real lab service and the real AI2 service, packet by packet against
-m17_7_score_run.py, and the alerts with AI2 off and with `forecast: rule` against the code before PR 2 (m17_3).
+m17_7_score_run.py; AI2 off for packets 10-19 of each file only (`mid`); and the alerts with AI2 off and with `forecast: rule` against the code before PR 2 (m17_3).
 
 Run (venv of lews-app): python experiments/live/m17_7/m17_7_lab_check.py --app <lews-app> file.csv ...
 Prints counts only; the p of the packets stay in a temporary folder (they derive from the measured CSVs).
@@ -19,13 +19,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BEFORE = "4ff44a4"  # last commit of lews-app without PR 2: lews/lab is the one of m17_3 / m17_6
-PORT, TOL, ACK_AFTER = 8799, 1e-9, 6
+PORT, TOL, ACK_AFTER, MID = 8799, 1e-9, 6, range(10, 20)
 
 
 def worker(mode: str, files: list, out: Path):
     """Inside one version of lews: post every file, acknowledge an alert 6 packets later, write what is stored."""
     from fastapi.testclient import TestClient
-    from lews.lab import clients, service
+    from lews.lab import ai2, clients, service
+    ask = ai2.ask
     if mode == "rule":
         cfg = out.with_suffix(".yaml")
         cfg.write_text(service.CONFIG.read_text(encoding="utf-8").replace("forecast: ai", "forecast: rule"), encoding="utf-8")
@@ -36,7 +37,8 @@ def worker(mode: str, files: list, out: Path):
         c = TestClient(service.create_app(f"sqlite:///{db.as_posix()}"))
         head = {"X-LEWS-Source": f"replay:{hashlib.sha256(Path(f).read_bytes()).hexdigest()[:8]}:2026-12-29T00:00:00Z"}
         since, status = {}, {}
-        for p in clients.read_csv(f):
+        for i, p in enumerate(clients.read_csv(f)):
+            ai2.ask = (lambda *_, **__: None) if mode == "mid" and i in MID else ask
             r = c.post("/api/sensor", json=p, headers=head)
             status[r.status_code] = status.get(r.status_code, 0) + 1
             for a in c.get("/lab-api/alerts").json():
@@ -47,9 +49,10 @@ def worker(mode: str, files: list, out: Path):
         alerts = sorted((a["session_id"], a["packet_seq"], a["change_deg"], a.get("trigger", "RULE"))
                         for a in c.get("/lab-api/alerts").json())
         rows = []
-        if mode in ("ai", "off"):
-            with sqlite3.connect(db) as q:
-                rows = q.execute("SELECT session_id - 1, packet_seq, p, source, reason FROM lab_forecast").fetchall()
+        if mode in ("ai", "off", "mid"):
+            with sqlite3.connect(db) as q:  # in order of arrival
+                rows = q.execute("SELECT f.session_id - 1, f.packet_seq, f.p, f.source, f.reason FROM lab_forecast f JOIN "
+                                 "lab_packet USING (session_id, packet_seq, window_end_ms) ORDER BY received_at, f.packet_seq").fetchall()
         res[Path(f).name] = {"status": status, "alerts": alerts, "rows": rows}
     out.write_text(json.dumps(res), encoding="utf-8")
 
@@ -84,6 +87,7 @@ def check(app: Path, files: list, ai2_dir: Path) -> dict:
             else:
                 raise SystemExit("AI2 service did not start")
             live = run(app, "ai", files, tmp, url)
+            mid = run(app, "mid", files, tmp, url)
         finally:
             srv.terminate()
         off = run(app, "off", files, tmp, "no-scheme")
@@ -107,7 +111,13 @@ def check(app: Path, files: list, ai2_dir: Path) -> dict:
                       "off_all_rule": {r[3] for r in off[n]["rows"]} == {"RULE"},
                       "off_equals_m17_3": off[n]["alerts"] == old[n]["alerts"], "rule_equals_m17_3": rule[n]["alerts"] == old[n]["alerts"]}
             r = res[n]
-            r["pass"] = (r["unmatched"] == r["source_differs"] == 0 and r["p_error_max"] <= TOL and r["off_all_rule"]
+            seen = {tuple(x[:2]): x for x in live[n]["rows"]}
+            off_now = [x for x in mid[n]["rows"] if x[4] == "AI2_OFF"]
+            r["mid_off_packets"] = len(off_now)
+            r["mid_only_those"] = len(off_now) == len(MID) and all(x[3] == "RULE" for x in off_now) and all(
+                x[3:] == seen[tuple(x[:2])][3:] and (x[2] is None or abs(x[2] - seen[tuple(x[:2])][2]) <= TOL)
+                for x in mid[n]["rows"] if x[4] != "AI2_OFF")
+            r["pass"] = (r["unmatched"] == r["source_differs"] == 0 and r["p_error_max"] <= TOL and r["off_all_rule"] and r["mid_only_those"]
                          and r["off_equals_m17_3"] and r["rule_equals_m17_3"])
     return res
 
