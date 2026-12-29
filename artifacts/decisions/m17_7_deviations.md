@@ -1,6 +1,6 @@
 # m17_7: chỗ lệch so với plan
 
-Plan: `m17_7_ai_primary_plan.md`, nút thật: `m17_7_plan_amendment_A2.md`. Kết quả: `m17_7_result.md`. Mô hình, hệ số, đặc trưng, τ, ngưỡng 0,3°, κ và r không đổi. Không gate nào phải nới điều kiện.
+Plan: `m17_7_ai_primary_plan.md`, nút thật: `m17_7_plan_amendment_A2.md`. Kết quả: `m17_7_result.md`. Mô hình, hệ số, đặc trưng, τ, ngưỡng 0,3°, κ và r không đổi. Riêng P3 được hiểu rộng hơn plan: "giờ bị tắt" gồm mọi giờ nằm trong lần hỏi bị hỏng (56 giờ thay vì 50, xem D6).
 
 - **D1. `lab_forecast` có thêm cột `reason`.** Ghi vì sao một gói dùng luật (`WARMUP`, `GAP`, `AI2_OFF`, `AI2_FILE`, `MODEL`), để trang nói được lý do.
 - **D2. `HYD_AI_2025` không có chấm trên bản đồ.** Đây là cột đất HYDRUS, không gắn với tọa độ nào, nên `spatial_class` để trống.
