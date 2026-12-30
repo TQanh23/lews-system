@@ -89,6 +89,19 @@ def fit_svm(real, sim, fe):
     return (lambda E: m.decision_function(sc.transform(E[fe]))), (lambda E: m.predict(sc.transform(E[fe])).astype(int))
 
 
+def source_check(measured, held, sims, seed, fe, fold) -> list:
+    """Can the inputs tell measured from simulated packets? Scored on the run and the simulated rows left out."""
+    out = []
+    for s, (sim, new) in sims.items():
+        if new is None:
+            ids = sorted(sim["run"].unique())
+            new, sim = sim[sim["run"] == ids[fold % len(ids)]], sim[sim["run"] != ids[fold % len(ids)]]
+        T = pd.concat([measured.assign(y=0), sim.assign(y=1)], ignore_index=True)
+        f, _ = fit_svm(T, None, fe)
+        out += [pd.DataFrame({"source": s, "seed": seed, "y": y, "s": f(E)}) for y, E in ((0, held), (1, new))]
+    return out
+
+
 def used(F, how) -> pd.DataFrame:
     F = F.assign(y=F["state"] if how == "state" else label3(F["to"].to_numpy(), how))
     return F[F["y"] >= 0]
@@ -117,7 +130,7 @@ def job(args) -> tuple:
     seed, csv_dir, new_dir, app, ai2_dir, landside = args
     sys.path.insert(0, str(app / "backend"))
     from lews.lab.ai2 import Model
-    ai2, runs, out, packets = Model(ai2_dir), a1.raw_runs(csv_dir), [], []
+    ai2, runs, out, packets, source = Model(ai2_dir), a1.raw_runs(csv_dir), [], [], []
     crit = json.loads((HERE / "m17_7_a5_sim_only_model.json").read_text(encoding="utf-8"))
     fixed = {s: a1.add_ai2(pd.concat(a5.shipped(landside, s == "S2"), ignore_index=True), ai2) for s in ("S1", "S2")}
     ship3 = a1.add_ai2(shipped3(landside), ai2)
@@ -132,6 +145,10 @@ def job(args) -> tuple:
         s3 = a1.add_ai2(pd.concat(a5.shortened(landside, min(T), max(T), seed), ignore_index=True), ai2)
         s33 = a1.add_ai2(shortened3(landside, min(T), max(T), seed), ai2)
         m3 = measured3(runs, train, seed, ai2)
+        if held is not None:
+            new = a1.add_ai2(shortened3(landside, min(T), max(T), seed + 1000), ai2)
+            sims = {"S1": (used(ship3, "D1"), None), "S2": (used(ship3, "state"), None), "S3": (used(s33, "D1"), used(new, "D1"))}
+            source += source_check(used(m3, "D1"), used(test[held], "D1"), sims, seed, fe7, list(runs).index(held))
         models = {}  # (task, config, variant): (level(E), score(E) or None)
         for cfg, (fe, aug) in a4.CONFIGS.items():
             real = a1.training(runs, train, aug, False, seed, ai2 if cfg == "a" else None)
@@ -162,7 +179,7 @@ def job(args) -> tuple:
             lv = level(E)
             out.append(score(key, held, E, ts, lv, level(probe[held]) if held in probe else None))
             packets.append(pd.DataFrame({**key, "run": held, "to": E["to"], "level": lv, "s": np.nan if f is None else f(E)}))
-    return out, pd.concat(packets, ignore_index=True)
+    return out, pd.concat(packets, ignore_index=True), pd.concat(source, ignore_index=True)
 
 
 def verdict(m, ref, hit, false) -> str:
@@ -198,7 +215,8 @@ def main():
     dirs = tuple(p.resolve() for p in (a.csv_dir, a.new_dir, a.app, a.ai2_dir, a.landside))
     with ProcessPoolExecutor(a.workers, mp_context=get_context("spawn")) as ex:
         res = list(ex.map(job, [(s, *dirs) for s in a1.SEEDS]))
-    T, P = pd.DataFrame([x for r in res for x in r[0]]), pd.concat([r[1] for r in res], ignore_index=True)
+    T = pd.DataFrame([x for r in res for x in r[0]])
+    P, Q = (pd.concat([r[i] for r in res], ignore_index=True) for i in (1, 2))
     a.out.mkdir(parents=True, exist_ok=True)
     T.to_parquet(a.out / "m17_7_a6_per_run.parquet", index=False)
     key = ["task", "config", "variant"]
@@ -219,12 +237,19 @@ def main():
     pt.to_parquet(a.out / "m17_7_a6_packet_metrics.parquet", index=False)
     pm = pt.groupby([*key, "labels"], sort=False)[["f1", "accuracy", "auc"]].median()
     pd.set_option("display.width", 250, "display.max_columns", 40)
-    print(M.loc["two"].iloc[:, [0, 1, 2, 3, 4, 5, 12]].join(pd.DataFrame(lab).T.loc["two"].iloc[:, :2]).to_string())
-    print(M.loc["three"].join(pd.DataFrame(lab).T.loc["three"].iloc[:, 2:]).to_string())
+    for task in ("three", "two"):
+        cols = [c for c in M if task == "three" or not c.startswith("crit")]
+        print(M.loc[[task], cols].assign(**{n: [lab[k][n] for k in M.index if k[0] == task] for n in lab[(task, "a", "pair" if task == "three" else "logistic")]}).to_string())
     print(pm.round(3).to_string())
+    src = Q.groupby(["source", "seed"]).apply(lambda g: roc_auc_score(g["y"], g["s"])).groupby("source").median()
+    L = P.set_index([*key, "seed", "run", "to"])["level"].unstack("variant")
+    same = {f"{t}/{c}/{v}": round(float((g[v] == g["measured"]).mean()), 4) for (t, c), g in L.groupby(level=[0, 1], sort=False)
+            for v in TWO[1:] if v in g and g[v].notna().all() and "measured" in g and g["measured"].notna().all()}
+    print("source AUC (measured vs simulated):", src.round(3).to_dict(), "\nsame level as the SVM of measured data only:", same)
     clean = lambda r: {k: round(float(v), 4) for k, v in r.items() if pd.notna(v)}
     lines = ",\n".join(json.dumps("/".join(k)) + ": " + json.dumps({**lab[k], "median": clean(M.loc[k]), "min": clean(lo.loc[k]), "max": clean(hi.loc[k]),
                        "packets": {i: clean(r) for i, r in pm.loc[k].iterrows()}}) for k in M.index)
+    lines += ',\n"source_auc": ' + json.dumps(src.round(4).to_dict()) + ',\n"same_level_as_measured_only": ' + json.dumps(same)
     (a.out / "m17_7_a6_result.json").write_text("{\n" + lines + "\n}\n", encoding="utf-8", newline="\n")
     old = pd.read_parquet(HERE / "m17_7_a4_per_run.parquet")
     c = ["hit_120", "false_alarm_120", "hit_180", "false_alarm_180", "still_probe_alarm"]

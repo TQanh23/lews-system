@@ -2,6 +2,8 @@
 
 Ngày 2026-12-30. Quynh: "tại sao phải tách thành 2 mô hình v4 và critical và có thể thử gộp data và sử dụng svm không". File này và `experiments/live/m17_7/m17_7_a6_svm.py` được commit **trước lần chạy đầu tiên**; kết quả thêm ở mục 7.
 
+**Bổ sung 15:06, vẫn trước khi xem số nào** (Quynh: "gộp 2 cái được không", "ý mình là cái svm"). Hiểu là một SVM ba lớp học từ dữ liệu gộp, cho cả Warning lẫn Critical. Phép này là chính; SVM hai lớp chỉ làm mốc đối chiếu. Lần chạy đầu (sau commit `df07fa8`) dừng ở lỗi in bảng, chưa in ra số nào. Thêm: biến thể chính (mục 3) và phép kiểm nguồn dữ liệu (mục 4).
+
 **Chỉ để so sánh.** V4 (mức Warning) và mô hình chỉ học mô phỏng (mức Critical) giữ nguyên trong hệ thống dù kết quả ra sao. A5 đã chốt "không thử thêm cách gộp hay tỷ lệ khác"; A6 giữ đúng ba cách gộp và tỷ lệ của A5, chỉ đổi loại mô hình theo yêu cầu của Quynh.
 
 ## 1. Đã biết trước khi chốt
@@ -11,7 +13,7 @@ Ngày 2026-12-30. Quynh: "tại sao phải tách thành 2 mô hình v4 và criti
 
 ## 2. Nhãn ba lớp cho dữ liệu đo thật
 
-Dữ liệu đo thật không có nhãn Normal, Warning, Critical; chỉ có mốc sạt đọc từ video (sai số 5 đến 10 s). Nhãn gốc của Hoàng Khắc Anh Nhật chia theo phần trăm thời gian: Warning kéo dài 45 đến 60 phút, Critical là trạng thái `sliding`, tức **đang sạt**. Không chép thẳng tỷ lệ đó sang máng được. Thử hai cách gán, chốt trước:
+**Đây là quy ước đặt ra để thử, không phải nhãn đo được.** Dữ liệu đo thật không có nhãn Normal, Warning, Critical; chỉ có mốc sạt đọc từ video (sai số 5 đến 10 s). Nhãn gốc của Hoàng Khắc Anh Nhật chia theo phần trăm thời gian: Warning kéo dài 45 đến 60 phút, Critical là trạng thái `sliding`, tức **đang sạt**. Không chép thẳng tỷ lệ đó sang máng được. Thử hai cách gán, chốt trước:
 
 | Mã | Normal | Warning | Critical |
 |---|---|---|---|
@@ -30,12 +32,15 @@ SVM RBF của A4: C = 1, gamma `scale`, chuẩn hóa đầu vào, cân bằng l�
 - D1: chỉ đo thật; gộp và chỉ mô phỏng với S1 (3 lần chạy có sẵn, nhãn tính như đo thật), S2 (3 lần chạy có sẵn, nhãn gốc Normal/Warning/Critical), S3 (40 lần co thời gian như A5, nhãn tính như đo thật).
 - D2: chỉ đo thật; gộp và chỉ mô phỏng với S1, S3. Không có S2 vì nhãn gốc khác nghĩa.
 
+**Biến thể chính: D1, gộp S3.** Lý do chọn trước: hai nguồn dùng cùng nghĩa nhãn và cùng thang thời gian. Các biến thể ba lớp khác là phụ, để xem kết quả có phụ thuộc cách gán nhãn hay cách gộp không.
+
 **Mốc:** V4, cặp V4 + Critical (Critical nếu mô hình chỉ học mô phỏng cho p ≥ 0,5, không thì Warning nếu V4 cho p ≥ 0,5), và SVM chỉ học đo thật. Kiểm tra: SVM chỉ đo thật và V4 phải ra lại đúng số A4 ở mọi lần đo.
 
 ## 4. Cách chấm
 
 - Như A4 và A5: bỏ từng lần đo thật, 8 lần (7 sạt), 5 seed lấy trung vị, cửa sổ 120 đến 20 s, kèm 180 s, phép thử góc đứng yên, 4 lần không tưới. Không chấm trên mô phỏng.
 - Với ba lớp, "báo" là mức Warning trở lên. Thêm cho riêng Critical: số lần có Critical trong đoạn 120 đến 20 s trước lúc sạt, số lần Critical sớm hơn 120 s hoặc ở lần không sạt, số lần Critical trong 60 s sau mốc sạt.
+- **Mô hình có chỉ phân biệt mô phỏng với đo thật không.** Trọng số đã làm hai nguồn có cùng tỷ lệ ba lớp, nên biết nguồn không giúp đoán lớp. Vẫn kiểm hai số: (1) một SVM cùng đầu vào đoán nguồn của gói, chấm trên lần đo thật bị bỏ ra và mô phỏng không dùng khi học (S3 sinh với seed khác; S1, S2 bỏ ra một trong ba lần chạy); AUC gần 1 nghĩa là hai nguồn nằm ở hai vùng tách rời; (2) tỷ lệ gói đo thật mà SVM gộp và SVM chỉ đo thật cho cùng mức. Nếu (1) gần 1 và (2) rất cao thì phần mô phỏng hầu như không tác động lên dự báo ở nút thật.
 - Số theo gói (F1, AUC, ma trận nhầm lẫn 3 × 3) chỉ mô tả.
 
 ## 5. Quy tắc
@@ -49,6 +54,7 @@ SVM RBF của A4: C = 1, gamma `scale`, chuẩn hóa đầu vào, cân bằng l�
 
 - Hai lớp: gộp phần lớn `EQUAL` so với SVM chỉ đo thật. Chỉ mô phỏng kém ổn định hơn logistic, vì SVM RBF không ngoại suy: gói đo thật xa vùng mô phỏng nhận điểm gần hằng số.
 - Ba lớp D1: Critical hiếm khi bật trước lúc sạt, chủ yếu sau mốc sạt. D2: hay nhầm Warning với Critical vì mốc 60 s không có dấu hiệu vật lý riêng.
+- Kiểm nguồn: AUC trên 0,95, vì gyro và góc của hai nguồn khác thang (A5 mục 1).
 - Số lần báo sớm không giảm rõ, vì các mô hình sai ở cùng các lần đo.
 
 Dữ liệu mô phỏng (`landside`, `d3e86b0`) và dữ liệu đo là của Hoàng Khắc Anh Nhật. Dòng mô phỏng gắn `SIMULATED_SENSOR`, đo thật `PHYSICAL_SENSOR_LAB`, không ghi chung vào file nào.
