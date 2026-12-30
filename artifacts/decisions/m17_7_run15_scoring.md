@@ -32,3 +32,29 @@ Gói mất: 5–9, 11–35, 37, đều trước khi tưới khoảng 4 phút. M�
 ## 4. Không dùng để học
 
 run15 không đưa vào tập học, giống run12 (A3). Theo định nghĩa thì mọi gói có nhãn 0, trong khi đất nứt và cảm biến xoay 34°; học như vậy là dạy mô hình bỏ qua góc nghiêng. Gán nhãn 1 thì trái định nghĩa.
+
+## 5. Kết quả (30/12/2026, sau khi có CSV và ảnh)
+
+CSV 69 gói, SHA256 `46fc845ac1320c8ad702a202fa6a4f9a3148da7ebfae9e1ffb1da1ff8cdc0c84`, không khởi động lại. CSV và ảnh không đưa vào git. Phần 1 đến 4 giữ nguyên như lúc commit `a6f80a1`.
+
+**Xếp loại: không sạt.** Ảnh phút 2:12, 4:48 và 6:00 (không có ảnh 3:00) cho thấy các vết nứt rời nhau ở hai bên cảm biến. Vết dài nhất, bên phải, chiếm khoảng 4/10 bề rộng hộp (ước bằng mắt trên ảnh 4:48). Không có một bậc hở liền quá nửa bề rộng, không lộ đáy, khối đất phía dưới chưa tụt. Người đọc ảnh đã biết mức cảnh báo từ file mốc, nên đây không phải đọc mù.
+
+| Bộ báo | Gói báo lúc chưa tưới | Bắt đầu báo (giây sau khi tưới) | Số gói báo trong 36 gói từ lúc tưới | Kết quả |
+|---|---|---|---|---|
+| V4 (mức Warning đang dùng) | 0 | 27 (p = 0,505), giữ liên tục từ 57 | 32 | báo sai |
+| Critical | 0 | 87, giữ tới hết | 28 | báo sai |
+| V0 | 0 | 67 | 30 | báo sai |
+| V4b | 0 | 27 | 34 | báo sai |
+| Luật nghiêng 0,3° | 0 | 27, giữ liên tục từ 57 | 32 | báo sai |
+| Đồng hồ 90 s | 0 | 90 | không đếm | báo sai |
+
+- **Đọc ảnh khác đi cũng không cứu được V4.** Nếu coi mốc sạt là bất kỳ lúc nào từ 2:27 trở đi, gói báo đầu tiên của V4 và của luật nghiêng vẫn sớm hơn 120 s, tức vẫn là báo sớm (khi đó đồng thời tính là trúng). Với Critical thì ranh giới là 3:27.
+- **V4 không hơn luật nghiêng ở lần này.** Hai bên báo cùng gói đầu tiên và cùng số gói.
+- Báo sai theo định nghĩa không có nghĩa là đất đứng yên: góc tăng một chiều từ khoảng 0:57 tới 34°, và nứt hiện từ khoảng 2:02. Lần này không tách được "báo vì nước" khỏi "báo vì đất dịch". Gói 0:27 và 0:57 có p sát 0,5 trong khi rung vừa tăng khoảng 7 lần.
+- So với vết nứt đầu tiên (2:02 đến 2:12), chỉ mô tả: Warning giữ liên tục sớm hơn khoảng 65 đến 75 s, Critical khoảng 35 đến 45 s.
+
+**So với máy chủ lúc đo:** 55/55 gói cùng có p thì p của V4 và Critical lệch không quá 3e-16, mức trùng 68/68. Gói 38 tới sau gói 49 nên dịch vụ dự báo từ chối (`packet arrived out of order`), không có mức. Nhãn AI2 trùng 69/69, độ tin cậy lệch không quá 4e-16. Phần B5 (m17_6) về nhãn trực tiếp như vậy đạt trên file này; SHA256 của file AI2 trên máy đo vẫn chưa có nên B5 chưa đóng.
+
+**Nếu cho gói này qua `lews-app`:** gói 38 vừa trễ hơn 75 s vừa sai thứ tự nên mở nhầm một phiên mới chỉ có một gói. Đây là giới hạn đã ghi ở đầu `lews/lab/core.py`. Đoạn tưới không bị ảnh hưởng.
+
+**Tổng số liệu ngoài tập học của V4:** bốn lần không tưới không báo lần nào; hai lần có tưới mà không đạt định nghĩa sạt (run12, run15) đều báo, và cả hai lần cảm biến đều nghiêng nhiều. Chưa có lần có tưới mà cảm biến đứng yên. Nhãn `M17_7_REPLAY_ONLY` và `M17_8_REPLAY_ONLY` giữ nguyên cho tới khi biết `lews-app` có được nối lúc đo hay không. Không đổi mô hình, ngưỡng hay định nghĩa.
