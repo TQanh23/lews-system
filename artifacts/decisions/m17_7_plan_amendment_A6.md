@@ -58,3 +58,43 @@ SVM RBF của A4: C = 1, gamma `scale`, chuẩn hóa đầu vào, cân bằng l�
 - Số lần báo sớm không giảm rõ, vì các mô hình sai ở cùng các lần đo.
 
 Dữ liệu mô phỏng (`landside`, `d3e86b0`) và dữ liệu đo là của Hoàng Khắc Anh Nhật. Dòng mô phỏng gắn `SIMULATED_SENSOR`, đo thật `PHYSICAL_SENSOR_LAB`, không ghi chung vào file nào.
+
+## 7. Kết quả (chạy 30/12, sau commit `880c8d4`)
+
+SVM chỉ đo thật và V4 ra lại đúng số A4 ở mọi lần đo. Sau khi chốt chỉ sửa phần in bảng, thêm bảng Excel và hình; số đếm của hai lần chạy trùng nhau. Trung vị 5 seed, chấm trên lần đo thật bị bỏ ra.
+
+**Ba lớp**
+
+| Mô hình | Báo trúng | Sớm/sai, 120 s | Góc đứng yên | Không tưới | Critical trước sạt | Critical sớm/sai | Critical trong 60 s sau | So với cặp: báo chung / Critical |
+|---|---|---|---|---|---|---|---|---|
+| **Cặp V4 + Critical (đang dùng)** | 6/7 | 3/8 | 6/7 | 0/4 | 5/7 | 0/8 | 7/7 | mốc |
+| **D1, gộp S3 (phép chính)** | 4/7 | 3/8 | 2/7 | 0/4 | 2/7 | 0/8 | 6/7 | WORSE / WORSE |
+| D1, gộp S1 | 4/7 | 3/8 | 2/7 | 0/4 | 2/7 | 0/8 | 6/7 | WORSE / WORSE |
+| D1, gộp S2 | 4/7 | 2/8 | 2/7 | 0/4 | 3/7 | 0/8 | 6/7 | EQUAL / WORSE |
+| D1, chỉ đo thật | 4/7 | 4/8 | 3/7 | 0/4 | 3/7 | 1/8 | 6/7 | WORSE / WORSE |
+| D1, chỉ mô phỏng S1 / S2 / S3 | 6, 7, 7 | 4, 6, 5 | 1, 7, 7 | 0, 1, 4 | 5, 5, 5 | 4, 2, 5 | 7, 7, 7 | EQUAL / WORSE cả ba |
+| D2, gộp S1 | 5/7 | 3/8 | 1/7 | 0/4 | 4/7 | 1/8 | 6/7 | EQUAL / EQUAL |
+| D2, gộp S3 | 5/7 | 3/8 | 2/7 | 0/4 | 4/7 | 1/8 | 6/7 | EQUAL / EQUAL |
+| D2, chỉ đo thật | 6/7 | 3/8 | 6/7 | 0/4 | 3/7 | 1/8 | 6/7 | EQUAL / WORSE |
+| D2, chỉ mô phỏng S1 / S3 | 7, 2 | 5, 1 | 4, 2 | 0, 0 | 7, 0 | 5, 0 | 7, 0 | EQUAL / EQUAL; EQUAL / WORSE |
+
+**Hai lớp (đối chiếu)**
+
+| Học từ | (a) trúng | (a) sớm/sai | (a) góc đứng yên | (b) trúng | (b) sớm/sai | (b) góc đứng yên |
+|---|---|---|---|---|---|---|
+| Hồi quy logistic (V4 ở a, V0 ở b) | 6/7 | 3/8 | 6/7 | 6/7 | 3/8 | 3/7 |
+| SVM, chỉ đo thật | 6/7 | 3/8 | 5/7 | 6/7 | 2/8 | 1/7 |
+| SVM, gộp S1 / S2 / S3 | 5, 5, 5 | 3, 3, 3 | 1, 1, 1 | 5, 5, 5 | 2, 2, 2 | 2, 0, 2 |
+| SVM, chỉ mô phỏng S1 / S2 / S3 | 7, 5, 7 | 5, 2, 6 | 4, 0, 7 | 6, 5, 7 | 4, 2, 4 | 0, 0, 6 |
+
+Tất cả `EQUAL` so với V4. So với SVM chỉ đo thật: `EQUAL`, trừ chỉ mô phỏng S1 ở (b) là `WORSE`.
+
+**Kiểm nguồn:** đoán được gói là đo thật hay mô phỏng gần như tuyệt đối, ROC-AUC 0,998 đến 0,999. SVM gộp cho cùng mức với SVM chỉ đo thật ở 90 đến 95 % số gói (ba lớp; phép chính 91 %) và 95 đến 98 % (hai lớp).
+
+- **Một SVM ba lớp thay được cặp về mặt kỹ thuật, nhưng không tốt hơn ở biến thể nào.** Phép chính kém cặp đang dùng ở cả hai mức: bỏ sót thêm run5 và run9 (báo 11 và 12 s trước lúc sạt, sau mép 20 s), và Critical bật trước lúc sạt ở 2 thay vì 5 lần.
+- Critical ít bật trước lúc sạt một phần do quy ước D1: ở đó Critical nghĩa là "đang sạt". Đổi sang D2 thì Critical trước sạt lên 4/7 nhưng có một lần quá sớm, và mức báo chung vẫn thiếu một lần trúng so với cặp. Kết quả phụ thuộc vào quy ước nhãn, trong khi không có quy ước nào đo được.
+- **Gộp mô phỏng hầu như không đổi dự báo.** Hai nguồn nằm ở hai vùng tách rời, nên SVM RBF học hai vùng riêng. Mô hình không đoán lớp bằng cách nhận ra nguồn (hai nguồn có cùng tỷ lệ lớp), nhưng phần học từ mô phỏng cũng ít chuyển sang đo thật. Chỉ mô phỏng S3, nhãn D1, báo cả 4 lần không tưới.
+- Điểm được: báo ở phép thử góc đứng yên giảm từ 6/7 còn 2/7, đi kèm bỏ sót nhiều hơn. Giống A5, đây là dữ liệu đặt ra.
+- Dự đoán: đúng ở hai lớp (gộp `EQUAL`), ở kiểm nguồn, ở số lần báo sớm không giảm rõ. D1 đúng một phần: Critical chủ yếu sau mốc sạt nhưng vẫn bật trước ở 5 lần, trong đó 3 lần chỉ 3 đến 12 s trước.
+
+**Chốt:** giữ cặp V4 + Critical. Không thử thêm nhãn, cách gộp hay tham số cho tới khi có lần đo mới.

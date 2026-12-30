@@ -55,14 +55,14 @@ Trung vị 5 seed. "Báo trúng" trên 7 lần sạt; "báo sớm hoặc sai" tr
 | Gradient boosting | 6/7 | 4/8 | 2/8 | 7/7 | 4/4 | 0,885 | 0,792 | EQUAL |
 | SVM RBF | 6/7 | 3/8 | 2/8 | 5/7 | 0/4 | 0,830 | 0,806 | EQUAL |
 | kNN | 6/7 | 3/8 | 2/8 | 7/7 | 0/4 | 0,734 | 0,662 | EQUAL |
-| Mạng nơ-ron 8 nút | 6/7 | 3/8 | 2/8 | 7/7 | 0/4 | 0,787 | 0,736 | EQUAL |
+| MLP (1 lớp ẩn, 8 nút) | 6/7 | 3/8 | 2/8 | 7/7 | 0/4 | 0,787 | 0,736 | EQUAL |
 | **(b) 5 đầu vào, không tăng cường** | | | | | | | | |
 | Logistic (V0) | 6/7 | 3/8 | 2/8 | 3/7 | 0/4 | 0,887 | 0,770 | EQUAL |
 | Random Forest | 6/7 | 3/8 | 2/8 | 7/7 | 1/4 | 0,872 | 0,782 | EQUAL |
 | Gradient boosting | 6/7 | 4/8 | 2/8 | 7/7 | 4/4 | 0,863 | 0,800 | EQUAL |
 | SVM RBF | 6/7 | 2/8 | 1/8 | 1/7 | 0/4 | 0,848 | 0,843 | EQUAL |
 | kNN | 6/7 | 3/8 | 2/8 | 5/7 | 0/4 | 0,858 | 0,773 | EQUAL |
-| Mạng nơ-ron 8 nút | 6/7 | 3/8 | 2/8 | 3/7 | 0/4 | 0,879 | 0,775 | EQUAL |
+| MLP (1 lớp ẩn, 8 nút) | 6/7 | 3/8 | 2/8 | 3/7 | 0/4 | 0,879 | 0,775 | EQUAL |
 | **Không nhãn, học từ 4 lần không tưới** | | | | | | | | |
 | Mahalanobis | 7/7 | 6/8 | 4/8 | 7/7 | không tính | 0,918 | 0,741 | EQUAL |
 | Isolation Forest | 7/7 | 6/8 | 5/8 | 7/7 | không tính | 0,841 | 0,714 | EQUAL |
