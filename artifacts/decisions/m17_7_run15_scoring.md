@@ -58,3 +58,11 @@ CSV 69 gói, SHA256 `46fc845ac1320c8ad702a202fa6a4f9a3148da7ebfae9e1ffb1da1ff8cd
 **Nếu cho gói này qua `lews-app`:** gói 38 vừa trễ hơn 75 s vừa sai thứ tự nên mở nhầm một phiên mới chỉ có một gói. Đây là giới hạn đã ghi ở đầu `lews/lab/core.py`. Đoạn tưới không bị ảnh hưởng.
 
 **Tổng số liệu ngoài tập học của V4:** bốn lần không tưới không báo lần nào; hai lần có tưới mà không đạt định nghĩa sạt (run12, run15) đều báo, và cả hai lần cảm biến đều nghiêng nhiều. Chưa có lần có tưới mà cảm biến đứng yên. Nhãn `M17_7_REPLAY_ONLY` và `M17_8_REPLAY_ONLY` giữ nguyên cho tới khi biết `lews-app` có được nối lúc đo hay không. Không đổi mô hình, ngưỡng hay định nghĩa.
+
+## 6. Ghi chú thêm của người đo (nhận 30/12 lúc 17:12, sau khi đã chấm)
+
+Quynh: "ở 30s giây cuối đất có sạt nhẹ", hiểu là phút 5:32 đến 6:02 của video. File mốc ghi đoạn này không thấy nứt hay bùn tiến triển rõ.
+
+- **Số đo có dấu hiệu phù hợp:** từ phút 5:27 đến 5:37 góc tăng 3,3° trong một gói, bước lớn nhất cả lần đo, rồi thêm 1,1° và dừng ở khoảng 34°. Đây là suy luận, góc không cho biết khối đất trượt bao xa.
+- **Xếp loại không đổi.** Ảnh 6:00 chưa có bậc hở quá nửa bề rộng hộp và chưa lộ đáy, nên "sạt nhẹ" này không đạt định nghĩa mốc sạt. Định nghĩa giữ nguyên.
+- **Nếu vẫn thử coi đó là mốc sạt** (bất kỳ lúc nào trong 5:32 đến 6:02): Warning giữ từ 0:57 tức sớm hơn 275 đến 305 s, Critical từ 1:27 tức sớm hơn 245 đến 275 s. Cả hai, và cả luật nghiêng, đều báo sớm ngoài cửa sổ 120 s lẫn 180 s. Vì mức được giữ liên tục nên cách chấm đồng thời tính là trúng, giống các lần đo khác vừa trúng vừa báo sớm. Kết luận "có báo quá sớm hoặc sai" như vậy không phụ thuộc cách đọc này.
