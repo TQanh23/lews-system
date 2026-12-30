@@ -86,3 +86,12 @@ Kết quả cho mọi cách đọc, t_s tính bằng giây sau khi tưới, cử
 - Vết nứt rõ hai bên chỉ có từ 2:45, nên mốc sạt nếu có cũng khó sớm hơn 2:45. Khi đó V4 và luật nghiêng **luôn bị tính là báo quá sớm hoặc sai**. Điều chưa biết chỉ là có được cộng thêm một lần "báo trúng" hay không.
 - Nếu lộ đáy ở 30 giây cuối (5:32 trở đi) thì Critical cũng vừa trúng vừa báo quá sớm.
 - Dù cách nào, run15 vẫn là lần đo ngoài tập học, ghi riêng, không cộng vào 6/7 và 3/8.
+
+## 8. Xét 8 ảnh từ phút 5:10 đến 6:01 (30/12, 17:30)
+
+Ảnh ở phút 5:10, 5:20, 5:27, 5:32, 5:37, 5:45, 5:55, 6:01, không đưa vào git.
+
+- **Bậc hở:** không có. Hệ vết nứt ở 6:01 gần như ở 4:48, không thấy chênh cao rõ, khối đất phía dưới không tụt. Lưỡi bùn dưới đèn đỏ có thêm vài nhánh từ 5:20 rồi dừng.
+- **Lộ đáy:** không có mảng đáy nào nhìn rõ. Có hai đốm trắng nhỏ sát ống tưới dưới, mỗi đốm khoảng 2 đến 3 % bề rộng hộp. Đốm A (trái) là một vệt dài bị ống che một phần nên lúc thấy lúc không theo góc máy, có từ 4:48. Đốm B (phải) có hình khối gọn, màu ấm hơn thành hộp, giống một viên đá. Ảnh không đủ nét để khẳng định đốm A là đáy hộp hay đá.
+
+**Chốt: không sạt**, vì định nghĩa cần vách sụt mở rõ. Chỉ đổi nếu người đo xác nhận tại hộp rằng đốm A hoặc B là đáy hộp. Khi đó mốc sạt là khung hình đầu tiên thấy đốm ấy, không muộn hơn 4:48 với đốm A và 5:10 với đốm B; V4, luật nghiêng và Critical đều vừa trúng vừa báo quá sớm theo bảng ở mục 7, trừ khi video cho thấy đốm ấy có từ trước 3:27 (Critical) hoặc trước 2:27 (V4). Quy tắc này ghi trước khi có câu trả lời.
