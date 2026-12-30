@@ -37,7 +37,7 @@ run15 không đưa vào tập học, giống run12 (A3). Theo định nghĩa th�
 
 CSV 69 gói, SHA256 `46fc845ac1320c8ad702a202fa6a4f9a3148da7ebfae9e1ffb1da1ff8cdc0c84`, không khởi động lại. CSV và ảnh không đưa vào git. Phần 1 đến 4 giữ nguyên như lúc commit `a6f80a1`.
 
-**Xếp loại: không sạt.** Ảnh phút 2:12, 4:48 và 6:00 (không có ảnh 3:00) cho thấy các vết nứt rời nhau ở hai bên cảm biến. Vết dài nhất, bên phải, chiếm khoảng 4/10 bề rộng hộp (ước bằng mắt trên ảnh 4:48). Không có một bậc hở liền quá nửa bề rộng, không lộ đáy, khối đất phía dưới chưa tụt. Người đọc ảnh đã biết mức cảnh báo từ file mốc, nên đây không phải đọc mù.
+**Xếp loại tạm: không sạt (xem mục 7, chờ thêm ảnh).** Ảnh phút 2:12, 4:48 và 6:00 (không có ảnh 3:00) cho thấy các vết nứt rời nhau ở hai bên cảm biến. Vết dài nhất, bên phải, chiếm khoảng 4/10 bề rộng hộp (ước bằng mắt trên ảnh 4:48). Không có một bậc hở liền quá nửa bề rộng, không lộ đáy, khối đất phía dưới chưa tụt. Người đọc ảnh đã biết mức cảnh báo từ file mốc, nên đây không phải đọc mù.
 
 | Bộ báo | Gói báo lúc chưa tưới | Bắt đầu báo (giây sau khi tưới) | Số gói báo trong 36 gói từ lúc tưới | Kết quả |
 |---|---|---|---|---|
@@ -66,3 +66,23 @@ Quynh: "ở 30s giây cuối đất có sạt nhẹ", hiểu là phút 5:32 đ�
 - **Số đo có dấu hiệu phù hợp:** từ phút 5:27 đến 5:37 góc tăng 3,3° trong một gói, bước lớn nhất cả lần đo, rồi thêm 1,1° và dừng ở khoảng 34°. Đây là suy luận, góc không cho biết khối đất trượt bao xa.
 - **Xếp loại không đổi.** Ảnh 6:00 chưa có bậc hở quá nửa bề rộng hộp và chưa lộ đáy, nên "sạt nhẹ" này không đạt định nghĩa mốc sạt. Định nghĩa giữ nguyên.
 - **Nếu vẫn thử coi đó là mốc sạt** (bất kỳ lúc nào trong 5:32 đến 6:02): Warning giữ từ 0:57 tức sớm hơn 275 đến 305 s, Critical từ 1:27 tức sớm hơn 245 đến 275 s. Cả hai, và cả luật nghiêng, đều báo sớm ngoài cửa sổ 120 s lẫn 180 s. Vì mức được giữ liên tục nên cách chấm đồng thời tính là trúng, giống các lần đo khác vừa trúng vừa báo sớm. Kết luận "có báo quá sớm hoặc sai" như vậy không phụ thuộc cách đọc này.
+
+## 7. Xếp loại chuyển thành CHƯA CHẮC (30/12, 17:20)
+
+Lúc 17:13 Quynh nói thêm: "có lộ đáy nhưng có thể do góc quay". Lộ đáy là một vế của định nghĩa mốc sạt, nên chữ "không sạt" ở mục 5 và 6 chỉ còn là xếp loại tạm theo ba ảnh. Định nghĩa không đổi; chờ ảnh hoặc đoạn video lúc thấy đáy.
+
+Xem lại ảnh phóng to (528 × 938 điểm ảnh):
+- Không nhận ra chỗ nào lộ đáy ở phút 2:12, 4:48, 6:00.
+- Mục 5 viết "các vết nứt rời nhau", vẫn đúng, nhưng thiếu một ý: ở 4:48 vết bên phải chạy từ gần cảm biến tới thành hộp (khoảng 43 % bề rộng), các vết bên trái chạy từ thành hộp tới sát cảm biến (khoảng 35 %). Cộng lại chiếm phần lớn bề rộng, chỉ đứt ở chỗ cảm biến. Chưa thấy chênh cao rõ giữa hai mép để gọi là bậc hở.
+
+Kết quả cho mọi cách đọc, t_s tính bằng giây sau khi tưới, cửa sổ 120 s:
+
+| | Không có mốc sạt | Có mốc sạt tại t_s |
+|---|---|---|
+| V4 (Warning), luật nghiêng 0,3° | báo sai | trúng; đồng thời báo quá sớm nếu t_s > 147 (2:27) |
+| Critical | báo sai | trúng nếu t_s từ 107 (1:47) trở đi; đồng thời báo quá sớm nếu t_s > 207 (3:27) |
+| Đồng hồ 90 s | báo sai | trúng nếu t_s từ 110 (1:50) trở đi; đồng thời báo quá sớm nếu t_s > 210 (3:30) |
+
+- Vết nứt rõ hai bên chỉ có từ 2:45, nên mốc sạt nếu có cũng khó sớm hơn 2:45. Khi đó V4 và luật nghiêng **luôn bị tính là báo quá sớm hoặc sai**. Điều chưa biết chỉ là có được cộng thêm một lần "báo trúng" hay không.
+- Nếu lộ đáy ở 30 giây cuối (5:32 trở đi) thì Critical cũng vừa trúng vừa báo quá sớm.
+- Dù cách nào, run15 vẫn là lần đo ngoài tập học, ghi riêng, không cộng vào 6/7 và 3/8.
