@@ -24,7 +24,7 @@ import m17_7_a5_sim as a5  # noqa: E402  (first: sets one thread per process)
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from sklearn.metrics import confusion_matrix, f1_score, roc_auc_score  # noqa: E402
+from sklearn.metrics import average_precision_score, confusion_matrix, f1_score, precision_recall_fscore_support, roc_auc_score  # noqa: E402
 from sklearn.preprocessing import StandardScaler  # noqa: E402
 from sklearn.svm import SVC  # noqa: E402
 from sklearn.utils.class_weight import compute_sample_weight  # noqa: E402
@@ -209,6 +209,31 @@ def packet_table(P) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def packet_sheets(P, name) -> tuple:
+    """Usual numbers per packet, of the seed whose F1 is the middle one (AUC: median over the seeds), and the 3 x 3 matrices."""
+    three, two, conf = [], [], []
+    for (task, cfg, v), g in P.groupby(["task", "config", "variant"], sort=False):
+        for how in (("D1", "D2") if v == "pair" else (cfg if task == "three" else "120 s",)):
+            y = label3(g["to"].to_numpy(), how) if task == "three" else (g["to"].to_numpy() <= base.HORIZON_S).astype(int)
+            g2, avg = g.assign(y=y)[y >= 0], "macro" if task == "three" else "binary"
+            f = g2.groupby("seed")[["y", "level"]].apply(lambda x: f1_score(x["y"], x["level"], average=avg)).sort_values(kind="stable")
+            x = g2[g2["seed"] == f.index[len(f) // 2]]
+            head = {**name(task, cfg, v), "Nhãn": how, "Số gói": len(x), "Accuracy": float((x["y"] == x["level"]).mean())}
+            pr, rc, f1, n = precision_recall_fscore_support(x["y"], x["level"], labels=range(3 if task == "three" else 2), zero_division=0)
+            if task == "three":
+                c = confusion_matrix(x["y"], x["level"], labels=[0, 1, 2])
+                conf += [{**name(task, cfg, v), "Nhãn": how, "Thật là": a, "Số gói": int(c[i].sum()), **{f"Báo {b}": int(c[i, j]) for j, b in enumerate(LEVELS)}}
+                         for i, a in enumerate(LEVELS)]
+                three.append({**head, "Balanced accuracy": rc.mean(), "Macro-F1": f1.mean(),
+                              **{f"{k} {a}": q[i] for i, a in enumerate(LEVELS) for k, q in (("Precision", pr), ("Recall", rc), ("F1", f1))}})
+            else:
+                auc, ap = (float(np.median([m(q["y"], q["s"]) for _, q in g2.groupby("seed")])) for m in (roc_auc_score, average_precision_score))
+                c = confusion_matrix(x["y"], x["level"], labels=[0, 1])
+                two.append({**head, "Balanced accuracy": rc.mean(), "Precision": pr[1], "Recall": rc[1], "Specificity": rc[0], "F1": f1[1], "ROC-AUC": auc,
+                            "PR-AUC": ap, "TN": int(c[0, 0]), "FP": int(c[0, 1]), "FN": int(c[1, 0]), "TP": int(c[1, 1])})
+    return pd.DataFrame(three), pd.DataFrame(two), pd.DataFrame(conf)
+
+
 def gather(folders, into: Path):
     """Copy the 12 measured CSVs, found by SHA256, into one folder."""
     man = json.loads(base.MANIFEST.read_text(encoding="utf-8"))["training"]
@@ -247,9 +272,14 @@ def report(M, lo, hi, lab, pm, P, src, same, out: Path):
                         "Đầu vào": "7, có tăng cường" if cfg == "a" else "5, không tăng cường", "Học từ": "Chỉ đo thật" if v == "logistic" else train[v],
                         **{x: M.loc[k, c] for c, x in cols.items() if not c.startswith("crit")}, **span, "F1 theo gói": pm.loc[(*k, "120 s"), "f1"],
                         "ROC-AUC theo gói": pm.loc[(*k, "120 s"), "auc"], "So với V4": vi[lab[k]["vs_v4"]], "So với SVM chỉ đo thật": vi[lab[k]["vs_svm_measured"]]})
-    conf = [{"Mô hình": "Cặp V4 + Critical (đang dùng)" if v == "pair" else f"SVM ba lớp, {train[v]}", "Nhãn": how, "Thật là": a, "Số gói": sum(r[f"{a[0]}_as_{b[0]}"] for b in LEVELS),
-             **{f"Báo {b}": r[f"{a[0]}_as_{b[0]}"] for b in LEVELS}, "Macro-F1": r["f1"]}
-            for (t, c, v, how), r in pm.iterrows() if t == "three" for a in LEVELS]
+    def name(task, cfg, v):
+        if task == "three":
+            return {"Mô hình": "Cặp V4 + Critical (đang dùng)" if v == "pair" else "SVM ba lớp" + (" (phép chính)" if (task, cfg, v) == MAIN else ""),
+                    "Học từ": "như hệ thống" if v == "pair" else train[v]}
+        return {"Mô hình": "Hồi quy logistic" + (" (V4)" if cfg == "a" else " (V0)") if v == "logistic" else "SVM hai lớp",
+                "Đầu vào": "7, có tăng cường" if cfg == "a" else "5, không tăng cường", "Học từ": "Chỉ đo thật" if v == "logistic" else train[v]}
+
+    p3, p2, conf = packet_sheets(P, name)
     check = [{"Phép kiểm": f"Đoán gói là đo thật hay mô phỏng ({s}), ROC-AUC", "Giá trị": v} for s, v in src.items()] + \
         [{"Phép kiểm": f"Cùng mức với SVM chỉ đo thật: SVM {'ba' if t == 'three' else 'hai'} lớp, {c}, {train[v]}", "Giá trị": x} for (t, c, v), x in ((k.split("/"), x) for k, x in same.items())]
     notes = ["Chỉ để so sánh. V4 (mức Warning) và mô hình Critical trong hệ thống giữ nguyên. Kế hoạch chốt trước khi xem số: m17_7_plan_amendment_A6.md.",
@@ -257,12 +287,13 @@ def report(M, lo, hi, lab, pm, P, src, same, out: Path):
              "Nhãn Critical của dữ liệu đo thật là QUY ƯỚC đặt ra để thử, không phải nhãn đo được. D1: Critical = 60 s đầu sau mốc sạt (đang sạt, cùng nghĩa nhãn gốc của mô phỏng), Warning = còn không quá 120 s. D2: Critical = còn không quá 60 s, Warning = còn 60 đến 120 s.",
              "S1: 3 lần chạy mô phỏng có sẵn, nhãn tính như đo thật. S2: 3 lần chạy đó, nhãn gốc của Hoàng Khắc Anh Nhật. S3: 40 lần sinh lại, thời gian co theo máng.",
              "'Báo' là mức Warning trở lên. Báo trúng: có báo trong khoảng 120 đến 20 s trước lúc sạt. Báo sớm hoặc sai: báo sớm hơn 120 s, hoặc báo ở lần không sạt.",
-             "Ma trận nhầm lẫn và F1 theo gói chỉ mô tả: các gói trong một lần đo phụ thuộc nhau. Trung vị từng ô, nên tổng hàng có thể lệch một, hai gói. Cặp đang dùng không được học theo nhãn D1, D2.",
+             "Chi_so_ba_lop, Chi_so_hai_lop, Ma_tran_nham_lan (accuracy, precision, recall, F1...) là số theo gói, TÍNH THÊM, chỉ mô tả: các gói trong một lần đo phụ thuộc nhau, nên không dùng để xếp hạng. Lấy từ seed có F1 đứng giữa 5 seed; ROC-AUC và PR-AUC là trung vị 5 seed.",
+             "Chỉ so hai dòng có CÙNG cột Nhãn. Cặp đang dùng không học theo nhãn D1 hay D2 (Critical của nó nghĩa là góc đã lệch nhiều), nên accuracy và F1 của cặp theo hai nhãn này thấp không có nghĩa là nó cảnh báo kém.",
              "Kiem_nguon: ROC-AUC gần 1 nghĩa là gói đo thật và gói mô phỏng nằm ở hai vùng tách rời. Tỷ lệ cùng mức cao nghĩa là thêm mô phỏng hầu như không đổi dự báo ở nút thật.",
              "Dữ liệu đo và dữ liệu mô phỏng máng (landside, d3e86b0) là của Hoàng Khắc Anh Nhật."]
     with pd.ExcelWriter(out / "svm_ba_lop.xlsx", engine="openpyxl") as w:
-        for n, d in (("Doc_truoc", pd.DataFrame({"Cách đọc": notes})), ("SVM_ba_lop", pd.DataFrame(three)), ("Ma_tran_nham_lan", pd.DataFrame(conf)),
-                     ("SVM_hai_lop", pd.DataFrame(two)), ("Kiem_nguon", pd.DataFrame(check))):
+        for n, d in (("Doc_truoc", pd.DataFrame({"Cách đọc": notes})), ("SVM_ba_lop", pd.DataFrame(three)), ("Chi_so_ba_lop", p3), ("Ma_tran_nham_lan", conf),
+                     ("SVM_hai_lop", pd.DataFrame(two)), ("Chi_so_hai_lop", p2), ("Kiem_nguon", pd.DataFrame(check))):
             d.to_excel(w, sheet_name=n, index=False)
             ws = w.sheets[n]
             ws.freeze_panes = "A2"
@@ -273,8 +304,9 @@ def report(M, lo, hi, lab, pm, P, src, same, out: Path):
                 ws.column_dimensions[col[0].column_letter].width = 120 if n == "Doc_truoc" else max(13, text + 2)
                 for c in col[1:]:
                     c.alignment = Alignment(wrap_text=n == "Doc_truoc", vertical="top")
-                    if isinstance(c.value, float) and not c.value.is_integer():
+                    if isinstance(c.value, float) and (not c.value.is_integer() or n.startswith("Chi_so")):
                         c.number_format = "0.000"
+    print("\nSVM ba lớp, số theo gói (chỉ mô tả; chỉ so hai dòng cùng nhãn)\n" + p3.round(3).to_string(index=False))
     # levels of the pair and of the main variant along every run
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "text.color": "#191919", "pdf.fonttype": 42})
     L = P[P["task"] == "three"].groupby(["config", "variant", "run", "packet"]).agg(to=("to", "median"), level=("level", "median"))

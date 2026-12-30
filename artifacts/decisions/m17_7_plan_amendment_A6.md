@@ -97,4 +97,16 @@ Tất cả `EQUAL` so với V4. So với SVM chỉ đo thật: `EQUAL`, trừ ch
 - Điểm được: báo ở phép thử góc đứng yên giảm từ 6/7 còn 2/7, đi kèm bỏ sót nhiều hơn. Giống A5, đây là dữ liệu đặt ra.
 - Dự đoán: đúng ở hai lớp (gộp `EQUAL`), ở kiểm nguồn, ở số lần báo sớm không giảm rõ. D1 đúng một phần: Critical chủ yếu sau mốc sạt nhưng vẫn bật trước ở 5 lần, trong đó 3 lần chỉ 3 đến 12 s trước.
 
+**Số theo gói của ba lớp (thêm 15:25 theo yêu cầu của Quynh, chỉ mô tả, seed có macro-F1 đứng giữa).** Chỉ so hai dòng cùng nhãn.
+
+| Mô hình | Nhãn | Số gói | Accuracy | Balanced accuracy | Macro-F1 | F1 Normal | F1 Warning | F1 Critical |
+|---|---|---|---|---|---|---|---|---|
+| Cặp V4 + Critical | D1 | 183 | 0,557 | 0,617 | 0,518 | 0,797 | 0,186 | 0,571 |
+| SVM ba lớp, gộp S3 (phép chính) | D1 | 183 | 0,667 | 0,690 | 0,662 | 0,744 | 0,513 | 0,729 |
+| SVM ba lớp, chỉ đo thật | D1 | 183 | 0,667 | 0,685 | 0,659 | 0,771 | 0,532 | 0,674 |
+| Cặp V4 + Critical | D2 | 141 | 0,695 | 0,623 | 0,611 | 0,809 | 0,286 | 0,739 |
+| SVM ba lớp, gộp S3 | D2 | 141 | 0,638 | 0,563 | 0,560 | 0,825 | 0,305 | 0,550 |
+
+Theo gói, SVM hơn cặp ở D1 và kém ở D2. Ở D1, 48 trong 76 gói Warning được cặp báo Critical trước lúc sạt; quy ước D1 tính đó là sai, còn cách chấm theo lần đo tính là báo trước. Cặp cũng không học theo D1 hay D2. Vì vậy số theo gói phản ánh quy ước nhãn nhiều hơn khả năng cảnh báo, và kết luận vẫn theo lần đo.
+
 **Chốt:** giữ cặp V4 + Critical. Không thử thêm nhãn, cách gộp hay tham số cho tới khi có lần đo mới.
