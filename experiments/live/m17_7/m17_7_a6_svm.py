@@ -5,6 +5,7 @@ Nhat) enter only the training part; every score is on the measured run left out 
 the two models of the product stay.
 Run: python m17_7_a6_svm.py --app <lews-app> --landside <checkout of landside at d3e86b0> [--data <folders with the CSVs>]
     [--ai2-dir <dir>] [--out <folder> --excel]
+With --measured-only only the models that never see a simulated row in training are run, and --landside is not needed.
 """
 import argparse
 import hashlib
@@ -137,8 +138,9 @@ def job(args) -> tuple:
     from lews.lab.ai2 import Model
     ai2, runs, out, packets, source = Model(ai2_dir), a1.raw_runs(data), [], [], []
     crit = json.loads((HERE / "m17_7_a5_sim_only_model.json").read_text(encoding="utf-8"))
-    fixed = {s: a1.add_ai2(pd.concat(a5.shipped(landside, s == "S2"), ignore_index=True), ai2) for s in ("S1", "S2")}
-    ship3 = a1.add_ai2(shipped3(landside), ai2)
+    sim_on = landside is not None
+    fixed = {} if not sim_on else {s: a1.add_ai2(pd.concat(a5.shipped(landside, s == "S2"), ignore_index=True), ai2) for s in ("S1", "S2")}
+    ship3 = a1.add_ai2(shipped3(landside), ai2) if sim_on else None
     test = {r: full(d, ts, r, ai2) for r, (d, ts) in runs.items()}
     probe = {r: a1.rows(a1.still(d[d["t"] <= ts], np.random.default_rng(1000 + seed)), np.inf, r, ai2)
              for r, (d, ts) in runs.items() if np.isfinite(ts)}
@@ -146,10 +148,10 @@ def job(args) -> tuple:
     fe7 = a4.CONFIGS["a"][0]
     train = [r for r in runs if r != held]
     T = [runs[r][1] for r in train if np.isfinite(runs[r][1])]
-    s3 = a1.add_ai2(pd.concat(a5.shortened(landside, min(T), max(T), seed), ignore_index=True), ai2)
-    s33 = a1.add_ai2(shortened3(landside, min(T), max(T), seed), ai2)
+    s3 = a1.add_ai2(pd.concat(a5.shortened(landside, min(T), max(T), seed), ignore_index=True), ai2) if sim_on else None
+    s33 = a1.add_ai2(shortened3(landside, min(T), max(T), seed), ai2) if sim_on else None
     m3 = measured3(runs, train, seed, ai2)
-    if held is not None:
+    if held is not None and sim_on:
         new = a1.add_ai2(shortened3(landside, min(T), max(T), seed + 1000), ai2)
         sims = {"S1": (used(ship3, "D1"), None), "S2": (used(ship3, "state"), None), "S3": (used(s33, "D1"), used(new, "D1"))}
         source += source_check(used(m3, "D1"), used(test[held], "D1"), sims, seed, fe7, list(runs).index(held))
@@ -161,12 +163,12 @@ def job(args) -> tuple:
         if cfg == "a":
             models[("three", cfg, "pair")] = ((lambda E, f=v4, fe=fe: np.where(
                 base.score(crit, E) >= crit["tau"], 2, (f(E[fe]) >= 0).astype(int))), None)
-        for v in TWO:
+        for v in TWO if sim_on else TWO[:1]:
             kind, s = (v.split("_") + [None])[:2]
             f, _ = fit_svm(None if kind == "sim" else real, {**fixed, "S3": s3}.get(s), fe)
             models[("two", cfg, v)] = ((lambda E, f=f: (f(E) >= 0).astype(int)), f)
     for how, variants in THREE.items():
-        for v in variants:
+        for v in variants if sim_on else variants[:1]:
             kind, s = (v.split("_") + [None])[:2]
             sim = None if s is None else used(ship3, "state") if s == "S2" else used(ship3 if s == "S1" else s33, how)
             models[("three", how, v)] = (fit_svm(None if kind == "sim" else used(m3, how), sim, fe7)[1], None)
@@ -249,6 +251,8 @@ def gather(folders, into: Path):
 
 def report(M, lo, hi, lab, pm, P, src, same, out: Path):
     """Excel table and one figure in Vietnamese."""
+    merged = MAIN in M.index
+    main_ = MAIN if merged else ("three", "D1", "measured")
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -291,9 +295,11 @@ def report(M, lo, hi, lab, pm, P, src, same, out: Path):
              "Chỉ so hai dòng có CÙNG cột Nhãn. Cặp đang dùng không học theo nhãn D1 hay D2 (Critical của nó nghĩa là góc đã lệch nhiều), nên accuracy và F1 của cặp theo hai nhãn này thấp không có nghĩa là nó cảnh báo kém.",
              "Kiem_nguon: ROC-AUC gần 1 nghĩa là gói đo thật và gói mô phỏng nằm ở hai vùng tách rời. Tỷ lệ cùng mức cao nghĩa là thêm mô phỏng hầu như không đổi dự báo ở nút thật.",
              "Dữ liệu đo và dữ liệu mô phỏng máng (landside, d3e86b0) là của Hoàng Khắc Anh Nhật."]
+    if not merged:  # nothing simulated was trained on
+        notes = ["Bản chỉ học từ dữ liệu đo thật (--measured-only). Riêng nửa Critical của cặp đang dùng học từ mô phỏng, đã đóng băng.", *[x for x in notes if not x.startswith(("S1:", "Kiem_nguon"))]]
     with pd.ExcelWriter(out / "svm_ba_lop.xlsx", engine="openpyxl") as w:
         for n, d in (("Doc_truoc", pd.DataFrame({"Cách đọc": notes})), ("SVM_ba_lop", pd.DataFrame(three)), ("Chi_so_ba_lop", p3), ("Ma_tran_nham_lan", conf),
-                     ("SVM_hai_lop", pd.DataFrame(two)), ("Chi_so_hai_lop", p2), ("Kiem_nguon", pd.DataFrame(check))):
+                     ("SVM_hai_lop", pd.DataFrame(two)), ("Chi_so_hai_lop", p2), ("Kiem_nguon", pd.DataFrame(check)))[:None if merged else -1]:
             d.to_excel(w, sheet_name=n, index=False)
             ws = w.sheets[n]
             ws.freeze_panes = "A2"
@@ -312,7 +318,7 @@ def report(M, lo, hi, lab, pm, P, src, same, out: Path):
     L = P[P["task"] == "three"].groupby(["config", "variant", "run", "packet"]).agg(to=("to", "median"), level=("level", "median"))
     runs, look = [r for r in base.RUNS if r != "run1"], {1: ("#fbb315", 0.5), 2: ("#dc3c3d", 0.92)}
     fig, axes = plt.subplots(len(runs), 2, figsize=(7.6, 6.2), dpi=200, sharex=True, sharey=True, gridspec_kw={"wspace": 0.05, "hspace": 0.25})
-    for j, (k, title) in enumerate(((("a", "pair"), "Cặp V4 + Critical (đang dùng)"), (MAIN[1:], "Một SVM ba lớp, học từ dữ liệu gộp"))):
+    for j, (k, title) in enumerate(((("a", "pair"), "Cặp V4 + Critical (đang dùng)"), (main_[1:], "Một SVM ba lớp, " + ("học từ dữ liệu gộp" if merged else "chỉ học đo thật")))):
         axes[0, j].set_title(title, loc="left", fontsize=9.5)
         for i, r in enumerate(runs):
             ax, g = axes[i, j], L.loc[(*k, r)]
@@ -331,7 +337,7 @@ def report(M, lo, hi, lab, pm, P, src, same, out: Path):
     fig.supxlabel("Giây so với mốc sạt (vạch đen)", fontsize=9, color="#666666", y=0.075)
     fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c) for c in ("#c9c9c9", "#fbb315", "#dc3c3d", "#e3eefc")],
                labels=["Normal", "Warning", "Critical", "báo đúng lúc: 120 đến 20 s trước"], ncol=4, loc="lower center", bbox_to_anchor=(0.5, 0.025), frameon=False, fontsize=8.5)
-    fig.text(0.01, 0.008, "Mỗi cột là một gói 10 s của lần đo bị bỏ ra khi học. SVM: nhãn D1, gộp S3. Trung vị 5 seed. n = 8; lần 1 không sạt, không vẽ.", fontsize=7.3, color="#666666")
+    fig.text(0.01, 0.008, "Mỗi cột là một gói 10 s của lần đo bị bỏ ra khi học. " + ("SVM: nhãn D1, gộp S3. " if merged else "SVM: nhãn D1. ") + "Trung vị 5 seed. n = 8; lần 1 không sạt, không vẽ.", fontsize=7.3, color="#666666")
     fig.subplots_adjust(left=0.08, right=0.99, top=0.95, bottom=0.15)
     for e in ("png", "pdf"):
         fig.savefig(out / f"hinh_muc_theo_tung_lan.{e}")
@@ -341,20 +347,23 @@ def report(M, lo, hi, lab, pm, P, src, same, out: Path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--app", type=Path, required=True)
-    ap.add_argument("--landside", type=Path, required=True)
+    ap.add_argument("--landside", type=Path)
+    ap.add_argument("--measured-only", action="store_true")
     ap.add_argument("--data", type=Path, nargs="+", help="default <app>/backend/results/lab")
     ap.add_argument("--ai2-dir", type=Path, help="default <app>/backend/results/lab/ai2")
     ap.add_argument("--out", type=Path, default=HERE)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--excel", action="store_true", help="also the Excel table and the figure")
     a = ap.parse_args()
+    if not a.measured_only and a.landside is None:
+        ap.error("--landside is needed, unless --measured-only is given")
     for f in (sys.stdout, sys.stderr):  # the console of Windows may not be UTF-8
         f.reconfigure(encoding="utf-8", errors="replace")
     lab_dir, t0 = a.app / "backend" / "results" / "lab", time.time()
     todo = [(r, s) for r in [None, *base.RUNS] for s in a1.SEEDS]
     with tempfile.TemporaryDirectory() as tmp:
         gather(a.data or [lab_dir], Path(tmp))
-        dirs, done = (Path(tmp), a.app.resolve(), (a.ai2_dir or lab_dir / "ai2").resolve(), a.landside.resolve()), {}
+        dirs, done = (Path(tmp), a.app.resolve(), (a.ai2_dir or lab_dir / "ai2").resolve(), None if a.measured_only else a.landside.resolve()), {}
         with ProcessPoolExecutor(a.workers, mp_context=get_context("spawn")) as ex:
             jobs = {ex.submit(job, (*x, *dirs)): x for x in todo}
             for i, f in enumerate(as_completed(jobs), 1):
@@ -363,7 +372,8 @@ def main():
                     print(f"  {i}/{len(todo)}, {time.time() - t0:.0f} s", flush=True)
     res = [done[x] for x in todo]
     T = pd.DataFrame([x for r in res for x in r[0]])
-    P, Q = (pd.concat([x for r in res for x in r[i]], ignore_index=True) for i in (1, 2))
+    P = pd.concat([x for r in res for x in r[1]], ignore_index=True)
+    Q = pd.concat([x for r in res for x in r[2]], ignore_index=True) if not a.measured_only else None
     a.out.mkdir(parents=True, exist_ok=True)
     T.to_parquet(a.out / "m17_7_a6_per_run.parquet", index=False)
     key = ["task", "config", "variant"]
@@ -387,11 +397,12 @@ def main():
         cols = [c for c in M if task == "three" or not c.startswith("crit")]
         print(M.loc[[task], cols].assign(**{n: [lab[k][n] for k in M.index if k[0] == task] for n in lab[(task, "a", "pair" if task == "three" else "logistic")]}).to_string())
     print(pm[["f1", "accuracy", "auc"]].round(3).to_string())
-    src = Q.groupby(["source", "seed"]).apply(lambda g: roc_auc_score(g["y"], g["s"])).groupby("source").median()
+    src = pd.Series(dtype=float) if Q is None else Q.groupby(["source", "seed"]).apply(lambda g: roc_auc_score(g["y"], g["s"])).groupby("source").median()
     L = P.set_index([*key, "seed", "run", "packet"])["level"].unstack("variant")
     same = {f"{t}/{c}/{v}": round(float((g[v] == g["measured"]).mean()), 4) for (t, c), g in L.groupby(level=[0, 1], sort=False)
             for v in TWO[1:] if v in g and g[v].notna().all() and "measured" in g and g["measured"].notna().all()}
-    print("source AUC (measured vs simulated):", src.round(3).to_dict(), "\nsame level as the SVM of measured data only:", same)
+    if Q is not None:
+        print("source AUC (measured vs simulated):", src.round(3).to_dict(), "\nsame level as the SVM of measured data only:", same)
     clean = lambda r: {k: round(float(v), 4) for k, v in r.items() if pd.notna(v)}
     lines = ",\n".join(json.dumps("/".join(k)) + ": " + json.dumps({**lab[k], "median": clean(M.loc[k]), "min": clean(lo.loc[k]), "max": clean(hi.loc[k]),
                        "packets": {i: clean(r) for i, r in pm.loc[k].iterrows()}}) for k in M.index)
@@ -399,7 +410,7 @@ def main():
     ref_file, text = HERE / "m17_7_a6_result.json", "{\n" + lines + "\n}\n"
     if ref_file.exists():
         ref, new = json.loads(ref_file.read_text(encoding="utf-8")), json.loads(text)
-        bad = [f"{k} {p} {c}: {v}, bản lưu {ref[k][p].get(c)}" for k in ref if "/" in k for p in ("median", "min", "max") for c, v in new[k][p].items()
+        bad = [f"{k} {p} {c}: {v}, bản lưu {ref[k][p].get(c)}" for k in ref if k in new and "/" in k for p in ("median", "min", "max") for c, v in new[k][p].items()
                if v != ref[k][p].get(c)]
         print("ĐỐI CHIẾU VỚI BẢN LƯU:", "ĐẠT, mọi số đếm theo lần đo trùng" if not bad else "CÓ LỆCH\n  " + "\n  ".join(bad))
     (a.out / "m17_7_a6_result.json").write_text(text, encoding="utf-8", newline="\n")
